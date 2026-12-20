@@ -1,4 +1,4 @@
-import type { Exercise, Level, LessonSection, Unit } from './types';
+import type { Exercise, Level, LessonSection, ModuleId, Unit } from './types';
 
 // Petits constructeurs pour écrire le contenu de façon compacte.
 // L'identifiant d'un exercice = id de l'unité + position. N'ajoute de
@@ -25,6 +25,7 @@ export const ord = (fr: string, answer: string, explain: string): Draft => ({
 
 export function unit(def: {
   id: string;
+  module?: ModuleId;
   level: Level;
   title: string;
   subtitle: string;
@@ -33,5 +34,5 @@ export function unit(def: {
   exercises: Draft[];
 }): Unit {
   const exercises = def.exercises.map((d, i) => ({ ...d, id: `${def.id}#${i + 1}` }) as Exercise);
-  return { ...def, module: 'grammar', exercises };
+  return { ...def, module: def.module ?? 'grammar', exercises };
 }

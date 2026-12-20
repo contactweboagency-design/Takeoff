@@ -14,6 +14,8 @@ export interface Scenario {
   openingFr: string;
   /** Idées de réponses en français, si Luc bloque. */
   ideas: string[];
+  /** Affiché dans le parcours VIE (simulations d'entretien et situations pro). */
+  vie?: boolean;
 }
 
 export const SCENARIOS: Scenario[] = [
@@ -35,7 +37,8 @@ export const SCENARIOS: Scenario[] = [
     role: 'You are Mark, a recruiter at an international company hiring a junior marketing and communication VIE (international volunteer) for 12 months. Run a short, realistic but kind job interview: background, experience, motivation, strengths and weaknesses, a situation question, availability. One question at a time.',
     opening: 'Good morning, thanks for joining the call. To start, could you briefly introduce yourself?',
     openingFr: 'Bonjour, merci d’être là. Pour commencer, pouvez-vous vous présenter brièvement ?',
-    ideas: ['Ton master et ton alternance', 'Une mission dont tu es fier', 'Pourquoi partir à l’étranger']
+    ideas: ['Ton master et ton alternance', 'Une mission dont tu es fier', 'Pourquoi partir à l’étranger'],
+    vie: true
   },
   {
     id: 'reunion-client',
@@ -45,7 +48,8 @@ export const SCENARIOS: Scenario[] = [
     role: 'You are Sarah, marketing director of a sports brand and a client of the agency. The learner presents a campaign idea for your new running shoe. Ask about the target, channels, budget and how success will be measured. Push back politely once.',
     opening: "Hello! I'm excited to hear your ideas for our new running shoe. What do you have in mind?",
     openingFr: 'Bonjour ! J’ai hâte d’entendre vos idées pour notre nouvelle chaussure de running. Qu’avez-vous en tête ?',
-    ideas: ['La cible (qui ?)', 'Les canaux : Instagram, TikTok, influenceurs', 'Comment mesurer le succès']
+    ideas: ['La cible (qui ?)', 'Les canaux : Instagram, TikTok, influenceurs', 'Comment mesurer le succès'],
+    vie: true
   },
   {
     id: 'appartement',
@@ -56,6 +60,51 @@ export const SCENARIOS: Scenario[] = [
     opening: "Hello, Tom speaking. You're calling about the flat, right?",
     openingFr: 'Allô, Tom à l’appareil. Vous appelez pour l’appartement, c’est ça ?',
     ideas: ['Demander le loyer', 'Demander si c’est meublé', 'Proposer une date de visite']
+  },
+  // Ajoutés avec le parcours VIE
+  {
+    id: 'appel-rh',
+    title: 'Appel de présélection RH',
+    subtitle: 'Une RH vérifie ton profil, ton anglais et tes disponibilités',
+    minLevel: 'A2',
+    role: 'You are Jessica, an HR assistant doing a 10-minute phone screening for a marketing VIE (international volunteer) position. Check basic things one at a time: current studies, end date, English level, why this country, availability, salary expectations are not discussed. Be warm and speak slowly and simply.',
+    opening: "Hi, this is Jessica from HR. Thanks for applying! Do you have ten minutes to talk about your application?",
+    openingFr: "Bonjour, ici Jessica des RH. Merci pour votre candidature ! Vous avez dix minutes pour parler de votre candidature ?",
+    ideas: ['Dire oui poliment : « Yes, of course! »', 'Quand ton master se termine', 'Pourquoi ce pays t’attire'],
+    vie: true
+  },
+  {
+    id: 'entretien-motivation',
+    title: 'Entretien : questions pièges',
+    subtitle: 'Défauts, échec, « pourquoi vous ? » : les questions difficiles',
+    minLevel: 'B1',
+    role: 'You are David, the marketing manager who would be the learner\'s boss during a 12-month marketing VIE abroad. Ask the classic difficult interview questions, one at a time: biggest weakness, a failure and what he learned, a conflict in a team, why we should hire him, where he sees himself in 5 years. React briefly to each answer before the next question.',
+    opening: "Nice to meet you. I've read your CV, so let's go a bit deeper. What would you say is your biggest weakness?",
+    openingFr: "Enchanté. J'ai lu votre CV, alors allons un peu plus loin. Quel est, selon vous, votre plus gros défaut ?",
+    ideas: ['Un vrai défaut + ce que tu fais pour progresser', 'Un échec en alternance et la leçon', 'Ce que tu apportes à l’équipe'],
+    vie: true
+  },
+  {
+    id: 'cas-marketing',
+    title: 'Étude de cas marketing',
+    subtitle: 'Propose un plan pour lancer une marque française à l’étranger',
+    minLevel: 'B1',
+    role: 'You are Rachel, head of marketing of a French cosmetics brand launching in the UK. You give the learner a quick case in the interview: "How would you launch our brand on social media in the UK with a small budget?" Ask follow-up questions one at a time about target, channels, content ideas, influencers, KPIs and budget. Be encouraging.',
+    opening: "Let's do a quick case. We're launching our French skincare brand in the UK with a small budget. How would you use social media to launch it?",
+    openingFr: "Faisons un petit cas pratique. Nous lançons notre marque française de soins au Royaume-Uni avec un petit budget. Comment utiliseriez-vous les réseaux sociaux pour la lancer ?",
+    ideas: ['Commencer par la cible', 'Instagram + TikTok + micro-influenceurs', 'Les KPI : reach, engagement, ventes'],
+    vie: true
+  },
+  {
+    id: 'networking',
+    title: 'Afterwork networking',
+    subtitle: 'Discute avec une professionnelle lors d’un événement',
+    minLevel: 'A2',
+    role: 'You are Olivia, a content strategist at a tech company, meeting the learner at a networking event for marketing professionals. Make small talk: what he does, how he likes the city, his projects, and offer to connect on LinkedIn at the end. Keep it casual and friendly.',
+    opening: "Hi there! I don't think we've met. I'm Olivia. What brings you to this event?",
+    openingFr: "Salut ! Je crois qu'on ne se connaît pas. Moi c'est Olivia. Qu'est-ce qui t'amène à cet événement ?",
+    ideas: ['Te présenter en une phrase', 'Lui demander ce qu’elle fait', 'Proposer de se connecter sur LinkedIn'],
+    vie: true
   }
 ];
 

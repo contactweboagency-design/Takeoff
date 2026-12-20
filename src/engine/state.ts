@@ -27,6 +27,15 @@ export interface Settings {
   updatedAt: number;
 }
 
+/** Le pitch personnel (parcours VIE) : réponses aux questions + texte généré. */
+export interface PitchState {
+  answers: Record<string, string>;
+  en?: string;
+  fr?: string;
+  notes?: { en: string; why: string }[];
+  updatedAt: number;
+}
+
 export interface ProgressState {
   schema: 1;
   units: Record<string, UnitProgress>;
@@ -37,6 +46,9 @@ export interface ProgressState {
   answers: Record<string, { ok: number; total: number }>;
   placement?: { level: Level | null; score: number; at: number };
   settings: Settings;
+  pitch?: PitchState;
+  /** Meilleur score par exercice d'écriture (parcours VIE). */
+  writing?: Record<string, { best: number; updatedAt: number }>;
 }
 
 export function emptyState(): ProgressState {
@@ -96,6 +108,17 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     out.placement = !pa ? pb : !pb ? pa : pb.at > pa.at ? pb : pa;
   }
   out.settings = pickLatest(a.settings, b.settings) ?? out.settings;
+  const pitch = pickLatest(a.pitch, b.pitch);
+  if (pitch) out.pitch = pitch;
+  if (a.writing || b.writing) {
+    const w: Record<string, { best: number; updatedAt: number }> = {};
+    for (const id of new Set([...Object.keys(a.writing ?? {}), ...Object.keys(b.writing ?? {})])) {
+      const x = a.writing?.[id];
+      const y = b.writing?.[id];
+      w[id] = !x ? y! : !y ? x : { best: Math.max(x.best, y.best), updatedAt: Math.max(x.updatedAt, y.updatedAt) };
+    }
+    out.writing = w;
+  }
   return out;
 }
 
@@ -112,6 +135,10 @@ export function coerceState(raw: unknown): ProgressState {
     xp: obj(r.xp),
     answers: obj(r.answers),
     placement: r.placement && typeof r.placement === 'object' ? r.placement : undefined,
-    settings: { ...base.settings, ...obj(r.settings) }
+    settings: { ...base.settings, ...obj(r.settings) },
+    ...(r.pitch && typeof r.pitch === 'object' && typeof (r.pitch as PitchState).updatedAt === 'number'
+      ? { pitch: { ...(r.pitch as PitchState), answers: obj((r.pitch as PitchState).answers) } }
+      : {}),
+    ...(r.writing && typeof r.writing === 'object' ? { writing: obj(r.writing) } : {})
   };
 }

@@ -1,4 +1,5 @@
-import type { ConversationReply, Debrief, SpeakingResponse, Turn } from './coach';
+import type { Exercise } from '../content/types';
+import type { ConversationReply, Debrief, PitchResult, SpeakingResponse, Turn, WritingFeedback } from './coach';
 import type { ProgressState } from './state';
 
 export class ApiError extends Error {
@@ -43,10 +44,19 @@ export const api = {
   getProgress: (token: string) => call<{ data: ProgressState | null; updatedAt: string | null }>('/api/progress', { token }),
   putProgress: (token: string, data: ProgressState) =>
     call<{ data: ProgressState; updatedAt: string }>('/api/progress', { method: 'PUT', token, body: JSON.stringify({ data }) }),
-  speaking: (token: string, b: { itemId: string; level?: string | null; audio?: string; mime?: string; text?: string }) =>
+  speaking: (token: string, b: { itemId: string; expected?: string; level?: string | null; audio?: string; mime?: string; text?: string }) =>
     call<SpeakingResponse>('/api/speaking', { method: 'POST', token, body: JSON.stringify(b) }),
   conversationReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio?: string; mime?: string; text?: string }) =>
     call<ConversationReply>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'reply' }) }),
   debrief: (token: string, b: { scenario: string; level?: string | null; history: Turn[] }) =>
-    call<{ debrief: Debrief }>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'debrief' }) })
+    call<{ debrief: Debrief }>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'debrief' }) }),
+  correctWriting: (token: string, b: { taskId: string; text: string; level?: string | null }) =>
+    call<{ feedback: WritingFeedback }>('/api/writing', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'correct' }) }),
+  pitch: (token: string, b: { answers: Record<string, string>; level?: string | null }) =>
+    call<{ pitch: PitchResult }>('/api/writing', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'pitch' }) }),
+  practice: (token: string, b: { unitIds: string[]; exerciseIds: string[]; level?: string | null }) =>
+    call<{ exercises: Exercise[]; units: string[] }>('/api/practice', { method: 'POST', token, body: JSON.stringify(b) }),
+  pushConfig: () => call<{ publicKey: string | null }>('/api/push'),
+  push: (token: string, b: { action: 'subscribe' | 'unsubscribe' | 'test'; subscription?: unknown; endpoint?: string; hour?: number; tz?: string }) =>
+    call<{ ok: boolean; sent?: number }>('/api/push', { method: 'POST', token, body: JSON.stringify(b) })
 };

@@ -149,6 +149,17 @@ export function updateSettings(patch: Partial<ProgressState['settings']>) {
   update((s) => ({ ...s, settings: { ...s.settings, ...patch, updatedAt: Date.now() } }));
 }
 
+export function savePitch(patch: Partial<Omit<import('./state').PitchState, 'updatedAt'>>) {
+  update((s) => ({ ...s, pitch: { answers: {}, ...s.pitch, ...patch, updatedAt: Date.now() } }));
+}
+
+export function recordWriting(taskId: string, score: number) {
+  update((s) => {
+    const prev = s.writing?.[taskId];
+    return { ...s, writing: { ...s.writing, [taskId]: { best: Math.max(prev?.best ?? 0, score), updatedAt: Date.now() } } };
+  });
+}
+
 export function resetProgress() {
   const fresh = emptyState();
   persist(fresh);

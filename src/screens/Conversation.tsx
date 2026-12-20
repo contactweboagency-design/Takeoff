@@ -20,6 +20,9 @@ interface Bubble {
 
 const XP_CHAT = 30;
 
+/** Écran d'où l'on vient (Parler ou Parcours VIE), pour y revenir. */
+export const chatReturn: { to: 'speak' | 'vie' } = { to: 'speak' };
+
 export function Conversation({ id, nav }: { id: string; nav: Nav }) {
   const scenario = SCENARIO_BY_ID[id];
   const { auth, state } = useStore();
@@ -77,7 +80,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
   const finish = async () => {
     if (!scenario || !auth) return;
     if (!userTurns) {
-      nav({ name: 'speak' });
+      nav({ name: chatReturn.to });
       return;
     }
     setEnding(true);
@@ -100,7 +103,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
     return (
       <div className="page">
         <p>Scénario introuvable.</p>
-        <button className="btn" onClick={() => nav({ name: 'speak' })}>Retour</button>
+        <button className="btn" onClick={() => nav({ name: chatReturn.to })}>Retour</button>
       </div>
     );
   }
@@ -110,7 +113,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
       <div className="page">
         <div className="lesson-top">
           <span className="tag blue">Débrief · {scenario.title}</span>
-          <button className="icon-btn bare" aria-label="Fermer" onClick={() => nav({ name: 'speak' })}>
+          <button className="icon-btn bare" aria-label="Fermer" onClick={() => nav({ name: chatReturn.to })}>
             <Icon name="close" size={24} />
           </button>
         </div>
@@ -167,7 +170,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
         <button className="btn signature wide" onClick={() => { setDebrief(null); setBubbles([{ role: 'assistant', text: scenario.opening, fr: scenario.openingFr }]); setShowFr({}); }}>
           Recommencer
         </button>
-        <button className="btn wide" onClick={() => nav({ name: 'speak' })}>Retour à l'oral</button>
+        <button className="btn wide" onClick={() => nav({ name: chatReturn.to })}>{chatReturn.to === 'vie' ? 'Retour au parcours VIE' : "Retour à l'oral"}</button>
       </div>
     );
   }
@@ -175,7 +178,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
   return (
     <div className="session">
       <div className="session-top">
-        <button className="icon-btn bare" aria-label="Quitter" onClick={() => nav({ name: 'speak' })}>
+        <button className="icon-btn bare" aria-label="Quitter" onClick={() => nav({ name: chatReturn.to })}>
           <Icon name="close" size={24} />
         </button>
         <div className="grow" style={{ flex: 1, minWidth: 0 }}>
