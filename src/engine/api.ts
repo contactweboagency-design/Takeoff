@@ -1,3 +1,4 @@
+import type { ConversationReply, Debrief, SpeakingResponse, Turn } from './coach';
 import type { ProgressState } from './state';
 
 export class ApiError extends Error {
@@ -41,5 +42,11 @@ export const api = {
     call<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   getProgress: (token: string) => call<{ data: ProgressState | null; updatedAt: string | null }>('/api/progress', { token }),
   putProgress: (token: string, data: ProgressState) =>
-    call<{ data: ProgressState; updatedAt: string }>('/api/progress', { method: 'PUT', token, body: JSON.stringify({ data }) })
+    call<{ data: ProgressState; updatedAt: string }>('/api/progress', { method: 'PUT', token, body: JSON.stringify({ data }) }),
+  speaking: (token: string, b: { itemId: string; level?: string | null; audio?: string; mime?: string; text?: string }) =>
+    call<SpeakingResponse>('/api/speaking', { method: 'POST', token, body: JSON.stringify(b) }),
+  conversationReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio?: string; mime?: string; text?: string }) =>
+    call<ConversationReply>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'reply' }) }),
+  debrief: (token: string, b: { scenario: string; level?: string | null; history: Turn[] }) =>
+    call<{ debrief: Debrief }>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'debrief' }) })
 };

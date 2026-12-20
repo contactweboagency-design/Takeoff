@@ -17,8 +17,6 @@ const LEVEL_NAME: Record<Level, string> = {
 
 export const COMING_SOON: { icon: IconName; title: string }[] = [
   { icon: 'headphones', title: 'Écoute' },
-  { icon: 'mic', title: 'Oral' },
-  { icon: 'chat', title: 'Dialogue IA' },
   { icon: 'plane', title: 'Parcours VIE' }
 ];
 
@@ -29,7 +27,7 @@ export function ComingSoon() {
         <h3>Bientôt dans Takeoff</h3>
         <span className="tag outline">V2</span>
       </div>
-      <div className="soon-grid">
+      <div className="soon-grid" style={{ gridTemplateColumns: `repeat(${COMING_SOON.length}, 1fr)` }}>
         {COMING_SOON.map((m) => (
           <div key={m.title} className="soon">
             <Icon name={m.icon} size={28} />
@@ -118,6 +116,17 @@ export function Home({ nav }: { nav: Nav }) {
           <Icon name="arrow-right" size={22} />
         </button>
       )}
+
+      <button className="card quick" onClick={() => nav({ name: 'speak' })}>
+        <span className="tile" style={{ background: 'var(--amber)' }}>
+          <Icon name="mic" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Entraîne-toi à parler</strong>
+          <span className="muted small">L'IA t'écoute et t'explique tes erreurs</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
 
       {LEVELS.map((lvl) => {
         const units = UNITS.filter((u) => u.level === lvl);

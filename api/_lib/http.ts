@@ -9,8 +9,9 @@ export function handler(fn: Handler): Handler {
     try {
       await fn(req, res);
     } catch (e) {
-      console.error(e);
-      res.status(500).json({ error: (e as Error).message || 'Erreur serveur.' });
+      const status = typeof (e as { status?: unknown }).status === 'number' ? (e as { status: number }).status : 500;
+      if (status >= 500) console.error(e);
+      res.status(status).json({ error: (e as Error).message || 'Erreur serveur.' });
     }
   };
 }

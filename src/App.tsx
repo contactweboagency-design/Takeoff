@@ -7,6 +7,9 @@ import { Review } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
 import { Icon, type IconName } from './components/Icon';
 import { Onboarding } from './screens/Onboarding';
+import { Speak } from './screens/Speak';
+import { OralSession } from './screens/OralSession';
+import { Conversation } from './screens/Conversation';
 import { dueCards } from './engine/srs';
 import { getSnapshot, useStore } from './engine/store';
 
@@ -16,6 +19,9 @@ export type Route =
   | { name: 'review' }
   | { name: 'placement' }
   | { name: 'memo' }
+  | { name: 'speak' }
+  | { name: 'oral'; id: string }
+  | { name: 'chat'; id: string }
   | { name: 'profile' };
 
 export type Nav = (r: Route) => void;
@@ -25,6 +31,10 @@ function parse(hash: string): Route {
   switch (name) {
     case 'unit':
       return id ? { name: 'unit', id: decodeURIComponent(id) } : { name: 'home' };
+    case 'oral':
+    case 'chat':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'speak' };
+    case 'speak':
     case 'review':
     case 'placement':
     case 'memo':
@@ -36,12 +46,14 @@ function parse(hash: string): Route {
 }
 
 function toHash(r: Route): string {
+  if (r.name === 'oral' || r.name === 'chat') return `#/${r.name}/${encodeURIComponent(r.id)}`;
   return r.name === 'unit' ? `#/unit/${encodeURIComponent(r.id)}` : r.name === 'home' ? '#/' : `#/${r.name}`;
 }
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
   { route: { name: 'home' }, label: 'Apprendre', icon: 'learn' },
   { route: { name: 'review' }, label: 'Réviser', icon: 'review' },
+  { route: { name: 'speak' }, label: 'Parler', icon: 'mic' },
   { route: { name: 'memo' }, label: 'Mémo', icon: 'memo' },
   { route: { name: 'profile' }, label: 'Profil', icon: 'profile' }
 ];
@@ -84,15 +96,18 @@ export function App() {
   }
 
   const due = dueCards(state.srs).length;
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && (route.name === 'unit' || route.name === 'placement'));
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && (route.name === 'unit' || route.name === 'placement')) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat'));
 
   return (
     <div className="app">
-      <div className="content" key={route.name === 'unit' ? `unit-${route.id}` : route.name}>
+      <div className="content" key={'id' in route ? `${route.name}-${route.id}` : route.name}>
         {route.name === 'home' && <Home nav={nav} />}
         {route.name === 'unit' && <UnitScreen id={route.id} nav={nav} />}
         {route.name === 'review' && <Review nav={nav} />}
         {route.name === 'placement' && <Placement nav={nav} />}
+        {route.name === 'speak' && <Speak nav={nav} />}
+        {route.name === 'oral' && <OralSession id={route.id} nav={nav} />}
+        {route.name === 'chat' && <Conversation id={route.id} nav={nav} />}
         {route.name === 'memo' && <Memo nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>
