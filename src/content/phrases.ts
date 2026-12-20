@@ -1,4 +1,4 @@
-import { fill, mcq, ord, tr, wordUnit } from './build';
+import { fill, mcq, ord, tr, wordUnit } from './build.js';
 
 // Phrases clés : survie, bureau, expressions idiomatiques et phrasal verbs.
 // Règle des identifiants : ajoute les nouvelles phrases EN FIN de la dernière liste d'une unité.

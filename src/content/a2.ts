@@ -1,4 +1,4 @@
-import { fill, mcq, ord, tr, unit } from './build';
+import { fill, mcq, ord, tr, unit } from './build.js';
 
 export const A2 = [
   unit({

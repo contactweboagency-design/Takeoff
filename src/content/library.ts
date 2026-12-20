@@ -1,7 +1,7 @@
-import { CULTURE_UNITS, SITUATION_UNITS } from './life';
-import { IDIOM_UNITS, OFFICE_UNITS, PHRASAL_UNITS, SURVIVAL_UNITS } from './phrases';
+import { CULTURE_UNITS, SITUATION_UNITS } from './life.js';
+import { IDIOM_UNITS, OFFICE_UNITS, PHRASAL_UNITS, SURVIVAL_UNITS } from './phrases.js';
 import type { Unit } from './types';
-import { FALSE_FRIEND_UNITS, LINKING_UNITS, THEME_UNITS } from './vocab';
+import { FALSE_FRIEND_UNITS, LINKING_UNITS, THEME_UNITS } from './vocab.js';
 
 /** Un parcours de la bibliothèque : une suite d'unités sur un même sujet (toujours ouvert). */
 export interface Track {

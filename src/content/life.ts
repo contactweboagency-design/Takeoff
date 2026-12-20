@@ -1,4 +1,4 @@
-import { fill, mcq, ord, tr, unit, wordUnit } from './build';
+import { fill, mcq, ord, tr, unit, wordUnit } from './build.js';
 
 // Pratique réelle : situations du quotidien à l'étranger et culture pro des pays anglophones.
 // N'ajoute de nouveaux exercices qu'à la FIN d'une unité.
