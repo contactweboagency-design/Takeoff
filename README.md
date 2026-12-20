@@ -16,6 +16,15 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 - **PWA** installable sur iPhone, Android et Mac, fonctionne hors ligne.
 - **Compte + synchro** : même progression sur tous les appareils. Sans compte, tout reste sur l'appareil.
 
+## Oral et conversation IA (V2)
+
+- Onglet **Parler** : 6 séries d'exercices oraux (A1 → B2) : **lire à voix haute** ou **dire en anglais** une phrase française.
+- L'audio est transcrit par **Whisper** (Groq), puis un modèle de langage corrige et **explique chaque erreur en français** (grammaire, vocabulaire, ordre des mots, prononciation probable).
+- **Conversation IA** : jeux de rôle (pause café, entretien VIE, réunion client, logement), adaptés au niveau, avec une correction discrète à chaque réplique et un **débrief en français** à la fin.
+- Sans micro (ou dans le métro) : on peut écrire sa réponse à la place.
+- Configuration : variable `GROQ_API_KEY` sur Vercel (clé gratuite sur console.groq.com). Il faut être connecté à son compte pour utiliser l'IA.
+- Le fournisseur est isolé dans `api/_lib/ai.ts`. Pour changer (OpenAI, Mistral, OpenRouter… tout service compatible OpenAI) : `AI_BASE_URL` + `AI_API_KEY`, et éventuellement `AI_STT_MODEL` / `AI_CHAT_MODEL`.
+
 ## Stack (coût : 0 €)
 
 - Front : React + TypeScript + Vite + `vite-plugin-pwa`.
@@ -30,7 +39,7 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 3. **Settings → Environment Variables** :
    - `JWT_SECRET` : une longue chaîne aléatoire (ex. `openssl rand -hex 32`).
    - `SIGNUP_CODE` (optionnel mais conseillé) : un code demandé à l'inscription, pour que toi seul puisses créer un compte.
-4. **Redeploy**. Vérifier `https://<ton-app>.vercel.app/api/health` → `database: true, jwt: true`.
+4. **Redeploy**. Vérifier `https://<ton-app>.vercel.app/api/health` → `database: true, jwt: true, ai: true`.
 5. Ouvrir l'app, Profil → créer le compte. Sur le téléphone : même compte, puis « Sur l'écran d'accueil ».
 
 ## Développement
@@ -53,6 +62,4 @@ ajoute les nouveaux exercices **à la fin** d'une unité pour ne pas mélanger l
 Le type `ModuleId` prévoit déjà `listening`, `speaking`, `conversation`, `vie` ; les exercices passent par un seul composant (`ExerciseView`), donc un nouveau type (dictée, réponse orale…) s'ajoute à un seul endroit.
 
 - 🎧 Écoute : dictées et compréhension avec la synthèse vocale (déjà branchée).
-- 🎙️ Parler : reconnaissance vocale du navigateur + correction.
-- 💬 Conversation IA : jeux de rôle recruteur / collègue (nécessitera une clé d'API IA).
 - ✈️ Parcours VIE marketing : vocabulaire pro, e-mails, entretien, pitch.

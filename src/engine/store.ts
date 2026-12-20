@@ -91,6 +91,19 @@ export function recordAnswer(exerciseId: string, correct: boolean, opts: { xp?: 
   });
 }
 
+/** XP et statistiques pour l'oral et la conversation (pas de carte de révision). */
+export function recordPractice(correct: boolean, xp: number) {
+  const today = dayKey();
+  update((s) => {
+    const prev = s.answers[today] ?? { ok: 0, total: 0 };
+    return {
+      ...s,
+      xp: xp > 0 ? { ...s.xp, [today]: (s.xp[today] ?? 0) + xp } : s.xp,
+      answers: { ...s.answers, [today]: { ok: prev.ok + (correct ? 1 : 0), total: prev.total + 1 } }
+    };
+  });
+}
+
 /** Annule une erreur (« j'avais bon, c'était une faute de frappe »). */
 export function overrideAsCorrect(exerciseId: string, previousCard: ProgressState['srs'][string] | undefined) {
   const today = dayKey();
