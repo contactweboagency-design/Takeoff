@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { api, ApiError } from './api';
 import { dayKey } from './date';
-import { review } from './srs';
+import { review, reviewFlash } from './srs';
 import type { Level } from '../content/types';
 import { coerceState, emptyState, mergeStates, type ProgressState } from './state';
 
@@ -91,6 +91,19 @@ export function recordAnswer(exerciseId: string, correct: boolean, opts: { xp?: 
   });
 }
 
+/** XP et statistiques pour l'oral et la conversation (pas de carte de révision). */
+export function recordPractice(correct: boolean, xp: number) {
+  const today = dayKey();
+  update((s) => {
+    const prev = s.answers[today] ?? { ok: 0, total: 0 };
+    return {
+      ...s,
+      xp: xp > 0 ? { ...s.xp, [today]: (s.xp[today] ?? 0) + xp } : s.xp,
+      answers: { ...s.answers, [today]: { ok: prev.ok + (correct ? 1 : 0), total: prev.total + 1 } }
+    };
+  });
+}
+
 /** Annule une erreur (« j'avais bon, c'était une faute de frappe »). */
 export function overrideAsCorrect(exerciseId: string, previousCard: ProgressState['srs'][string] | undefined) {
   const today = dayKey();
@@ -134,6 +147,54 @@ export function recordPlacement(level: Level | null, score: number) {
 
 export function updateSettings(patch: Partial<ProgressState['settings']>) {
   update((s) => ({ ...s, settings: { ...s.settings, ...patch, updatedAt: Date.now() } }));
+}
+
+export function savePitch(patch: Partial<Omit<import('./state').PitchState, 'updatedAt'>>) {
+  update((s) => ({ ...s, pitch: { answers: {}, ...s.pitch, ...patch, updatedAt: Date.now() } }));
+}
+
+export function recordWriting(taskId: string, score: number) {
+  update((s) => {
+    const prev = s.writing?.[taskId];
+    return { ...s, writing: { ...s.writing, [taskId]: { best: Math.max(prev?.best ?? 0, score), updatedAt: Date.now() } } };
+  });
+}
+
+/** Carte mémoire : « je savais » ou « pas encore ». */
+export function recordFlash(cardId: string, knew: boolean) {
+  const today = dayKey();
+  update((s) => {
+    const card = reviewFlash(s.flash?.[cardId], knew);
+    const prev = s.answers[today] ?? { ok: 0, total: 0 };
+    return {
+      ...s,
+      flash: { ...s.flash, [cardId]: card },
+      xp: knew ? { ...s.xp, [today]: (s.xp[today] ?? 0) + 5 } : s.xp,
+      answers: { ...s.answers, [today]: { ok: prev.ok + (knew ? 1 : 0), total: prev.total + 1 } }
+    };
+  });
+}
+
+/** Meilleur score d'un jeu (renvoie true si c'est un record). */
+export function recordGame(gameId: string, score: number, xp = 0): boolean {
+  const prev = snap.state.games?.[gameId]?.best ?? -1;
+  const today = dayKey();
+  update((s) => ({
+    ...s,
+    games: score > prev ? { ...s.games, [gameId]: { best: score, updatedAt: Date.now() } } : s.games,
+    xp: xp > 0 ? { ...s.xp, [today]: (s.xp[today] ?? 0) + xp } : s.xp
+  }));
+  return score > prev && prev >= 0;
+}
+
+/** Résultat du défi du jour (on garde le meilleur essai de la journée). */
+export function recordDaily(score: number, total: number) {
+  const today = dayKey();
+  update((s) => {
+    const prev = s.daily?.[today];
+    if (prev && prev.score >= score) return s;
+    return { ...s, daily: { ...s.daily, [today]: { score, total, updatedAt: Date.now() } } };
+  });
 }
 
 export function resetProgress() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNITS } from '../src/content';
+import { ALL_UNITS as UNITS } from "../src/content";
 import { PLACEMENT } from '../src/content/placement';
 import { isAccepted, orderTokens } from '../src/engine/check';
 

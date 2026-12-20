@@ -6,7 +6,7 @@ import { englishVoices, speak } from '../engine/speech';
 import { accuracy, estimatedLevel, lastDays, levelProgress, streak, totalXp } from '../engine/stats';
 import { logout, resetProgress, syncNow, updateSettings, useStore } from '../engine/store';
 import type { Nav } from '../App';
-import { ComingSoon } from './Home';
+import { Reminders } from '../components/Reminders';
 
 function SyncCard() {
   const { auth, sync } = useStore();
@@ -175,14 +175,15 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
         </button>
       </section>
 
+      <h3 className="section-title">Rappels quotidiens</h3>
+      <Reminders />
+
       <h3 className="section-title">Installer l'app</h3>
       <section className="card soft small">
-        <p><strong>iPhone</strong> : ouvre le site dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».</p>
+        <p><strong>iPhone</strong> : ouvre le site dans Safari, bouton Partager, puis « Sur l'écran d'accueil ». Indispensable pour recevoir les rappels (iOS 16.4 minimum).</p>
         <p><strong>Mac</strong> : Safari, menu Fichier, « Ajouter au Dock ». Ou Chrome, icône d'installation dans la barre d'adresse.</p>
         <p><strong>Android</strong> : menu ⋮ de Chrome, « Installer l'application ».</p>
       </section>
-
-      <ComingSoon />
 
       <div className="row center" style={{ gap: 18, marginTop: 4 }}>
         {auth && <button className="link-btn" onClick={logout}>Se déconnecter</button>}
@@ -195,7 +196,7 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
           Effacer la progression locale
         </button>
       </div>
-      <p className="small muted center">Takeoff V1 · grammaire</p>
+      <p className="small muted center">Takeoff V2 · grammaire, oral, écoute, VIE</p>
     </div>
   );
 }

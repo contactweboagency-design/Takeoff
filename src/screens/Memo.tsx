@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LEVELS, UNITS } from '../content';
+import { ALL_UNITS, LEVELS } from '../content';
 import type { Level } from '../content/types';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
@@ -17,10 +17,10 @@ export function Memo({ nav }: { nav: Nav }) {
   const [level, setLevel] = useState<Level | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const query = plain(q.trim());
-  const match = (u: (typeof UNITS)[number]) =>
+  const match = (u: (typeof ALL_UNITS)[number]) =>
     (!level || u.level === level) &&
     (!query || plain(`${u.title} ${u.subtitle} ${u.rule} ${u.lesson.map((l) => l.text + (l.trap ?? '')).join(' ')}`).includes(query));
-  const units = UNITS.filter(match);
+  const units = ALL_UNITS.filter(match);
 
   return (
     <div className="page">
@@ -46,7 +46,7 @@ export function Memo({ nav }: { nav: Nav }) {
           open === u.id ? (
             <div key={u.id} className="card raised memo-open">
               <div className="spread">
-                <span className="tag">{u.level}</span>
+                <span className="tag">{u.module === 'vie' ? `VIE · ${u.level}` : u.level}</span>
                 <button className="icon-btn bare" onClick={() => setOpen(null)} aria-label="Fermer">
                   <Icon name="close" size={20} />
                 </button>
@@ -59,7 +59,7 @@ export function Memo({ nav }: { nav: Nav }) {
             </div>
           ) : (
             <button key={u.id} className="memo-item" onClick={() => setOpen(u.id)}>
-              <span className="tag outline">{u.level}</span>
+              <span className={`tag ${u.module === 'vie' ? 'blue' : 'outline'}`}>{u.module === 'vie' ? 'VIE' : u.level}</span>
               <strong>{u.title}</strong>
               {isCompleted(state, u.id) && <Icon name="check" size={20} />}
               <Icon name="arrow-right" size={18} />

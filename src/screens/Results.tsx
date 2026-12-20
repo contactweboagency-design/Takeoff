@@ -16,13 +16,19 @@ export function Results({
   title,
   passMessage,
   actions,
-  hideScoreVerdict
+  hideScoreVerdict,
+  lead,
+  noReview
 }: {
   result: SessionResult;
   title: string;
   passMessage?: string;
   actions: Action[];
   hideScoreVerdict?: boolean;
+  /** Remplace le texte sous le titre. */
+  lead?: string;
+  /** Les erreurs ne vont pas dans les révisions (exercices générés). */
+  noReview?: boolean;
 }) {
   const { state } = useStore();
   const score = Math.round((result.correct / Math.max(1, result.total)) * 100);
@@ -35,11 +41,11 @@ export function Results({
       </div>
       <h1>{hideScoreVerdict ? title : passed ? 'Unité réussie !' : 'Encore un effort !'}</h1>
       <p className="lead" style={{ maxWidth: 340 }}>
-        {hideScoreVerdict
+        {lead ?? (hideScoreVerdict
           ? 'Les cartes bien répondues reviendront plus tard. Les autres, très vite.'
           : passed
             ? passMessage
-            : `Il faut 80 % pour valider « ${title} ». Relis la règle et retente : tes erreurs sont aussi dans Réviser.`}
+            : `Il faut 80 % pour valider « ${title} ». Relis la règle et retente : tes erreurs sont aussi dans Réviser.`)}
       </p>
       <p className="score-big">
         {score}
@@ -64,7 +70,7 @@ export function Results({
           <span className="stat-lbl">de suite</span>
         </div>
       </div>
-      {result.mistakes.length > 0 && (
+      {result.mistakes.length > 0 && !noReview && (
         <div className="card error" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: '12px 14px' }}>
           <Icon name="review" size={22} />
           <span className="small" style={{ textAlign: 'left' }}>

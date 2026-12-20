@@ -39,3 +39,19 @@ export function dueCards(srs: Record<string, SrsCard>, now = Date.now()): string
 export function activeCards(srs: Record<string, SrsCard>): string[] {
   return Object.keys(srs).filter((id) => srs[id].box >= 0);
 }
+
+/**
+ * Cartes mémoire du vocabulaire : contrairement aux erreurs, chaque mot vu crée une carte.
+ * « Je savais » → boîte suivante ; « Pas encore » → boîte 0, à revoir aujourd'hui.
+ */
+export function reviewFlash(card: SrsCard | undefined, knew: boolean, now = Date.now()): SrsCard {
+  if (!card) {
+    return knew
+      ? { box: 1, due: now + INTERVALS[1] * DAY, lapses: 0, correct: 1, updatedAt: now }
+      : { box: 0, due: now, lapses: 1, correct: 0, updatedAt: now };
+  }
+  if (!knew) return { ...card, box: 0, due: now, lapses: card.lapses + 1, updatedAt: now };
+  if (card.box < 0 || card.box >= MAX_BOX) return { ...card, box: -1, due: 0, correct: card.correct + 1, updatedAt: now };
+  const box = card.box + 1;
+  return { ...card, box, due: now + INTERVALS[box] * DAY, correct: card.correct + 1, updatedAt: now };
+}

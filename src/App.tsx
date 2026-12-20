@@ -7,6 +7,22 @@ import { Review } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
 import { Icon, type IconName } from './components/Icon';
 import { Onboarding } from './screens/Onboarding';
+import { Speak } from './screens/Speak';
+import { OralSession } from './screens/OralSession';
+import { Conversation } from './screens/Conversation';
+import { Vie } from './screens/Vie';
+import { Pitch } from './screens/Pitch';
+import { Writing } from './screens/Writing';
+import { Practice } from './screens/Practice';
+import { DialogueScreen, Dictation, Listen } from './screens/Listen';
+import { Space } from './screens/Space';
+import { Grammar } from './screens/Grammar';
+import { TrackScreen } from './screens/TrackScreen';
+import { Cards, DeckSession } from './screens/Cards';
+import { ReadingList, Reader } from './screens/Reader';
+import { SoundScreen } from './screens/Pronunciation';
+import { Daily } from './screens/Daily';
+import { Match, MatchGame } from './screens/Match';
 import { dueCards } from './engine/srs';
 import { getSnapshot, useStore } from './engine/store';
 
@@ -16,7 +32,33 @@ export type Route =
   | { name: 'review' }
   | { name: 'placement' }
   | { name: 'memo' }
-  | { name: 'profile' };
+  | { name: 'speak' }
+  | { name: 'oral'; id: string }
+  | { name: 'chat'; id: string }
+  | { name: 'vie' }
+  | { name: 'pitch' }
+  | { name: 'write'; id: string }
+  | { name: 'practice' }
+  | { name: 'listen' }
+  | { name: 'dictation'; id: string }
+  | { name: 'dialogue'; id: string }
+  | { name: 'profile' }
+  | { name: 'space'; id: string }
+  | { name: 'grammar' }
+  | { name: 'track'; id: string }
+  | { name: 'cards' }
+  | { name: 'deck'; id: string }
+  | { name: 'stories' }
+  | { name: 'web' }
+  | { name: 'read'; id: string }
+  | { name: 'sound'; id: string }
+  | { name: 'daily' }
+  | { name: 'match' }
+  | { name: 'play'; id: string };
+
+const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space'] as const;
+type WithId = Extract<Route, { id: string }>;
+const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
 export type Nav = (r: Route) => void;
 
@@ -25,6 +67,32 @@ function parse(hash: string): Route {
   switch (name) {
     case 'unit':
       return id ? { name: 'unit', id: decodeURIComponent(id) } : { name: 'home' };
+    case 'oral':
+    case 'chat':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'speak' };
+    case 'write':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'vie' };
+    case 'dictation':
+    case 'dialogue':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'listen' };
+    case 'track':
+    case 'deck':
+    case 'read':
+    case 'sound':
+    case 'play':
+    case 'space':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'home' };
+    case 'grammar':
+    case 'cards':
+    case 'stories':
+    case 'web':
+    case 'daily':
+    case 'match':
+    case 'vie':
+    case 'pitch':
+    case 'practice':
+    case 'listen':
+    case 'speak':
     case 'review':
     case 'placement':
     case 'memo':
@@ -36,12 +104,14 @@ function parse(hash: string): Route {
 }
 
 function toHash(r: Route): string {
-  return r.name === 'unit' ? `#/unit/${encodeURIComponent(r.id)}` : r.name === 'home' ? '#/' : `#/${r.name}`;
+  if (hasId(r)) return `#/${r.name}/${encodeURIComponent(r.id)}`;
+  return r.name === 'home' ? '#/' : `#/${r.name}`;
 }
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
   { route: { name: 'home' }, label: 'Apprendre', icon: 'learn' },
   { route: { name: 'review' }, label: 'Réviser', icon: 'review' },
+  { route: { name: 'speak' }, label: 'Parler', icon: 'mic' },
   { route: { name: 'memo' }, label: 'Mémo', icon: 'memo' },
   { route: { name: 'profile' }, label: 'Profil', icon: 'profile' }
 ];
@@ -84,16 +154,39 @@ export function App() {
   }
 
   const due = dueCards(state.srs).length;
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && (route.name === 'unit' || route.name === 'placement'));
+  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play'];
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound'));
 
   return (
     <div className="app">
-      <div className="content" key={route.name === 'unit' ? `unit-${route.id}` : route.name}>
+      <div className="content" key={'id' in route ? `${route.name}-${route.id}` : route.name}>
         {route.name === 'home' && <Home nav={nav} />}
         {route.name === 'unit' && <UnitScreen id={route.id} nav={nav} />}
         {route.name === 'review' && <Review nav={nav} />}
         {route.name === 'placement' && <Placement nav={nav} />}
+        {route.name === 'speak' && <Speak nav={nav} />}
+        {route.name === 'oral' && <OralSession id={route.id} nav={nav} />}
+        {route.name === 'chat' && <Conversation id={route.id} nav={nav} />}
         {route.name === 'memo' && <Memo nav={nav} />}
+        {route.name === 'vie' && <Vie nav={nav} />}
+        {route.name === 'pitch' && <Pitch nav={nav} />}
+        {route.name === 'write' && <Writing id={route.id} nav={nav} />}
+        {route.name === 'practice' && <Practice nav={nav} />}
+        {route.name === 'listen' && <Listen nav={nav} />}
+        {route.name === 'dictation' && <Dictation id={route.id} nav={nav} />}
+        {route.name === 'dialogue' && <DialogueScreen id={route.id} nav={nav} />}
+        {route.name === 'space' && <Space id={route.id} nav={nav} />}
+        {route.name === 'grammar' && <Grammar nav={nav} />}
+        {route.name === 'track' && <TrackScreen id={route.id} nav={nav} />}
+        {route.name === 'cards' && <Cards nav={nav} />}
+        {route.name === 'deck' && <DeckSession id={route.id} nav={nav} />}
+        {route.name === 'stories' && <ReadingList kind="story" nav={nav} />}
+        {route.name === 'web' && <ReadingList kind="web" nav={nav} />}
+        {route.name === 'read' && <Reader id={route.id} nav={nav} />}
+        {route.name === 'sound' && <SoundScreen id={route.id} nav={nav} />}
+        {route.name === 'daily' && <Daily nav={nav} />}
+        {route.name === 'match' && <Match nav={nav} />}
+        {route.name === 'play' && <MatchGame id={route.id} nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>
 

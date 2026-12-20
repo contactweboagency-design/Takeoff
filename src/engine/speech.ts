@@ -89,3 +89,50 @@ export function speak(text: string, opts: { voice?: string; rate?: number } = {}
     synth.speak(fallback);
   }, 1500);
 }
+
+/** Deux voix anglaises différentes si l'appareil en a (pour les dialogues). */
+function twoVoices(preferred?: string): [SpeechSynthesisVoice | undefined, SpeechSynthesisVoice | undefined] {
+  const a = pickVoice(preferred);
+  const others = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en') && v.name !== a?.name);
+  const b = others.find((v) => /en-GB|en-US/i.test(v.lang) && /natural|premium|enhanced|google/i.test(v.name)) ?? others.find((v) => /en-GB|en-US/i.test(v.lang)) ?? others[0] ?? a;
+  return [a, b];
+}
+
+/**
+ * Lit une suite de répliques, chacune avec la voix de son personnage.
+ * onLine(i) signale la réplique en cours (-1 à la fin). Renvoie une fonction pour arrêter.
+ */
+export function speakLines(
+  lines: { who: 'A' | 'B'; en: string }[],
+  opts: { voice?: string; rate?: number; onLine?: (i: number) => void } = {}
+): () => void {
+  if (!canSpeak()) return () => {};
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const [va, vb] = twoVoices(opts.voice);
+  let stopped = false;
+  const play = (i: number) => {
+    if (stopped) return;
+    if (i >= lines.length) {
+      opts.onLine?.(-1);
+      return;
+    }
+    opts.onLine?.(i);
+    const u = new SpeechSynthesisUtterance(lines[i].en);
+    const v = lines[i].who === 'A' ? va : vb;
+    u.lang = v?.lang ?? 'en-GB';
+    if (v) u.voice = v;
+    // Même voix pour les deux : on change un peu la hauteur pour les distinguer.
+    if (va?.name === vb?.name && lines[i].who === 'B') u.pitch = 0.8;
+    u.rate = opts.rate ?? 0.95;
+    u.onend = () => setTimeout(() => play(i + 1), 350);
+    u.onerror = () => play(i + 1);
+    synth.speak(u);
+  };
+  play(0);
+  return () => {
+    stopped = true;
+    synth.cancel();
+    opts.onLine?.(-1);
+  };
+}

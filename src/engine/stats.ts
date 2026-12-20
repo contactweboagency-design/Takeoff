@@ -1,5 +1,5 @@
-import { LEVELS, UNITS, type Level, type Unit } from '../content';
-import { addDays, dayKey } from './date';
+import { LEVELS, UNIT_BY_ID, UNITS, type Level, type Unit } from '../content/index.js';
+import { addDays, dayKey } from './date.js';
 import type { ProgressState } from './state';
 
 export const PASS_SCORE = 80;
@@ -104,7 +104,7 @@ export function weakUnits(s: ProgressState, limit = 3): { unit: Unit; count: num
     counts[unitId] = (counts[unitId] ?? 0) + 1;
   }
   return Object.entries(counts)
-    .map(([id, count]) => ({ unit: UNITS.find((u) => u.id === id)!, count }))
+    .map(([id, count]) => ({ unit: UNIT_BY_ID[id], count }))
     .filter((x) => x.unit)
     .sort((a, b) => b.count - a.count)
     .slice(0, limit);

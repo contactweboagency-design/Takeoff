@@ -1,0 +1,96 @@
+// Types partagés entre l'app et l'API pour la correction orale et la conversation IA.
+
+export type ErrorKind = 'grammaire' | 'vocabulaire' | 'ordre' | 'oubli' | 'prononciation';
+
+export interface CoachError {
+  /** Ce que Luc a dit (extrait). */
+  said: string;
+  /** Ce qu'il fallait dire. */
+  better: string;
+  /** Pourquoi, en français. */
+  why: string;
+  kind?: ErrorKind;
+}
+
+export interface SpeakingFeedback {
+  score: number;
+  verdict: 'parfait' | 'presque' | 'a_revoir';
+  /** La meilleure version de ce que Luc voulait dire. */
+  corrected: string;
+  errors: CoachError[];
+  /** Un conseil en français. */
+  tip: string;
+  encouragement: string;
+}
+
+export interface SpeakingResponse {
+  transcript: string;
+  feedback: SpeakingFeedback;
+}
+
+export interface Turn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ConversationReply {
+  transcript?: string;
+  reply: string;
+  replyFr: string;
+  /** Petite correction de la dernière phrase de Luc, s'il y avait une erreur importante. */
+  feedback: CoachError | null;
+}
+
+export interface Debrief {
+  score: number;
+  summary: string;
+  strengths: string[];
+  errors: CoachError[];
+  vocab: { en: string; fr: string }[];
+  next: string;
+}
+
+/** Normalise une phrase pour comparer ce qui a été dit à ce qui était attendu. */
+export function normalizeSpeech(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[’‘`]/g, "'")
+    .replace(/\b(i'm)\b/g, 'i am')
+    .replace(/\b(\w+)n't\b/g, (_, w: string) => (w === 'can' ? 'cannot' : w === 'won' ? 'will not' : `${w} not`))
+    .replace(/\b(\w+)'re\b/g, '$1 are')
+    .replace(/\b(\w+)'ve\b/g, '$1 have')
+    .replace(/\b(\w+)'ll\b/g, '$1 will')
+    .replace(/\be-mail/g, 'email')
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Vrai si la transcription correspond exactement à une des réponses attendues (aux contractions et à la ponctuation près). */
+export function exactMatch(transcript: string, expected: string[]): boolean {
+  const t = normalizeSpeech(transcript);
+  return t.length > 0 && expected.some((e) => normalizeSpeech(e) === t);
+}
+
+// ---------- Écriture (e-mails, LinkedIn) et pitch ----------
+
+export interface WritingFeedback {
+  score: number;
+  /** 2-3 phrases en français sur le texte. */
+  summary: string;
+  errors: CoachError[];
+  /** Remarque sur le ton et la structure, en français. */
+  tone: string;
+  /** Le texte de Luc, corrigé et rendu naturel (même contenu). */
+  improved: string;
+  tips: string[];
+  encouragement: string;
+}
+
+export interface PitchResult {
+  /** Le pitch en anglais (environ 45 secondes à l'oral). */
+  en: string;
+  fr: string;
+  /** Les tournures clés expliquées en français. */
+  notes: { en: string; why: string }[];
+}

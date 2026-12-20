@@ -16,9 +16,10 @@ import {
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
-import { getSnapshot, overrideAsCorrect, recordAnswer } from '../engine/store';
+import { getSnapshot, overrideAsCorrect, recordAnswer, recordPractice } from '../engine/store';
 
-export type SessionMode = 'unit' | 'review' | 'placement';
+/** « practice » : exercices générés par l'IA (pas de carte de révision). */
+export type SessionMode = 'unit' | 'review' | 'placement' | 'practice';
 
 export interface Mistake {
   exercise: Exercise;
@@ -40,11 +41,13 @@ interface Props {
   title: string;
   onQuit: () => void;
   onFinish: (r: SessionResult) => void;
+  /** Contre-la-montre : heure de fin (ms). À l'heure, la séance s'arrête avec les réponses données. */
+  deadline?: number;
 }
 
 const PRAISE = ['Bravo !', 'Exact !', 'Parfait !', 'Bien joué !', 'Excellent !', 'Yes!'];
 
-export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
+export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: Props) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [pos, setPos] = useState(0);
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({});
@@ -61,8 +64,24 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
   const bank = useOrderBank(ex);
   const mcqOrder = useMcqOrder(ex);
   const isRetry = pos >= exercises.length;
-  const unit = UNIT_BY_ID[ex.id.split('#')[0]];
+  const unit = UNIT_BY_ID[ex.id.replace(/^ai:/, '').split('#')[0]];
   const praise = useMemo(() => PRAISE[Math.floor(Math.random() * PRAISE.length)], [pos]);
+  const [now, setNow] = useState(() => Date.now());
+  const left = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
+
+  useEffect(() => {
+    if (!deadline) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (left !== 0) return;
+    // Temps écoulé : les questions sans réponse comptent comme non réussies.
+    const correct = exercises.filter((e) => firstTry[e.id]).length;
+    onFinish({ total: exercises.length, correct, firstTry, mistakes, xp });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left === 0]);
 
   const check = () => {
     if (result !== null || !hasAnswer(answer)) return;
@@ -81,7 +100,8 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
       setPrevCard(getSnapshot().state.srs[ex.id]);
       setOverridden(false);
       setFirstTry((f) => ({ ...f, [ex.id]: ok }));
-      recordAnswer(ex.id, ok);
+      if (mode === 'practice') recordPractice(ok, ok ? 10 : 0);
+      else recordAnswer(ex.id, ok);
       if (ok) setXp((x) => x + 10);
       else {
         setMistakes((m) => [...m, { exercise: ex, given: userAnswerText(ex, answer, bank) }]);
@@ -148,16 +168,22 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
         <div className="bar" aria-label={`Progression ${progress}%`}>
           <div className="bar-fill" style={{ width: `${progress}%` }} />
         </div>
-        <span className="session-count">
-          {Math.min(pos + 1, queue.length)}/{queue.length}
-        </span>
+        {left !== null ? (
+          <span className={`session-count timer ${left <= 30 ? 'hurry' : ''}`} aria-label={`Temps restant ${left} secondes`}>
+            {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+          </span>
+        ) : (
+          <span className="session-count">
+            {Math.min(pos + 1, queue.length)}/{queue.length}
+          </span>
+        )}
       </header>
 
       <main className="session-body">
         <div className="session-tags">
           <span className={`tag ${mode === 'placement' ? 'ink' : 'blue'}`}>{mode === 'placement' ? 'Test de niveau' : TYPE_TAG[ex.type]}</span>
           {mode === 'placement' && 'level' in ex && <span className="tag outline">{(ex as { level: string }).level}</span>}
-          {mode !== 'placement' && (unit || title) && <span className="tag outline">{mode === 'review' ? `Révision · ${unit?.title ?? ''}` : title}</span>}
+          {mode !== 'placement' && (unit || title) && <span className="tag outline">{mode === 'review' ? `Révision · ${unit?.title ?? ''}` : mode === 'practice' ? `Sur mesure · ${unit?.title ?? title}` : title}</span>}
           {isRetry && mode !== 'placement' && <span className="tag">On réessaie</span>}
         </div>
         <p className="muted">{mode === 'placement' && pos === 0 ? 'Pas de correction pendant le test : réponds au feeling.' : TYPE_LABEL[ex.type]}</p>

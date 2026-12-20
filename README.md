@@ -16,6 +16,26 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 - **PWA** installable sur iPhone, Android et Mac, fonctionne hors ligne.
 - **Compte + synchro** : même progression sur tous les appareils. Sans compte, tout reste sur l'appareil.
 
+## Oral et conversation IA (V2)
+
+- Onglet **Parler** : 6 séries d'exercices oraux (A1 → B2) : **lire à voix haute** ou **dire en anglais** une phrase française.
+- L'audio est transcrit par **Whisper** (Groq), puis un modèle de langage corrige et **explique chaque erreur en français** (grammaire, vocabulaire, ordre des mots, prononciation probable).
+- **Conversation IA** : jeux de rôle (pause café, entretien VIE, réunion client, logement), adaptés au niveau, avec une correction discrète à chaque réplique et un **débrief en français** à la fin.
+- Sans micro (ou dans le métro) : on peut écrire sa réponse à la place.
+- Configuration : variable `GROQ_API_KEY` sur Vercel (clé gratuite sur console.groq.com). Il faut être connecté à son compte pour utiliser l'IA.
+- Le fournisseur est isolé dans `api/_lib/ai.ts`. Pour changer (OpenAI, Mistral, OpenRouter… tout service compatible OpenAI) : `AI_BASE_URL` + `AI_API_KEY`, et éventuellement `AI_STT_MODEL` / `AI_CHAT_MODEL`.
+
+## Explorer : vocabulaire, phrases clés, pratique réelle et jeux
+
+Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
+
+- **Vocabulaire** : mots par thème (travail, voyage, logement, banque, santé, sorties) avec image, son et exemple ; **cartes mémoire** à révision espacée (`state.flash`) ; faux amis ; mots de liaison.
+- **Phrases clés** : survie, bureau (réunions, small talk, désaccord poli), expressions idiomatiques, phrasal verbs.
+- **Pratique réelle** : prononciation (jeu d'écoute hors ligne + séries orales notées par l'IA), mini-histoires avec mots expliqués au toucher, situations du quotidien (+ jeux de rôle IA resto, médecin, banque), culture pro par pays.
+- **Jeux** : défi du jour (15 questions en 5 min, mêmes questions sur tous les appareils), mots associés contre la montre, anglais du web (posts LinkedIn, pubs, offre VIE, newsletter, article).
+
+Contenu : `src/content/vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
+
 ## Stack (coût : 0 €)
 
 - Front : React + TypeScript + Vite + `vite-plugin-pwa`.
@@ -30,7 +50,7 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 3. **Settings → Environment Variables** :
    - `JWT_SECRET` : une longue chaîne aléatoire (ex. `openssl rand -hex 32`).
    - `SIGNUP_CODE` (optionnel mais conseillé) : un code demandé à l'inscription, pour que toi seul puisses créer un compte.
-4. **Redeploy**. Vérifier `https://<ton-app>.vercel.app/api/health` → `database: true, jwt: true`.
+4. **Redeploy**. Vérifier `https://<ton-app>.vercel.app/api/health` → `database: true, jwt: true, ai: true`.
 5. Ouvrir l'app, Profil → créer le compte. Sur le téléphone : même compte, puis « Sur l'écran d'accueil ».
 
 ## Développement
@@ -53,6 +73,14 @@ ajoute les nouveaux exercices **à la fin** d'une unité pour ne pas mélanger l
 Le type `ModuleId` prévoit déjà `listening`, `speaking`, `conversation`, `vie` ; les exercices passent par un seul composant (`ExerciseView`), donc un nouveau type (dictée, réponse orale…) s'ajoute à un seul endroit.
 
 - 🎧 Écoute : dictées et compréhension avec la synthèse vocale (déjà branchée).
-- 🎙️ Parler : reconnaissance vocale du navigateur + correction.
-- 💬 Conversation IA : jeux de rôle recruteur / collègue (nécessitera une clé d'API IA).
 - ✈️ Parcours VIE marketing : vocabulaire pro, e-mails, entretien, pitch.
+
+## Rappels quotidiens (V2)
+
+Notifications Web Push, gratuites. Variables Vercel à ajouter (puis Redeploy) :
+
+- `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` : une paire de clés (`npx web-push generate-vapid-keys`).
+- `VAPID_SUBJECT` (facultatif) : `mailto:…` ou l'adresse du site.
+- `CRON_SECRET` (facultatif) : protège `/api/push?cron=1`. Si tu le mets, ajoute le même secret dans GitHub (Settings → Secrets → Actions → `CRON_SECRET`).
+
+Envoi : Vercel Cron passe une fois par jour (18 h UTC) ; le workflow GitHub `Rappels quotidiens` passe toutes les heures pour respecter l'heure choisie. Un appareil reçoit au plus un rappel par jour, et seulement si rien n'a été fait ce jour-là. Sur iPhone : iOS 16.4+ et app installée sur l'écran d'accueil. Sinon, le bouton « Ajouter un rappel au calendrier » (fichier .ics) marche partout.
