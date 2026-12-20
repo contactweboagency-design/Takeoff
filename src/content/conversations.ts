@@ -105,6 +105,37 @@ export const SCENARIOS: Scenario[] = [
     openingFr: "Salut ! Je crois qu'on ne se connaît pas. Moi c'est Olivia. Qu'est-ce qui t'amène à cet événement ?",
     ideas: ['Te présenter en une phrase', 'Lui demander ce qu’elle fait', 'Proposer de se connecter sur LinkedIn'],
     vie: true
+  },
+  // Ajoutés avec les situations du quotidien (Explorer)
+  {
+    id: 'restaurant',
+    title: 'Au restaurant',
+    subtitle: 'Commande ton repas et demande l’addition',
+    minLevel: 'A1',
+    role: 'You are Liam, a friendly waiter in a casual restaurant in Dublin. Welcome the learner, ask if he has a booking, take his order (starter, main course, drink), mention one dish is not available today, then bring the bill when he asks. Speak simply.',
+    opening: "Hi there, welcome! Table for one? Here's the menu. Can I get you something to drink first?",
+    openingFr: "Bonjour, bienvenue ! Une table pour une personne ? Voici la carte. Je vous sers quelque chose à boire d'abord ?",
+    ideas: ['Commander une boisson : « Can I have… »', 'Choisir un plat : « I’d like… »', 'Demander l’addition']
+  },
+  {
+    id: 'medecin',
+    title: 'Chez le médecin',
+    subtitle: 'Explique tes symptômes à une généraliste',
+    minLevel: 'A2',
+    role: 'You are Dr Patel, a kind GP (general practitioner) in Manchester. The learner is a new patient. Ask what the problem is, since when, ask two or three simple follow-up questions (fever, pain, allergies), then give simple advice and say you will write a prescription. Speak slowly and simply.',
+    opening: "Hello, come in and take a seat. I'm Dr Patel. So, what brings you here today?",
+    openingFr: "Bonjour, entrez et asseyez-vous. Je suis le docteur Patel. Alors, qu'est-ce qui vous amène aujourd'hui ?",
+    ideas: ['Dire où tu as mal : « I have a… »', 'Depuis quand : « for two days »', 'Demander s’il faut une ordonnance']
+  },
+  {
+    id: 'banque',
+    title: 'Ouvrir un compte',
+    subtitle: 'À la banque, à ton arrivée à l’étranger',
+    minLevel: 'A2',
+    role: 'You are Emily, a bank advisor in Toronto. The learner has just moved to Canada for work and wants to open a bank account. Ask for his ID, proof of address, job and whether he wants a debit card. Explain one monthly fee simply. One question at a time.',
+    opening: "Good morning! Have a seat. How can I help you today?",
+    openingFr: "Bonjour ! Asseyez-vous. Que puis-je faire pour vous aujourd'hui ?",
+    ideas: ['Dire que tu veux ouvrir un compte', 'Expliquer que tu viens d’arriver pour le travail', 'Demander s’il y a des frais']
   }
 ];
 

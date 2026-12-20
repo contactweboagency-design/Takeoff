@@ -6,6 +6,19 @@ export interface Example {
   fr: string;
 }
 
+/** Un mot ou une phrase à apprendre (vocabulaire, phrases clés). Sert aussi aux cartes mémoire. */
+export interface Word {
+  en: string;
+  fr: string;
+  /** Petite image (emoji). */
+  emoji?: string;
+  /** Exemple en anglais et sa traduction. */
+  ex?: string;
+  exFr?: string;
+  /** Remarque en français (piège, registre, prononciation). */
+  note?: string;
+}
+
 export interface LessonSection {
   title?: string;
   /** Texte en français. Supporte **gras** et les retours à la ligne. */
@@ -13,6 +26,8 @@ export interface LessonSection {
   examples?: Example[];
   /** Piège typique des francophones. */
   trap?: string;
+  /** Liste de mots ou de phrases (affichée en fiches, reprise dans les cartes mémoire). */
+  words?: Word[];
 }
 
 interface BaseExercise {
@@ -52,8 +67,8 @@ export interface OrderExercise extends BaseExercise {
 export type Exercise = McqExercise | FillExercise | TranslateExercise | OrderExercise;
 export type ExerciseType = Exercise['type'];
 
-/** Modules : seule la grammaire existe en V1, les autres sont prévus. */
-export type ModuleId = 'grammar' | 'listening' | 'speaking' | 'conversation' | 'vie';
+/** Modules. « library » : vocabulaire, phrases clés et pratique réelle (rangés en parcours, voir library.ts). */
+export type ModuleId = 'grammar' | 'listening' | 'speaking' | 'conversation' | 'vie' | 'library' | 'reading';
 
 export interface Unit {
   id: string;
