@@ -63,3 +63,13 @@ Le type `ModuleId` prévoit déjà `listening`, `speaking`, `conversation`, `vie
 
 - 🎧 Écoute : dictées et compréhension avec la synthèse vocale (déjà branchée).
 - ✈️ Parcours VIE marketing : vocabulaire pro, e-mails, entretien, pitch.
+
+## Rappels quotidiens (V2)
+
+Notifications Web Push, gratuites. Variables Vercel à ajouter (puis Redeploy) :
+
+- `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` : une paire de clés (`npx web-push generate-vapid-keys`).
+- `VAPID_SUBJECT` (facultatif) : `mailto:…` ou l'adresse du site.
+- `CRON_SECRET` (facultatif) : protège `/api/push?cron=1`. Si tu le mets, ajoute le même secret dans GitHub (Settings → Secrets → Actions → `CRON_SECRET`).
+
+Envoi : Vercel Cron passe une fois par jour (18 h UTC) ; le workflow GitHub `Rappels quotidiens` passe toutes les heures pour respecter l'heure choisie. Un appareil reçoit au plus un rappel par jour, et seulement si rien n'a été fait ce jour-là. Sur iPhone : iOS 16.4+ et app installée sur l'écran d'accueil. Sinon, le bouton « Ajouter un rappel au calendrier » (fichier .ics) marche partout.

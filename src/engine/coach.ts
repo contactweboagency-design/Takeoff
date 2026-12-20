@@ -71,3 +71,26 @@ export function exactMatch(transcript: string, expected: string[]): boolean {
   const t = normalizeSpeech(transcript);
   return t.length > 0 && expected.some((e) => normalizeSpeech(e) === t);
 }
+
+// ---------- Écriture (e-mails, LinkedIn) et pitch ----------
+
+export interface WritingFeedback {
+  score: number;
+  /** 2-3 phrases en français sur le texte. */
+  summary: string;
+  errors: CoachError[];
+  /** Remarque sur le ton et la structure, en français. */
+  tone: string;
+  /** Le texte de Luc, corrigé et rendu naturel (même contenu). */
+  improved: string;
+  tips: string[];
+  encouragement: string;
+}
+
+export interface PitchResult {
+  /** Le pitch en anglais (environ 45 secondes à l'oral). */
+  en: string;
+  fr: string;
+  /** Les tournures clés expliquées en français. */
+  notes: { en: string; why: string }[];
+}

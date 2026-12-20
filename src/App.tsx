@@ -10,6 +10,11 @@ import { Onboarding } from './screens/Onboarding';
 import { Speak } from './screens/Speak';
 import { OralSession } from './screens/OralSession';
 import { Conversation } from './screens/Conversation';
+import { Vie } from './screens/Vie';
+import { Pitch } from './screens/Pitch';
+import { Writing } from './screens/Writing';
+import { Practice } from './screens/Practice';
+import { DialogueScreen, Dictation, Listen } from './screens/Listen';
 import { dueCards } from './engine/srs';
 import { getSnapshot, useStore } from './engine/store';
 
@@ -22,7 +27,18 @@ export type Route =
   | { name: 'speak' }
   | { name: 'oral'; id: string }
   | { name: 'chat'; id: string }
+  | { name: 'vie' }
+  | { name: 'pitch' }
+  | { name: 'write'; id: string }
+  | { name: 'practice' }
+  | { name: 'listen' }
+  | { name: 'dictation'; id: string }
+  | { name: 'dialogue'; id: string }
   | { name: 'profile' };
+
+const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue'] as const;
+type WithId = Extract<Route, { id: string }>;
+const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
 export type Nav = (r: Route) => void;
 
@@ -34,6 +50,15 @@ function parse(hash: string): Route {
     case 'oral':
     case 'chat':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'speak' };
+    case 'write':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'vie' };
+    case 'dictation':
+    case 'dialogue':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'listen' };
+    case 'vie':
+    case 'pitch':
+    case 'practice':
+    case 'listen':
     case 'speak':
     case 'review':
     case 'placement':
@@ -46,8 +71,8 @@ function parse(hash: string): Route {
 }
 
 function toHash(r: Route): string {
-  if (r.name === 'oral' || r.name === 'chat') return `#/${r.name}/${encodeURIComponent(r.id)}`;
-  return r.name === 'unit' ? `#/unit/${encodeURIComponent(r.id)}` : r.name === 'home' ? '#/' : `#/${r.name}`;
+  if (hasId(r)) return `#/${r.name}/${encodeURIComponent(r.id)}`;
+  return r.name === 'home' ? '#/' : `#/${r.name}`;
 }
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
@@ -96,7 +121,8 @@ export function App() {
   }
 
   const due = dueCards(state.srs).length;
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && (route.name === 'unit' || route.name === 'placement')) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat'));
+  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue'];
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat'));
 
   return (
     <div className="app">
@@ -109,6 +135,13 @@ export function App() {
         {route.name === 'oral' && <OralSession id={route.id} nav={nav} />}
         {route.name === 'chat' && <Conversation id={route.id} nav={nav} />}
         {route.name === 'memo' && <Memo nav={nav} />}
+        {route.name === 'vie' && <Vie nav={nav} />}
+        {route.name === 'pitch' && <Pitch nav={nav} />}
+        {route.name === 'write' && <Writing id={route.id} nav={nav} />}
+        {route.name === 'practice' && <Practice nav={nav} />}
+        {route.name === 'listen' && <Listen nav={nav} />}
+        {route.name === 'dictation' && <Dictation id={route.id} nav={nav} />}
+        {route.name === 'dialogue' && <DialogueScreen id={route.id} nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>
 

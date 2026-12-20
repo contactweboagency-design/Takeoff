@@ -1,6 +1,6 @@
 import { LEVELS, UNITS } from '../content';
 import type { Level } from '../content/types';
-import { Icon, type IconName } from '../components/Icon';
+import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { UnitCard } from '../components/UnitCard';
 import { dueCards } from '../engine/srs';
@@ -14,30 +14,6 @@ const LEVEL_NAME: Record<Level, string> = {
   B1: 'Être autonome',
   B2: 'Niveau pro (VIE)'
 };
-
-export const COMING_SOON: { icon: IconName; title: string }[] = [
-  { icon: 'headphones', title: 'Écoute' },
-  { icon: 'plane', title: 'Parcours VIE' }
-];
-
-export function ComingSoon() {
-  return (
-    <section className="card dashed">
-      <div className="spread">
-        <h3>Bientôt dans Takeoff</h3>
-        <span className="tag outline">V2</span>
-      </div>
-      <div className="soon-grid" style={{ gridTemplateColumns: `repeat(${COMING_SOON.length}, 1fr)` }}>
-        {COMING_SOON.map((m) => (
-          <div key={m.title} className="soon">
-            <Icon name={m.icon} size={28} />
-            {m.title}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function greeting(email?: string) {
   const name = email?.split('@')[0].split(/[._-]/)[0];
@@ -117,6 +93,39 @@ export function Home({ nav }: { nav: Nav }) {
         </button>
       )}
 
+      <button className="card quick" onClick={() => nav({ name: 'vie' })}>
+        <span className="tile" style={{ background: 'var(--vermillon)', color: '#fff' }}>
+          <Icon name="plane" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Parcours VIE</strong>
+          <span className="muted small">Vocabulaire marketing, pitch, entretiens, e-mails, LinkedIn</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
+
+      <button className="card quick" onClick={() => nav({ name: 'practice' })}>
+        <span className="tile" style={{ background: 'var(--blue)', color: '#fff' }}>
+          <Icon name="target" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Exercices sur mesure</strong>
+          <span className="muted small">L'IA cible tes points faibles</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
+
+      <button className="card quick" onClick={() => nav({ name: 'listen' })}>
+        <span className="tile">
+          <Icon name="headphones" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Écoute</strong>
+          <span className="muted small">Dictées et mini-dialogues</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
+
       <button className="card quick" onClick={() => nav({ name: 'speak' })}>
         <span className="tile" style={{ background: 'var(--amber)' }}>
           <Icon name="mic" size={28} />
@@ -160,7 +169,6 @@ export function Home({ nav }: { nav: Nav }) {
         );
       })}
 
-      <ComingSoon />
     </div>
   );
 }

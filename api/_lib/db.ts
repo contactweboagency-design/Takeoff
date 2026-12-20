@@ -16,6 +16,24 @@ export interface Db {
   createUser(email: string, passwordHash: string): Promise<UserRow>;
   getProgress(userId: string): Promise<{ data: unknown; updated_at: string } | null>;
   saveProgress(userId: string, data: unknown): Promise<{ updated_at: string }>;
+  savePushSub(sub: PushSubRow): Promise<void>;
+  deletePushSub(endpoint: string, userId?: string): Promise<void>;
+  listPushSubs(): Promise<PushSubRow[]>;
+  markPushSent(endpoint: string, day: string): Promise<void>;
+}
+
+/** Un appareil abonné aux rappels (une ligne par navigateur / téléphone). */
+export interface PushSubRow {
+  endpoint: string;
+  user_id: string;
+  /** L'abonnement complet renvoyé par le navigateur (endpoint + clés). */
+  sub: { endpoint: string; keys: { p256dh: string; auth: string } };
+  /** Heure locale du rappel (0-23). */
+  hour: number;
+  /** Fuseau horaire de l'appareil, ex. Europe/Paris. */
+  tz: string;
+  /** Dernier jour (local) où un rappel a été envoyé, AAAA-MM-JJ. */
+  last_sent: string | null;
 }
 
 let ready: Promise<void> | null = null;
@@ -34,6 +52,15 @@ function neonDb(url: string): Db {
         user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         data jsonb NOT NULL,
         updated_at timestamptz NOT NULL DEFAULT now()
+      )`;
+      await sql`CREATE TABLE IF NOT EXISTS push_subs (
+        endpoint text PRIMARY KEY,
+        user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        sub jsonb NOT NULL,
+        hour int NOT NULL DEFAULT 19,
+        tz text NOT NULL DEFAULT 'Europe/Paris',
+        last_sent text,
+        created_at timestamptz NOT NULL DEFAULT now()
       )`;
     })().catch((e) => {
       ready = null;
@@ -66,6 +93,25 @@ function neonDb(url: string): Db {
         ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()
         RETURNING updated_at`) as { updated_at: string }[];
       return rows[0];
+    },
+    async savePushSub(p) {
+      await init();
+      await sql`INSERT INTO push_subs (endpoint, user_id, sub, hour, tz)
+        VALUES (${p.endpoint}, ${p.user_id}, ${JSON.stringify(p.sub)}::jsonb, ${p.hour}, ${p.tz})
+        ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, sub = EXCLUDED.sub, hour = EXCLUDED.hour, tz = EXCLUDED.tz`;
+    },
+    async deletePushSub(endpoint, userId) {
+      await init();
+      if (userId) await sql`DELETE FROM push_subs WHERE endpoint = ${endpoint} AND user_id = ${userId}`;
+      else await sql`DELETE FROM push_subs WHERE endpoint = ${endpoint}`;
+    },
+    async listPushSubs() {
+      await init();
+      return (await sql`SELECT endpoint, user_id, sub, hour, tz, last_sent FROM push_subs`) as PushSubRow[];
+    },
+    async markPushSent(endpoint, day) {
+      await init();
+      await sql`UPDATE push_subs SET last_sent = ${day} WHERE endpoint = ${endpoint}`;
     }
   };
 }
@@ -74,6 +120,7 @@ function neonDb(url: string): Db {
 export function memoryDb(): Db {
   const users = new Map<string, UserRow>();
   const progress = new Map<string, { data: unknown; updated_at: string }>();
+  const subs = new Map<string, PushSubRow>();
   let n = 0;
   return {
     async findUser(email) {
@@ -92,6 +139,20 @@ export function memoryDb(): Db {
       const row = { data: JSON.parse(JSON.stringify(data)), updated_at: new Date().toISOString() };
       progress.set(userId, row);
       return { updated_at: row.updated_at };
+    },
+    async savePushSub(p) {
+      const prev = subs.get(p.endpoint);
+      subs.set(p.endpoint, { ...p, last_sent: prev?.last_sent ?? p.last_sent ?? null });
+    },
+    async deletePushSub(endpoint, userId) {
+      if (!userId || subs.get(endpoint)?.user_id === userId) subs.delete(endpoint);
+    },
+    async listPushSubs() {
+      return [...subs.values()].map((s) => ({ ...s }));
+    },
+    async markPushSent(endpoint, day) {
+      const s = subs.get(endpoint);
+      if (s) s.last_sent = day;
     }
   };
 }

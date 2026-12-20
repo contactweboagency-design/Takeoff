@@ -1,0 +1,22 @@
+# Réveille l'app toutes les heures pour envoyer les rappels quotidiens à l'heure choisie.
+# (Le plan gratuit de Vercel ne permet qu'un passage par jour, à 19 h heure de Paris.)
+# L'appel est sans danger : un appareil reçoit au plus un rappel par jour.
+name: Rappels quotidiens
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Envoyer les rappels dus
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://takeoff-opal.vercel.app' }}
+        run: |
+          if [ -n "$CRON_SECRET" ]; then AUTH="Authorization: Bearer $CRON_SECRET"; else AUTH="X-No-Secret: 1"; fi
+          curl -fsS --max-time 60 -H "$AUTH" "$APP_URL/api/push?cron=1"

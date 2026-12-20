@@ -11,13 +11,20 @@ export function findItem(id: unknown): SpeakingItem | null {
   return (m && SPEAKING_SET_BY_ID[m[1]]?.items[Number(m[2])]) || null;
 }
 
+export function customReadItem(expected: unknown): SpeakingItem | null {
+  if (typeof expected !== 'string') return null;
+  const en = expected.replace(/\s+/g, ' ').trim();
+  return en.length >= 3 && en.length <= 1200 ? { id: 'pitch', mode: 'read', en } : null;
+}
+
 /** POST { itemId, audio (base64), mime, level } → { transcript, feedback } */
 export default handler(async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée.' });
   const auth = await verifyToken(req.headers.authorization);
   if (!auth) return res.status(401).json({ error: "Connecte-toi (Profil) pour utiliser l'oral : la correction passe par l'IA." });
   const b = body(req);
-  const item = findItem(b.itemId);
+  // « pitch » : Luc lit à voix haute son propre texte (son pitch personnel).
+  const item = b.itemId === 'pitch' ? customReadItem(b.expected) : findItem(b.itemId);
   if (!item) throw new AiError(400, 'Exercice inconnu.');
 
   const ai = getAi();
