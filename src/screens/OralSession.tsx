@@ -8,10 +8,13 @@ import { api } from '../engine/api';
 import type { SpeakingResponse } from '../engine/coach';
 import { canRecord, useRecorder, type Recording } from '../engine/recorder';
 import { recordPractice, useStore } from '../engine/store';
-import type { Nav } from '../App';
+import type { Nav, Route } from '../App';
 import { saveOralBest } from './Speak';
 
 const XP_ORAL = 15;
+
+/** Où revenir en quittant la série (l'onglet Parler, ou la fiche d'un son de prononciation). */
+export const oralReturn: { to: Route } = { to: { name: 'speak' } };
 const TITLE = { parfait: 'Parfait !', presque: 'Presque !', a_revoir: 'À retravailler' } as const;
 
 export function OralSession({ id, nav }: { id: string; nav: Nav }) {
@@ -64,7 +67,7 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
     return (
       <div className="page">
         <p>Série introuvable.</p>
-        <button className="btn" onClick={() => nav({ name: 'speak' })}>Retour</button>
+        <button className="btn" onClick={() => nav(oralReturn.to)}>Retour</button>
       </div>
     );
   }
@@ -101,7 +104,7 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
         <button className="btn signature wide" onClick={() => { setScores({}); setXp(0); setPos(0); setDone(false); }}>
           Recommencer la série
         </button>
-        <button className="btn wide" onClick={() => nav({ name: 'speak' })}>Retour à l'oral</button>
+        <button className="btn wide" onClick={() => nav(oralReturn.to)}>{oralReturn.to.name === 'speak' ? "Retour à l'oral" : 'Retour'}</button>
       </div>
     );
   }
@@ -112,7 +115,7 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
   return (
     <div className="session">
       <div className="session-top">
-        <button className="icon-btn bare" aria-label="Quitter" onClick={() => nav({ name: 'speak' })}>
+        <button className="icon-btn bare" aria-label="Quitter" onClick={() => nav(oralReturn.to)}>
           <Icon name="close" size={24} />
         </button>
         <div className="bar">

@@ -7,6 +7,7 @@ import { isCompleted, stars } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { chatReturn } from './Conversation';
+import { Tabs, useTab } from '../components/Tabs';
 
 export function Vie({ nav }: { nav: Nav }) {
   chatReturn.to = 'vie';
@@ -14,6 +15,7 @@ export function Vie({ nav }: { nav: Nav }) {
   const doneVocab = VIE_UNITS.filter((u) => isCompleted(state, u.id)).length;
   const firstTodo = VIE_UNITS.find((u) => !isCompleted(state, u.id));
   const hasPitch = !!state.pitch?.en;
+  const [tab, setTab] = useTab<'vocab' | 'oral' | 'write'>('vie', 'vocab');
 
   return (
     <div className="page">
@@ -51,12 +53,18 @@ export function Vie({ nav }: { nav: Nav }) {
         </button>
       </section>
 
-      <div className="level-head">
-        <h3>Le vocabulaire du métier</h3>
-        <span className="tag outline">
-          {doneVocab}/{VIE_UNITS.length}
-        </span>
-      </div>
+      <Tabs
+        label="Rubrique"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'vocab', label: 'Vocabulaire' },
+          { id: 'oral', label: 'Entretiens' },
+          { id: 'write', label: 'E-mails' }
+        ]}
+      />
+
+      {tab === 'vocab' && (
       <div className="units">
         {VIE_UNITS.map((u, i) => (
           <UnitCard
@@ -73,10 +81,9 @@ export function Vie({ nav }: { nav: Nav }) {
         ))}
       </div>
 
-      <div className="level-head">
-        <h3>Simulations d'entretien</h3>
-        <span className="tag blue">À l'oral</span>
-      </div>
+      )}
+
+      {tab === 'oral' && (
       <div className="units">
         {SCENARIOS.filter((s) => s.vie).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
@@ -96,10 +103,9 @@ export function Vie({ nav }: { nav: Nav }) {
         ))}
       </div>
 
-      <div className="level-head">
-        <h3>E-mails et LinkedIn</h3>
-        <span className="tag blue">À l'écrit</span>
-      </div>
+      )}
+
+      {tab === 'write' && (
       <div className="units">
         {WRITING_TASKS.map((t) => {
           const best = state.writing?.[t.id]?.best;
@@ -119,6 +125,8 @@ export function Vie({ nav }: { nav: Nav }) {
           );
         })}
       </div>
+
+      )}
 
       <section className="card soft">
         <div className="row">

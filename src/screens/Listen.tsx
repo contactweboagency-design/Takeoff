@@ -7,6 +7,7 @@ import { isAccepted, normalize } from '../engine/check';
 import { canSpeak, speak, speakLines } from '../engine/speech';
 import { recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
+import { Tabs, useTab } from '../components/Tabs';
 
 const BEST_KEY = 'takeoff:listen-best';
 const XP_ITEM = 10;
@@ -40,10 +41,11 @@ export function Listen({ nav }: { nav: Nav }) {
   const { state } = useStore();
   const best = bestScores();
   const levelIdx = LEVELS.indexOf(state.placement?.level ?? 'A1');
+  const [tab, setTab] = useTab<'dict' | 'dial'>('listen', 'dict');
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'space', id: 'read' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">Écoute</span>
@@ -56,10 +58,10 @@ export function Listen({ nav }: { nav: Nav }) {
       </div>
       <NoVoice />
 
-      <div className="level-head">
-        <h3>Dictées</h3>
-        <span className="tag outline">J'écoute · j'écris</span>
-      </div>
+      <Tabs label="Rubrique" value={tab} onChange={setTab} tabs={[{ id: 'dict', label: 'Dictées', count: DICTATIONS.length }, { id: 'dial', label: 'Mini-dialogues', count: DIALOGUES.length }]} />
+      <p className="small muted">{tab === 'dict' ? "J'écoute une phrase, je l'écris." : 'J’écoute une petite conversation, je réponds à des questions.'}</p>
+
+      {tab === 'dict' && (
       <div className="units">
         {DICTATIONS.map((d) => (
           <button key={d.id} className={`unit-card ${LEVELS.indexOf(d.level) === levelIdx ? 'next' : ''}`} onClick={() => nav({ name: 'dictation', id: d.id })}>
@@ -76,11 +78,9 @@ export function Listen({ nav }: { nav: Nav }) {
           </button>
         ))}
       </div>
+      )}
 
-      <div className="level-head">
-        <h3>Mini-dialogues</h3>
-        <span className="tag blue">Compréhension</span>
-      </div>
+      {tab === 'dial' && (
       <div className="units">
         {DIALOGUES.map((d) => (
           <button key={d.id} className="unit-card" onClick={() => nav({ name: 'dialogue', id: d.id })}>
@@ -97,6 +97,7 @@ export function Listen({ nav }: { nav: Nav }) {
           </button>
         ))}
       </div>
+      )}
 
       <section className="card soft">
         <div className="row">

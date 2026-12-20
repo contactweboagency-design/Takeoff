@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { trackOf, UNIT_BY_ID } from '../content';
+import { trackOfUnit } from '../content/library';
+import { WordList } from '../components/WordList';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -21,9 +23,10 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const unlocked = isUnlocked(state, unit);
   const track = trackOf(unit);
   const isVie = unit.module === 'vie';
+  const lib = unit.module === 'library' ? trackOfUnit(unit.id) : undefined;
   const idx = track.indexOf(unit);
   const nextUnit = track[idx + 1];
-  const back = () => nav(isVie ? { name: 'vie' } : { name: 'home' });
+  const back = () => nav(isVie ? { name: 'vie' } : lib ? { name: 'track', id: lib.id } : { name: 'grammar' });
   const progress = state.units[unit.id];
 
   if (phase === 'practice') {
@@ -50,7 +53,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
       <Results
         result={result}
         title={unit.title}
-        passMessage={nextUnit ? (isVie ? `${unit.title} est validé. Passe à « ${nextUnit.title} ».` : `${unit.title} est validé. L'unité ${idx + 2} est ouverte.`) : isVie ? 'Tu as terminé le vocabulaire du parcours VIE !' : 'Tu as terminé tout le parcours de grammaire !'}
+        passMessage={nextUnit ? (isVie || lib ? `${unit.title} est validé. Passe à « ${nextUnit.title} ».` : `${unit.title} est validé. L'unité ${idx + 2} est ouverte.`) : isVie ? 'Tu as terminé le vocabulaire du parcours VIE !' : lib ? `Tu as terminé « ${lib.title} » !` : 'Tu as terminé tout le parcours de grammaire !'}
         actions={[
           ...(passed && nextUnit ? [{ label: 'Unité suivante', primary: true, onClick: () => nav({ name: 'unit', id: nextUnit.id }) }] : []),
           { label: 'Recommencer', primary: !passed, onClick: () => { setRun((r) => r + 1); setPhase('practice'); } },
@@ -68,7 +71,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">
-          {isVie ? `Parcours VIE · ${idx + 1}/${track.length}` : `Unité ${idx + 1} · ${unit.level}`}
+          {isVie ? `Parcours VIE · ${idx + 1}/${track.length}` : lib ? `${lib.title} · ${idx + 1}/${track.length}` : `Unité ${idx + 1} · ${unit.level}`}
         </span>
       </div>
       <div className="stack" style={{ gap: 6, marginTop: 6 }}>
@@ -101,9 +104,12 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
       {unit.lesson.map((sec, i) => (
         <section key={i} className="lesson-section">
           {sec.title && <h3>{sec.title}</h3>}
-          <p>
-            <Rich text={sec.text} />
-          </p>
+          {sec.text && (
+            <p>
+              <Rich text={sec.text} />
+            </p>
+          )}
+          {sec.words && <WordList words={sec.words} />}
           {sec.examples && (
             <ul className="examples">
               {sec.examples.map((ex, j) => (
@@ -128,6 +134,19 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
           )}
         </section>
       ))}
+
+      {lib && unit.lesson.some((l) => l.words?.length) && (
+        <button className="card quick" onClick={() => nav({ name: 'deck', id: unit.id })}>
+          <span className="tile" style={{ background: 'var(--amber)' }}>
+            <Icon name="cards" size={26} />
+          </span>
+          <span className="grow">
+            <strong>Apprendre ces mots en cartes mémoire</strong>
+            <span className="muted small">Révision espacée : tu les revois juste avant de les oublier</span>
+          </span>
+          <Icon name="arrow-right" size={22} />
+        </button>
+      )}
 
       <div className="sticky-cta">
         <button className="btn signature wide" disabled={!unlocked} onClick={() => setPhase('practice')}>

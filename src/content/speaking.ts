@@ -1,4 +1,5 @@
 import type { Level } from './types';
+import { PRON_SETS } from './pronunciation';
 
 /**
  * Exercices oraux. Deux formats :
@@ -87,4 +88,5 @@ export const SPEAKING_SETS: SpeakingSet[] = [
   ])
 ];
 
-export const SPEAKING_SET_BY_ID: Record<string, SpeakingSet> = Object.fromEntries(SPEAKING_SETS.map((s) => [s.id, s]));
+/** Toutes les séries orales, y compris la prononciation (le serveur ne fait confiance qu'à cette liste). */
+export const SPEAKING_SET_BY_ID: Record<string, SpeakingSet> = Object.fromEntries([...SPEAKING_SETS, ...PRON_SETS].map((s) => [s.id, s]));

@@ -26,7 +26,15 @@ const PATHS = {
   "chat": "<path d=\"M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5z\" fill=\"#C8F04B\"/><path d=\"M9 11.5h.01M12.5 11.5h.01M16 11.5h.01\" stroke-width=\"2.5\"/>",
   "plane": "<path d=\"M21 3 3 10.5l7 2.5 2.5 7L21 3z\" fill=\"#FF4B23\"/><path d=\"M10 13l4.5-4.5\"/>",
   "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#C8F04B\"/><path d=\"m4 7 8 6 8-6\"/>",
-  "key": "<circle cx=\"8\" cy=\"15\" r=\"4.5\" fill=\"#FFB03A\"/><path d=\"m11.2 11.8 8.3-8.3\"/><path d=\"m16.5 6.5 2.5 2.5\"/><path d=\"m14 9 2 2\"/>"
+  "key": "<circle cx=\"8\" cy=\"15\" r=\"4.5\" fill=\"#FFB03A\"/><path d=\"m11.2 11.8 8.3-8.3\"/><path d=\"m16.5 6.5 2.5 2.5\"/><path d=\"m14 9 2 2\"/>",
+  "book": "<path d=\"M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5z\" fill=\"#C8F04B\"/><path d=\"M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 0 1.5-1.5z\"/><path d=\"M11 19h2\"/>",
+  "link": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\" stroke=\"#FF4B23\"/>",
+  "puzzle": "<path d=\"M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v4H5z\" fill=\"#FFB03A\"/>",
+  "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#C8F04B\"/><path d=\"M3 12h18\"/><path d=\"M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z\"/>",
+  "cards": "<rect x=\"7\" y=\"3\" width=\"12\" height=\"15\" rx=\"2.5\" fill=\"#FFB03A\"/><path d=\"M5 6.5v12A2.5 2.5 0 0 0 7.5 21H15\"/><path d=\"M11 9.5h4M11 12.5h3\"/>",
+  "game": "<rect x=\"2.5\" y=\"7\" width=\"19\" height=\"11\" rx=\"5.5\" fill=\"#C8F04B\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><path d=\"M15.5 11.5h.01M18 13.5h.01\" stroke-width=\"2.8\"/>",
+  "timer": "<circle cx=\"12\" cy=\"13.5\" r=\"7.5\" fill=\"#FFB03A\"/><path d=\"M12 13.5V10\"/><path d=\"M10 2.5h4\"/><path d=\"M12 2.5V6\"/>",
+  "story": "<path d=\"M6 3h9l4 4v14H6z\" fill=\"#C8F04B\"/><path d=\"M15 3v4h4\"/><path d=\"M9 12h7M9 15.5h7M9 8.5h3\"/>",
 } as const;
 
 export type IconName = keyof typeof PATHS;

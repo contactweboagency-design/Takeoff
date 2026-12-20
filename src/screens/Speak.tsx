@@ -6,6 +6,17 @@ import { canRecord } from '../engine/recorder';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { chatReturn } from './Conversation';
+import { Tabs, useTab } from '../components/Tabs';
+import { SOUNDS } from '../content/pronunciation';
+import type { Scenario } from '../content/conversations';
+
+const DAILY_LIFE = ['restaurant', 'medecin', 'banque', 'appartement'];
+const CHAT_GROUPS: { title: string; filter: (s: Scenario) => boolean }[] = [
+  { title: 'Au quotidien', filter: (s) => DAILY_LIFE.includes(s.id) },
+  { title: 'Au travail', filter: (s) => !s.vie && !DAILY_LIFE.includes(s.id) },
+  { title: 'Entretiens et VIE', filter: (s) => !!s.vie }
+];
+import { oralReturn } from './OralSession';
 
 const BEST_KEY = 'takeoff:oral-best';
 
@@ -30,10 +41,12 @@ export function saveOralBest(setId: string, score: number) {
 
 export function Speak({ nav }: { nav: Nav }) {
   chatReturn.to = 'speak';
+  oralReturn.to = { name: 'speak' };
   const { auth, state } = useStore();
   const best = oralBest();
   const level = state.placement?.level ?? 'A1';
   const levelIdx = LEVELS.indexOf(level);
+  const [tab, setTab] = useTab<'oral' | 'chat' | 'pron'>('speak', 'oral');
 
   return (
     <div className="page">
@@ -57,10 +70,20 @@ export function Speak({ nav }: { nav: Nav }) {
         </section>
       )}
 
-      <div className="level-head">
-        <h3>Exercices oraux</h3>
-        <span className="tag outline">Lire · Traduire</span>
-      </div>
+      <Tabs
+        label="Rubrique"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'oral', label: 'Phrases' },
+          { id: 'chat', label: 'Jeux de rôle' },
+          { id: 'pron', label: 'Prononciation' }
+        ]}
+      />
+
+      {tab === 'oral' && (
+        <>
+      <p className="small muted">Lis une phrase à voix haute ou traduis-la à l'oral. L'IA te note et t'explique.</p>
       <div className="units">
         {SPEAKING_SETS.map((s) => {
           const b = best[s.id];
@@ -82,12 +105,17 @@ export function Speak({ nav }: { nav: Nav }) {
         })}
       </div>
 
-      <div className="level-head">
-        <h3>Conversation IA</h3>
-        <span className="tag blue">Jeu de rôle</span>
-      </div>
+        </>
+      )}
+
+      {tab === 'chat' && (
+        <>
+      <p className="small muted">Une vraie conversation : l'IA joue un rôle (collègue, recruteur, serveur…), tu réponds, elle corrige.</p>
+      {CHAT_GROUPS.map((g) => (
+        <section key={g.title} className="stack">
+          <h3 className="section-title">{g.title}</h3>
       <div className="units">
-        {SCENARIOS.map((s) => (
+        {SCENARIOS.filter(g.filter).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
             <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
               <Icon name="chat" size={22} />
@@ -104,6 +132,32 @@ export function Speak({ nav }: { nav: Nav }) {
           </button>
         ))}
       </div>
+        </section>
+      ))}
+        </>
+      )}
+
+      {tab === 'pron' && (
+        <>
+          <p className="small muted">Les sons qui piègent les Français : explication, jeu d'écoute, puis l'IA note ton enregistrement.</p>
+          <div className="units">
+            {SOUNDS.map((so) => (
+              <button key={so.id} className="unit-card" onClick={() => nav({ name: 'sound', id: so.id })}>
+                <span className="unit-badge" style={{ fontSize: 22 }} aria-hidden="true">
+                  {so.emoji}
+                </span>
+                <span className="unit-text">
+                  <strong>{so.title}</strong>
+                  <span>
+                    {so.level} · {so.subtitle}
+                  </span>
+                </span>
+                {best[`pron-${so.id}`] !== undefined ? <span className="tag soft">{best[`pron-${so.id}`]}%</span> : <span className="unit-go"><Icon name="arrow-right" size={18} /></span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       <section className="card soft">
         <div className="row">

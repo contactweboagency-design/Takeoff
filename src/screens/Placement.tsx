@@ -65,7 +65,7 @@ export function Placement({ nav }: { nav: Nav }) {
           <button className="btn signature wide" onClick={() => nav({ name: 'unit', id: start.id })}>
             Commencer : {start.title}
           </button>
-          <button className="btn wide" onClick={() => nav({ name: 'home' })}>Voir le parcours</button>
+          <button className="btn wide" onClick={() => nav({ name: 'grammar' })}>Voir le parcours</button>
         </div>
         {missed.length > 0 && (
           <section className="mistakes">
