@@ -4,6 +4,7 @@ import { UnitCard } from '../components/UnitCard';
 import { isCompleted, stars } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
+import { spaceOfTrack } from './Space';
 
 export function TrackScreen({ id, nav }: { id: string; nav: Nav }) {
   const track = TRACK_BY_ID[id];
@@ -12,7 +13,7 @@ export function TrackScreen({ id, nav }: { id: string; nav: Nav }) {
     return (
       <div className="page">
         <p>Parcours introuvable.</p>
-        <button className="btn" onClick={() => nav({ name: 'library' })}>Retour</button>
+        <button className="btn" onClick={() => nav({ name: 'home' })}>Retour</button>
       </div>
     );
   }
@@ -21,7 +22,7 @@ export function TrackScreen({ id, nav }: { id: string; nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'library' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'space', id: spaceOfTrack(id) })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">

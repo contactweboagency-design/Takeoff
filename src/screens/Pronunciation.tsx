@@ -7,46 +7,6 @@ import { canSpeak, speak } from '../engine/speech';
 import { recordGame, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { oralReturn } from './OralSession';
-import { oralBest } from './Speak';
-
-export function Pronunciation({ nav }: { nav: Nav }) {
-  const { state } = useStore();
-  return (
-    <div className="page">
-      <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'library' })} aria-label="Retour">
-          <Icon name="arrow-left" size={20} />
-        </button>
-      </div>
-      <div className="stack" style={{ gap: 6 }}>
-        <h1>
-          Prononciation<span className="hl">.</span>
-        </h1>
-        <p className="lead">Les sons qui piègent les Français. Pour chacun : l'explication, un jeu d'écoute, puis tu t'enregistres et l'IA te donne une note.</p>
-      </div>
-      <div className="units">
-        {SOUNDS.map((s) => {
-          const ear = state.games?.[`pron:${s.id}`]?.best;
-          const oral = oralBest()[`pron-${s.id}`];
-          return (
-            <button key={s.id} className="unit-card" onClick={() => nav({ name: 'sound', id: s.id })}>
-              <span className="unit-badge" style={{ fontSize: 22 }} aria-hidden="true">
-                {s.emoji}
-              </span>
-              <span className="unit-text">
-                <strong>{s.title}</strong>
-                <span>
-                  {s.level} · {s.subtitle}
-                </span>
-              </span>
-              {ear !== undefined || oral !== undefined ? <span className="tag soft">{ear !== undefined ? `👂 ${ear}%` : `🎤 ${oral}%`}</span> : <span className="unit-go"><Icon name="arrow-right" size={18} /></span>}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 const ROUNDS = 8;
 
@@ -75,7 +35,7 @@ export function SoundScreen({ id, nav }: { id: string; nav: Nav }) {
     return (
       <div className="page">
         <p>Son introuvable.</p>
-        <button className="btn" onClick={() => nav({ name: 'pron' })}>Retour</button>
+        <button className="btn" onClick={() => nav({ name: 'speak' })}>Retour</button>
       </div>
     );
   }
@@ -177,7 +137,7 @@ export function SoundScreen({ id, nav }: { id: string; nav: Nav }) {
   return (
     <div className="page lesson">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'pron' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'speak' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">

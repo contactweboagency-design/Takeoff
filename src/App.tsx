@@ -15,11 +15,12 @@ import { Pitch } from './screens/Pitch';
 import { Writing } from './screens/Writing';
 import { Practice } from './screens/Practice';
 import { DialogueScreen, Dictation, Listen } from './screens/Listen';
-import { Library } from './screens/Library';
+import { Space } from './screens/Space';
+import { Grammar } from './screens/Grammar';
 import { TrackScreen } from './screens/TrackScreen';
 import { Cards, DeckSession } from './screens/Cards';
 import { ReadingList, Reader } from './screens/Reader';
-import { Pronunciation, SoundScreen } from './screens/Pronunciation';
+import { SoundScreen } from './screens/Pronunciation';
 import { Daily } from './screens/Daily';
 import { Match, MatchGame } from './screens/Match';
 import { dueCards } from './engine/srs';
@@ -42,20 +43,20 @@ export type Route =
   | { name: 'dictation'; id: string }
   | { name: 'dialogue'; id: string }
   | { name: 'profile' }
-  | { name: 'library' }
+  | { name: 'space'; id: string }
+  | { name: 'grammar' }
   | { name: 'track'; id: string }
   | { name: 'cards' }
   | { name: 'deck'; id: string }
   | { name: 'stories' }
   | { name: 'web' }
   | { name: 'read'; id: string }
-  | { name: 'pron' }
   | { name: 'sound'; id: string }
   | { name: 'daily' }
   | { name: 'match' }
   | { name: 'play'; id: string };
 
-const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play'] as const;
+const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space'] as const;
 type WithId = Extract<Route, { id: string }>;
 const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
@@ -79,12 +80,12 @@ function parse(hash: string): Route {
     case 'read':
     case 'sound':
     case 'play':
-      return id ? { name, id: decodeURIComponent(id) } : { name: 'library' };
-    case 'library':
+    case 'space':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'home' };
+    case 'grammar':
     case 'cards':
     case 'stories':
     case 'web':
-    case 'pron':
     case 'daily':
     case 'match':
     case 'vie':
@@ -153,8 +154,8 @@ export function App() {
   }
 
   const due = dueCards(state.srs).length;
-  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'library', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'pron', 'sound', 'daily', 'match', 'play'];
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat'));
+  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play'];
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound'));
 
   return (
     <div className="app">
@@ -174,14 +175,14 @@ export function App() {
         {route.name === 'listen' && <Listen nav={nav} />}
         {route.name === 'dictation' && <Dictation id={route.id} nav={nav} />}
         {route.name === 'dialogue' && <DialogueScreen id={route.id} nav={nav} />}
-        {route.name === 'library' && <Library nav={nav} />}
+        {route.name === 'space' && <Space id={route.id} nav={nav} />}
+        {route.name === 'grammar' && <Grammar nav={nav} />}
         {route.name === 'track' && <TrackScreen id={route.id} nav={nav} />}
         {route.name === 'cards' && <Cards nav={nav} />}
         {route.name === 'deck' && <DeckSession id={route.id} nav={nav} />}
         {route.name === 'stories' && <ReadingList kind="story" nav={nav} />}
         {route.name === 'web' && <ReadingList kind="web" nav={nav} />}
         {route.name === 'read' && <Reader id={route.id} nav={nav} />}
-        {route.name === 'pron' && <Pronunciation nav={nav} />}
         {route.name === 'sound' && <SoundScreen id={route.id} nav={nav} />}
         {route.name === 'daily' && <Daily nav={nav} />}
         {route.name === 'match' && <Match nav={nav} />}

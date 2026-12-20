@@ -45,7 +45,7 @@ export function Daily({ nav }: { nav: Nav }) {
         lead={left > 0 ? `Terminé avec ${Math.floor(left / 60)} min ${left % 60} s d'avance. Reviens demain pour un nouveau défi !` : 'Temps écoulé ! Les questions sans réponse comptent comme ratées. Reviens demain pour un nouveau défi.'}
         actions={[
           { label: 'Retenter (même défi)', onClick: () => { setDeadline(Date.now() + DAILY_SECONDS * 1000); setPhase('play'); } },
-          { label: 'Explorer', primary: true, onClick: () => nav({ name: 'library' }) },
+          { label: 'Autres jeux', primary: true, onClick: () => nav({ name: 'space', id: 'games' }) },
           { label: "Retour à l'accueil", onClick: () => nav({ name: 'home' }) }
         ]}
       />
@@ -55,7 +55,7 @@ export function Daily({ nav }: { nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'library' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'space', id: 'games' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="pill-stat" title="Défis de suite">

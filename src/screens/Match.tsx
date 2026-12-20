@@ -16,7 +16,7 @@ export function Match({ nav }: { nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'library' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'space', id: 'games' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
       </div>

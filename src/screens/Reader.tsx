@@ -36,7 +36,7 @@ export function ReadingList({ kind, nav }: { kind: Reading['kind']; nav: Nav }) 
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'library' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'space', id: 'read' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">
@@ -91,7 +91,7 @@ export function Reader({ id, nav }: { id: string; nav: Nav }) {
     return (
       <div className="page">
         <p>Texte introuvable.</p>
-        <button className="btn" onClick={() => nav({ name: 'library' })}>Retour</button>
+        <button className="btn" onClick={() => nav({ name: 'space', id: 'read' })}>Retour</button>
       </div>
     );
   }

@@ -26,7 +26,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const lib = unit.module === 'library' ? trackOfUnit(unit.id) : undefined;
   const idx = track.indexOf(unit);
   const nextUnit = track[idx + 1];
-  const back = () => nav(isVie ? { name: 'vie' } : lib ? { name: 'track', id: lib.id } : { name: 'home' });
+  const back = () => nav(isVie ? { name: 'vie' } : lib ? { name: 'track', id: lib.id } : { name: 'grammar' });
   const progress = state.units[unit.id];
 
   if (phase === 'practice') {

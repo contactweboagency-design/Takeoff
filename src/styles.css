@@ -444,3 +444,25 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .match-item.wrong { animation: none; } }
 .gloss-pop .grow { flex: 1; }
 .sticky-cta .btn:not(.signature) { background: var(--card); }
+
+/* ---------- Organisation : onglets, espaces, aujourd'hui ---------- */
+.seg { display: flex; gap: 4px; background: var(--paper-2); border-radius: 999px; padding: 4px; overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 4; }
+.seg::-webkit-scrollbar { display: none; }
+.seg-btn { flex: 1 0 auto; border: 0; background: none; border-radius: 999px; padding: 9px 11px; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+.seg-btn.on { background: var(--ink); color: var(--on-dark); }
+.seg-count { font-size: 0.72rem; background: color-mix(in srgb, currentColor 18%, transparent); border-radius: 999px; padding: 1px 7px; }
+.space-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.space-tile {
+  background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 14px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start; text-align: left; min-height: 132px;
+}
+.space-tile:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.space-tile .tile { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; }
+.space-tile strong { font-family: var(--display); font-size: 1.08rem; line-height: 1.15; }
+.space-tile .small { margin-top: auto; }
+.today { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.today-item { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; }
+.today-item.hot { border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.today-item .grow { display: flex; flex-direction: column; min-width: 0; }
+.today-item strong { font-size: 0.95rem; }
+.section-title { font-family: var(--display); font-size: 1.2rem; margin: 6px 0 0; }

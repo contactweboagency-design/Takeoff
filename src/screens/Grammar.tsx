@@ -1,0 +1,73 @@
+import { LEVELS, UNITS } from '../content';
+import type { Level } from '../content/types';
+import { Icon } from '../components/Icon';
+import { Tabs, useTab } from '../components/Tabs';
+import { UnitCard } from '../components/UnitCard';
+import { isCompleted, isUnlocked, levelProgress, nextUnit, stars } from '../engine/stats';
+import { useStore } from '../engine/store';
+import type { Nav } from '../App';
+
+export const LEVEL_NAME: Record<Level, string> = {
+  A1: 'Les bases',
+  A2: 'Se débrouiller',
+  B1: 'Être autonome',
+  B2: 'Niveau pro (VIE)'
+};
+
+export function Grammar({ nav }: { nav: Nav }) {
+  const { state } = useStore();
+  const next = nextUnit(state);
+  const [lvl, setLvl] = useTab<Level>('grammar', next?.level ?? state.placement?.level ?? 'A1');
+  const units = UNITS.filter((u) => u.level === lvl);
+  const done = UNITS.filter((u) => isCompleted(state, u.id)).length;
+  return (
+    <div className="page">
+      <div className="lesson-top">
+        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour">
+          <Icon name="arrow-left" size={20} />
+        </button>
+        <span className="tag outline">
+          {done}/{UNITS.length} unités
+        </span>
+      </div>
+      <div className="stack" style={{ gap: 6 }}>
+        <h1>
+          Grammaire<span className="hl">.</span>
+        </h1>
+        <p className="lead">Le parcours principal, du A1 au B2. Chaque unité s'ouvre quand tu réussis la précédente.</p>
+      </div>
+      <Tabs
+        label="Niveau"
+        value={lvl}
+        onChange={setLvl}
+        tabs={LEVELS.map((l) => {
+          const p = levelProgress(state, l);
+          return { id: l, label: l, count: `${p.done}/${p.total}` };
+        })}
+      />
+      <h2 className="section-title">
+        {lvl} · {LEVEL_NAME[lvl]}
+      </h2>
+      <div className="units">
+        {units.map((u) => (
+          <UnitCard
+            key={u.id}
+            unit={u}
+            index={UNITS.indexOf(u) + 1}
+            done={isCompleted(state, u.id)}
+            next={next?.id === u.id}
+            locked={!isUnlocked(state, u)}
+            stars={stars(state, u.id)}
+            best={state.units[u.id]?.best}
+            onClick={() => nav({ name: 'unit', id: u.id })}
+          />
+        ))}
+      </div>
+      {!state.placement && (
+        <button className="link-btn" onClick={() => nav({ name: 'placement' })}>
+          Tu as déjà des bases ? Fais le test de niveau pour ouvrir ton niveau d'un coup.
+        </button>
+      )}
+    </div>
+  );
+}
