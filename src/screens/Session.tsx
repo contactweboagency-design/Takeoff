@@ -13,6 +13,7 @@ import {
   userAnswerText,
   type Answer
 } from '../components/ExerciseView';
+import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { getSnapshot, overrideAsCorrect, recordAnswer } from '../engine/store';
@@ -136,12 +137,13 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
 
   const progress = Math.round((Math.min(pos, queue.length) / queue.length) * 100);
   const typed = ex.type === 'fill' || ex.type === 'translate';
+  const answerText = correctAnswerText(ex);
 
   return (
     <div className="session">
       <header className="session-top">
-        <button className="icon-btn" onClick={onQuit} aria-label="Quitter">
-          ✕
+        <button className="icon-btn bare" onClick={onQuit} aria-label="Quitter">
+          <Icon name="close" size={26} />
         </button>
         <div className="bar" aria-label={`Progression ${progress}%`}>
           <div className="bar-fill" style={{ width: `${progress}%` }} />
@@ -152,11 +154,13 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
       </header>
 
       <main className="session-body">
-        <p className="eyebrow">
-          {mode === 'placement' ? 'Test de niveau' : mode === 'review' ? `Révision · ${unit?.title ?? ''}` : title}
-          {isRetry && mode !== 'placement' && <span className="pill warn">On réessaie</span>}
-        </p>
-        <h2 className="ex-title">{TYPE_LABEL[ex.type]}</h2>
+        <div className="session-tags">
+          <span className={`tag ${mode === 'placement' ? 'ink' : 'blue'}`}>{mode === 'placement' ? 'Test de niveau' : TYPE_TAG[ex.type]}</span>
+          {mode === 'placement' && 'level' in ex && <span className="tag outline">{(ex as { level: string }).level}</span>}
+          {mode !== 'placement' && (unit || title) && <span className="tag outline">{mode === 'review' ? `Révision · ${unit?.title ?? ''}` : title}</span>}
+          {isRetry && mode !== 'placement' && <span className="tag">On réessaie</span>}
+        </div>
+        <p className="muted">{mode === 'placement' && pos === 0 ? 'Pas de correction pendant le test : réponds au feeling.' : TYPE_LABEL[ex.type]}</p>
         <ExerciseView
           key={`${ex.id}-${pos}`}
           exercise={ex}
@@ -168,64 +172,86 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
           bank={bank}
           mcqOrder={mcqOrder}
         />
-        {mode === 'placement' && (
-          <button className="link-btn" onClick={() => { setFirstTry((f) => ({ ...f, [ex.id]: false })); advance(false, true); }}>
-            Je ne sais pas
-          </button>
-        )}
       </main>
 
       {result === null ? (
         <footer className="session-foot">
-          <button className="btn primary wide" disabled={!hasAnswer(answer)} onClick={check}>
-            Vérifier
+          {ex.type === 'mcq' && <p className="kbd-hint">Astuce : appuie sur 1, 2, 3 ou 4, puis Entrée.</p>}
+          <button className="btn ink wide" disabled={!hasAnswer(answer)} onClick={check}>
+            Valider
           </button>
+          {mode === 'placement' && (
+            <button className="btn wide" onClick={() => { setFirstTry((f) => ({ ...f, [ex.id]: false })); advance(false, true); }}>
+              Je ne sais pas
+            </button>
+          )}
         </footer>
       ) : (
         <footer className={`feedback ${result ? 'ok' : 'ko'}`} role="status" aria-live="polite">
           <div className="feedback-inner">
             {result ? (
               <>
-                <p className="fb-title">✓ {overridden ? 'OK, on compte ta réponse comme juste.' : praise}</p>
+                <p className="fb-title">
+                  <Icon name="check" size={30} /> {overridden ? 'OK, on la compte juste.' : praise}
+                </p>
                 <p className="fb-answer">
-                  {correctAnswerText(ex)} <SpeakButton text={correctAnswerText(ex)} />
+                  <span className="grow">{answerText}</span> <SpeakButton text={answerText} />
                 </p>
                 <details className="fb-why">
                   <summary>Pourquoi ?</summary>
-                  <Rich text={ex.explain} />
+                  <div className="fb-box" style={{ marginTop: 8 }}>
+                    <Rich text={ex.explain} />
+                  </div>
                 </details>
               </>
             ) : (
               <>
-                <p className="fb-title">✗ Pas tout à fait</p>
-                {lastGiven && <p className="small">Ta réponse : <s>{lastGiven}</s></p>}
-                <p className="fb-label">Bonne réponse :</p>
-                <p className="fb-answer">
-                  {correctAnswerText(ex)} <SpeakButton text={correctAnswerText(ex)} />
+                <p className="fb-title">
+                  <Icon name="cross" size={30} /> Pas tout à fait
                 </p>
-                <div className="fb-why open">
-                  <p className="fb-label">Pourquoi ?</p>
+                {lastGiven && <p className="small muted">Ta réponse : <s>{lastGiven}</s></p>}
+                <p className="fb-answer">
+                  <span className="grow">
+                    Bonne réponse : <b>{answerText}</b>
+                  </span>
+                  <SpeakButton text={answerText} />
+                </p>
+                <div className="fb-box">
+                  <span className="fb-label">
+                    <Icon name="bulb" size={18} /> Pourquoi ?
+                  </span>
                   <Rich text={ex.explain} />
                 </div>
                 {unit && (
-                  <div className="fb-rule">
-                    <p className="fb-label">La règle · {unit.title}</p>
-                    <Rich text={unit.rule} />
-                  </div>
-                )}
-                {typed && wasFirst && !overridden && (
-                  <button className="link-btn" onClick={accept}>
-                    J'avais bon (faute de frappe ou autre formulation)
-                  </button>
+                  <details className="fb-why">
+                    <summary>Revoir la règle · {unit.title}</summary>
+                    <div className="fb-box" style={{ marginTop: 8 }}>
+                      <Rich text={unit.rule} />
+                    </div>
+                  </details>
                 )}
               </>
             )}
-            <button className="btn wide" onClick={() => advance()} autoFocus>
-              Continuer
-            </button>
+            <div className="fb-actions">
+              {!result && typed && wasFirst && !overridden && (
+                <button className="link-btn" onClick={accept} title="Faute de frappe ou autre formulation correcte">
+                  J'avais bon
+                </button>
+              )}
+              <button className="btn ink" onClick={() => advance()} autoFocus>
+                Continuer
+              </button>
+            </div>
           </div>
         </footer>
       )}
     </div>
   );
 }
+
+const TYPE_TAG: Record<Exercise['type'], string> = {
+  mcq: 'QCM',
+  fill: 'À compléter',
+  translate: 'Traduction',
+  order: "Remets dans l'ordre"
+};

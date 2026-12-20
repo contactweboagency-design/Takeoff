@@ -1,102 +1,62 @@
 import { useEffect, useState } from 'react';
 import { LEVELS, UNITS } from '../content';
+import { AuthForm } from '../components/AuthForm';
+import { Icon } from '../components/Icon';
 import { englishVoices, speak } from '../engine/speech';
 import { accuracy, estimatedLevel, lastDays, levelProgress, streak, totalXp } from '../engine/stats';
-import { login, logout, resetProgress, syncNow, updateSettings, useStore } from '../engine/store';
+import { logout, resetProgress, syncNow, updateSettings, useStore } from '../engine/store';
 import type { Nav } from '../App';
+import { ComingSoon } from './Home';
 
-function AccountBox() {
+function SyncCard() {
   const { auth, sync } = useStore();
-  const [mode, setMode] = useState<'login' | 'register'>('register');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [invite, setInvite] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  if (auth) {
-    const label: Record<string, string> = {
-      synced: '✓ Synchronisé',
-      syncing: '⟳ Synchronisation…',
-      offline: '⚠︎ Hors ligne : la synchro reprendra toute seule',
-      error: `⚠︎ ${sync.message ?? 'Erreur de synchronisation'}`,
-      local: ''
-    };
-    return (
-      <div className="card">
-        <p>
-          Connecté : <strong>{auth.email}</strong>
-        </p>
-        <p className={`small ${sync.status === 'error' ? 'bad' : 'muted'}`}>
-          {label[sync.status]}
-          {sync.at && sync.status === 'synced' ? ` à ${new Date(sync.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}
-        </p>
-        <p className="small muted">Connecte-toi avec le même compte sur ton téléphone et ton Mac : la progression est la même partout.</p>
-        <div className="row">
-          <button className="btn" onClick={() => void syncNow()}>Synchroniser</button>
-          <button className="btn ghost" onClick={logout}>Se déconnecter</button>
+  const [showForm, setShowForm] = useState(false);
+  if (!auth) {
+    return showForm ? (
+      <div className="card raised">
+        <div className="spread">
+          <h3>Synchroniser tes appareils</h3>
+          <button className="icon-btn bare" onClick={() => setShowForm(false)} aria-label="Fermer"><Icon name="close" size={20} /></button>
         </div>
+        <p className="small muted">Ta progression actuelle est gardée et envoyée sur ton compte.</p>
+        <AuthForm onDone={() => setShowForm(false)} />
       </div>
+    ) : (
+      <button className="card sync warn" onClick={() => setShowForm(true)}>
+        <Icon name="cloud" />
+        <span className="grow">
+          <strong>Sauvegardé sur cet appareil seulement</strong>
+          <span className="small muted">Crée un compte pour retrouver tout sur ton Mac et ton téléphone</span>
+        </span>
+        <Icon name="arrow-right" size={20} />
+      </button>
     );
   }
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await login(email, password, mode, invite || undefined);
-    } catch (err) {
-      const msg = (err as Error).message;
-      setError(/404|Erreur serveur \(404\)/.test(msg) ? "Le serveur de synchro n'est pas encore en ligne." : msg);
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  const time = sync.at ? new Date(sync.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const title =
+    sync.status === 'synced'
+      ? `Synchronisé${time ? ` à ${time}` : ''}`
+      : sync.status === 'syncing'
+        ? 'Synchronisation…'
+        : sync.status === 'offline'
+          ? 'Hors ligne : la synchro reprendra seule'
+          : sync.status === 'error'
+            ? (sync.message ?? 'Erreur de synchronisation')
+            : 'Connecté';
   return (
-    <form className="card" onSubmit={submit}>
-      <p>
-        <strong>{mode === 'register' ? 'Crée ton compte' : 'Connexion'}</strong> pour retrouver ta progression sur tous tes
-        appareils.
-      </p>
-      <p className="small muted">Sans compte, tout est enregistré sur cet appareil. Ta progression actuelle sera gardée.</p>
-      <label>
-        E-mail
-        <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <label>
-        Mot de passe (8 caractères min.)
-        <input
-          type="password"
-          autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-          required
-          minLength={8}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-      {mode === 'register' && (
-        <label>
-          Code d'invitation (si demandé)
-          <input value={invite} onChange={(e) => setInvite(e.target.value)} autoCapitalize="off" />
-        </label>
-      )}
-      {error && <p className="bad small">{error}</p>}
-      <div className="row">
-        <button className="btn primary" disabled={busy}>
-          {busy ? '…' : mode === 'register' ? 'Créer le compte' : 'Se connecter'}
-        </button>
-        <button type="button" className="link-btn" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
-          {mode === 'login' ? 'Pas de compte ? En créer un' : "J'ai déjà un compte"}
-        </button>
-      </div>
-    </form>
+    <button className={`card sync ${sync.status === 'error' || sync.status === 'offline' ? 'warn' : 'success'}`} onClick={() => void syncNow()} title="Synchroniser maintenant">
+      <Icon name="cloud" />
+      <span className="grow">
+        <strong>{title}</strong>
+        <span className="small muted">{auth.email}</span>
+      </span>
+      <Icon name="review" size={20} />
+    </button>
   );
 }
 
-export function Profile({ nav }: { nav: Nav }) {
-  const { state } = useStore();
+export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial: () => void }) {
+  const { state, auth } = useStore();
   const [voices, setVoices] = useState(englishVoices());
   useEffect(() => {
     if (!('speechSynthesis' in window)) return;
@@ -106,36 +66,50 @@ export function Profile({ nav }: { nav: Nav }) {
   }, []);
   const days = lastDays(state, 7);
   const max = Math.max(state.settings.dailyGoal, ...days.map((d) => d.xp));
+  const weekXp = days.reduce((s, d) => s + d.xp, 0);
   const acc = accuracy(state);
   const done = UNITS.filter((u) => (state.units[u.id]?.best ?? 0) >= 80).length;
+  const name = auth?.email.split('@')[0] ?? 'Toi';
+  const initial = name[0]?.toUpperCase() ?? 'T';
 
   return (
     <div className="page">
-      <h1>Profil</h1>
+      <div className="identity">
+        <span className="avatar">{initial}</span>
+        <div className="stack" style={{ gap: 6 }}>
+          <h2>{auth ? name : 'Ton profil'}</h2>
+          <span className="tag" style={{ alignSelf: 'flex-start' }}>Niveau estimé {estimatedLevel(state)}</span>
+        </div>
+      </div>
 
-      <h2 className="section-title">Compte et synchronisation</h2>
-      <AccountBox />
+      <SyncCard />
 
-      <h2 className="section-title">Ta progression</h2>
-      <section className="stats-row">
-        <div className="stat"><span className="stat-val">{estimatedLevel(state)}</span><span className="stat-lbl">niveau</span></div>
-        <div className="stat"><span className="stat-val">{streak(state)}🔥</span><span className="stat-lbl">série</span></div>
-        <div className="stat"><span className="stat-val">{totalXp(state)}</span><span className="stat-lbl">XP au total</span></div>
-        <div className="stat"><span className="stat-val">{acc === null ? '–' : `${acc}%`}</span><span className="stat-lbl">réussite</span></div>
-      </section>
-      <div className="card">
-        <p className="fb-label">7 derniers jours</p>
+      <section className="card">
+        <div className="spread">
+          <h3>Cette semaine</h3>
+          <span className="muted" style={{ fontWeight: 600 }}>{weekXp} XP</span>
+        </div>
         <div className="chart" role="img" aria-label="XP des 7 derniers jours">
-          {days.map((d) => (
-            <div key={d.day} className="chart-col">
-              <div className="chart-bar" style={{ height: `${(d.xp / max) * 100}%` }} title={`${d.xp} XP`} />
-              <span className="small muted">
-                {new Date(d.day + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'narrow' })}
-              </span>
+          {days.map((d, i) => (
+            <div key={d.day} className="chart-col" title={`${d.xp} XP`}>
+              <div className={`chart-bar ${i === days.length - 1 ? 'today' : d.xp === 0 ? 'zero' : ''}`} style={{ height: `${Math.max(6, (d.xp / max) * 100)}%` }} />
+              <span className="eyebrow">{new Date(d.day + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'narrow' })}</span>
             </div>
           ))}
         </div>
-        <p className="fb-label">Unités réussies : {done}/{UNITS.length}</p>
+      </section>
+
+      <div className="stat-grid">
+        <div className="card"><Icon name="flame" size={22} /><span className="stat-val">{streak(state)} j</span><span className="stat-lbl">série</span></div>
+        <div className="card"><Icon name="bolt" size={22} /><span className="stat-val">{totalXp(state)}</span><span className="stat-lbl">XP au total</span></div>
+        <div className="card"><Icon name="target" size={22} /><span className="stat-val">{acc === null ? '–' : `${acc} %`}</span><span className="stat-lbl">réussite</span></div>
+      </div>
+
+      <section className="card">
+        <div className="spread">
+          <h3>Unités réussies</h3>
+          <span className="muted" style={{ fontWeight: 600 }}>{done}/{UNITS.length}</span>
+        </div>
         <div className="level-bars">
           {LEVELS.map((l) => {
             const p = levelProgress(state, l);
@@ -150,61 +124,70 @@ export function Profile({ nav }: { nav: Nav }) {
         </div>
         {state.placement && (
           <p className="small muted">
-            Test de niveau du {new Date(state.placement.at).toLocaleDateString('fr-FR')} : {state.placement.level ?? 'Débutant'} (
-            {state.placement.score}/24)
+            Test de niveau du {new Date(state.placement.at).toLocaleDateString('fr-FR')} : {state.placement.level ?? 'débutant'} ({state.placement.score}/24)
           </p>
         )}
-        <button className="btn ghost" onClick={() => nav({ name: 'placement' })}>
+        <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => nav({ name: 'placement' })}>
           {state.placement ? 'Refaire le test de niveau' : 'Faire le test de niveau'}
         </button>
-      </div>
+      </section>
 
-      <h2 className="section-title">Réglages</h2>
-      <div className="card">
-        <label>
-          Objectif quotidien
+      <h3 className="section-title">Réglages</h3>
+      <section className="card settings">
+        <label className="setting">
+          <Icon name="target" size={22} />
+          <span className="grow">Objectif quotidien</span>
           <select value={state.settings.dailyGoal} onChange={(e) => updateSettings({ dailyGoal: Number(e.target.value) })}>
-            <option value={30}>Tranquille · 30 XP (≈ 5 min)</option>
-            <option value={50}>Normal · 50 XP (≈ 10 min)</option>
-            <option value={100}>Sérieux · 100 XP (≈ 20 min)</option>
-            <option value={200}>Intense · 200 XP (≈ 40 min)</option>
+            <option value={30}>Tranquille · 30 XP</option>
+            <option value={50}>Normal · 50 XP</option>
+            <option value={100}>Sérieux · 100 XP</option>
+            <option value={200}>Intense · 200 XP</option>
           </select>
         </label>
-        <label className="check">
-          <input type="checkbox" checked={state.settings.tts} onChange={(e) => updateSettings({ tts: e.target.checked })} />
-          Boutons 🔊 pour écouter les phrases en anglais
+        <label className="setting">
+          <Icon name="speaker" size={22} />
+          <span className="grow">Écouter les phrases</span>
+          <input className="toggle" type="checkbox" checked={state.settings.tts} onChange={(e) => updateSettings({ tts: e.target.checked })} />
         </label>
         {state.settings.tts && voices.length > 0 && (
-          <label>
-            Voix anglaise
-            <div className="row">
-              <select value={state.settings.voice ?? ''} onChange={(e) => updateSettings({ voice: e.target.value || undefined })}>
-                <option value="">Automatique</option>
-                {voices.map((v) => (
-                  <option key={v.name} value={v.name}>
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </select>
-              <button type="button" className="btn" onClick={() => speak('Hello! Welcome to Takeoff.', { voice: state.settings.voice })}>
-                Tester
-              </button>
-            </div>
+          <label className="setting">
+            <Icon name="headphones" size={22} />
+            <span className="grow">Voix anglaise</span>
+            <select
+              value={state.settings.voice ?? ''}
+              onChange={(e) => {
+                const voice = e.target.value || undefined;
+                updateSettings({ voice });
+                speak('Hello! Welcome to Takeoff.', { voice });
+              }}
+            >
+              <option value="">Automatique</option>
+              {voices.map((v) => (
+                <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
+              ))}
+            </select>
           </label>
         )}
-      </div>
+        <button className="setting" style={{ background: 'none', border: 0, width: '100%', textAlign: 'left', borderBottom: 0 }} onClick={onReplayTutorial}>
+          <Icon name="bulb" size={22} />
+          <span className="grow">Revoir le tuto</span>
+          <Icon name="arrow-right" size={18} />
+        </button>
+      </section>
 
-      <h2 className="section-title">Installer l'app</h2>
-      <div className="card small">
-        <p><strong>iPhone</strong> : ouvre le site dans Safari → bouton Partager → « Sur l'écran d'accueil ».</p>
-        <p><strong>Android</strong> : menu ⋮ de Chrome → « Installer l'application ».</p>
-        <p><strong>Mac</strong> : Chrome → icône d'installation dans la barre d'adresse, ou Safari → Fichier → « Ajouter au Dock ».</p>
-      </div>
+      <h3 className="section-title">Installer l'app</h3>
+      <section className="card soft small">
+        <p><strong>iPhone</strong> : ouvre le site dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».</p>
+        <p><strong>Mac</strong> : Safari, menu Fichier, « Ajouter au Dock ». Ou Chrome, icône d'installation dans la barre d'adresse.</p>
+        <p><strong>Android</strong> : menu ⋮ de Chrome, « Installer l'application ».</p>
+      </section>
 
-      <h2 className="section-title">Zone sensible</h2>
-      <div className="card">
+      <ComingSoon />
+
+      <div className="row center" style={{ gap: 18, marginTop: 4 }}>
+        {auth && <button className="link-btn" onClick={logout}>Se déconnecter</button>}
         <button
-          className="btn danger"
+          className="link-btn"
           onClick={() => {
             if (window.confirm('Effacer la progression de cet appareil ? (Celle du compte en ligne sera de nouveau fusionnée à la prochaine synchro.)')) resetProgress();
           }}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { UNIT_BY_ID, UNITS } from '../content';
+import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
+import { Stars } from '../components/UnitCard';
 import { isUnlocked, stars } from '../engine/stats';
 import { recordUnitResult, useStore } from '../engine/store';
 import type { Nav } from '../App';
@@ -40,18 +42,17 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   }
 
   if (phase === 'results' && result) {
+    const passed = result.correct / result.total >= 0.8;
     return (
       <Results
         result={result}
         title={unit.title}
-        passMessage={nextUnit ? `Unité suivante débloquée : ${nextUnit.title}` : 'Tu as terminé tout le parcours de grammaire !'}
+        passMessage={nextUnit ? `${unit.title} est validé. L'unité ${idx + 2} est ouverte.` : 'Tu as terminé tout le parcours de grammaire !'}
         actions={[
-          ...(result.correct / result.total >= 0.8 && nextUnit
-            ? [{ label: `Unité suivante →`, primary: true, onClick: () => nav({ name: 'unit', id: nextUnit.id }) }]
-            : []),
-          { label: 'Recommencer', onClick: () => { setRun((r) => r + 1); setPhase('practice'); } },
+          ...(passed && nextUnit ? [{ label: 'Unité suivante', primary: true, onClick: () => nav({ name: 'unit', id: nextUnit.id }) }] : []),
+          { label: 'Recommencer', primary: !passed, onClick: () => { setRun((r) => r + 1); setPhase('practice'); } },
           { label: 'Relire la leçon', onClick: () => setPhase('lesson') },
-          { label: "Retour à l'accueil", onClick: () => nav({ name: 'home' }) }
+          { label: 'Retour au parcours', onClick: () => nav({ name: 'home' }) }
         ]}
       />
     );
@@ -59,64 +60,75 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
 
   return (
     <div className="page lesson">
-      <button className="back" onClick={() => nav({ name: 'home' })}>
-        ← Parcours
-      </button>
-      <p className="eyebrow">
-        Unité {idx + 1} · {unit.level}
-      </p>
-      <h1>{unit.title}</h1>
-      <p className="muted lead">{unit.subtitle}</p>
+      <div className="lesson-top">
+        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour au parcours">
+          <Icon name="arrow-left" size={20} />
+        </button>
+        <span className="tag outline">
+          Unité {idx + 1} · {unit.level}
+        </span>
+      </div>
+      <div className="stack" style={{ gap: 6, marginTop: 6 }}>
+        <h1>{unit.title}</h1>
+        <p className="lead">{unit.subtitle}</p>
+      </div>
       {progress && (
-        <p className="pill">
-          Meilleur score : {progress.best}% {'★'.repeat(stars(state, unit.id))}
-        </p>
-      )}
-
-      {!unlocked && (
-        <div className="card warn-box">
-          🔒 Cette unité s'ouvre quand tu réussis la précédente (80 % minimum). Tu peux quand même lire la leçon, ou passer le
-          test de niveau pour débloquer directement ton niveau.
+        <div className="row">
+          <span className="tag soft">Meilleur score : {progress.best} %</span>
+          <Stars n={stars(state, unit.id)} />
         </div>
       )}
 
-      <div className="card rule-box">
-        <p className="fb-label">L'essentiel</p>
-        <Rich text={unit.rule} />
+      {!unlocked && (
+        <div className="trap">
+          <Icon name="lock" />
+          <span>
+            <strong className="t">Unité verrouillée</strong>
+            Elle s'ouvre quand tu réussis la précédente (80 % minimum). Tu peux déjà lire la leçon, ou passer le test de niveau
+            pour ouvrir ton niveau d'un coup.
+          </span>
+        </div>
+      )}
+
+      <div className="card raised rule-card">
+        <span className="eyebrow">L'essentiel</span>
+        <Rich text={unit.rule} className="rule" />
       </div>
 
       {unit.lesson.map((sec, i) => (
         <section key={i} className="lesson-section">
-          {sec.title && <h2>{sec.title}</h2>}
+          {sec.title && <h3>{sec.title}</h3>}
           <p>
             <Rich text={sec.text} />
           </p>
           {sec.examples && (
             <ul className="examples">
               {sec.examples.map((ex, j) => (
-                <li key={j}>
-                  <span className="en">
-                    {ex.en} <SpeakButton text={ex.en} />
+                <li key={j} className="example">
+                  <span className="grow">
+                    <span className="en">{ex.en}</span>
+                    <span className="fr">{ex.fr}</span>
                   </span>
-                  <span className="fr">{ex.fr}</span>
+                  <SpeakButton text={ex.en} />
                 </li>
               ))}
             </ul>
           )}
           {sec.trap && (
             <div className="trap">
-              <strong>⚠️ Piège pour les francophones</strong>
-              <p>
+              <Icon name="warning" />
+              <span>
+                <strong className="t">Le piège des Français</strong>
                 <Rich text={sec.trap} />
-              </p>
+              </span>
             </div>
           )}
         </section>
       ))}
 
       <div className="sticky-cta">
-        <button className="btn primary wide" disabled={!unlocked} onClick={() => setPhase('practice')}>
-          S'entraîner · {unit.exercises.length} exercices
+        <button className="btn signature wide" disabled={!unlocked} onClick={() => setPhase('practice')}>
+          Commencer · {unit.exercises.length} exercices
         </button>
       </div>
     </div>
