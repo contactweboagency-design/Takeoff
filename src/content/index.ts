@@ -1,11 +1,11 @@
-import { A1 } from './a1';
-import { A2 } from './a2';
-import { B1 } from './b1';
-import { B2 } from './b2';
-import { A1_PLUS, A2_PLUS, B1_PLUS, B2_PLUS } from './grammar-plus';
-import { VIE_UNITS } from './vie';
-import { LIBRARY_UNITS, trackOfUnit } from './library';
-import { READING_UNITS } from './reading';
+import { A1 } from './a1.js';
+import { A2 } from './a2.js';
+import { B1 } from './b1.js';
+import { B2 } from './b2.js';
+import { A1_PLUS, A2_PLUS, B1_PLUS, B2_PLUS } from './grammar-plus.js';
+import { VIE_UNITS } from './vie.js';
+import { LIBRARY_UNITS, trackOfUnit } from './library.js';
+import { READING_UNITS } from './reading.js';
 import type { Exercise, Unit } from './types';
 
 /** Parcours de grammaire, dans l'ordre (les unités V2 viennent en fin de niveau). */
@@ -29,4 +29,4 @@ export const EXERCISE_BY_ID: Record<string, { exercise: Exercise; unit: Unit }> 
 /** Les unités du même parcours que celle-ci (pour « unité suivante »). */
 export const trackOf = (u: Unit): Unit[] => (u.module === 'vie' ? VIE_UNITS : u.module === 'library' ? (trackOfUnit(u.id)?.units ?? [u]) : UNITS);
 
-export * from './types';
+export * from './types.js';

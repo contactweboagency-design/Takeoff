@@ -1,4 +1,4 @@
-import { fill, mcq, tr, wordUnit } from './build';
+import { fill, mcq, tr, wordUnit } from './build.js';
 
 // Vocabulaire par thème, faux amis et mots de liaison.
 // Règle des identifiants : ajoute les nouveaux mots EN FIN de la dernière liste d'une unité.

@@ -1,5 +1,5 @@
 import type { Level } from './types';
-import { PRON_SETS } from './pronunciation';
+import { PRON_SETS } from './pronunciation.js';
 
 /**
  * Exercices oraux. Deux formats :

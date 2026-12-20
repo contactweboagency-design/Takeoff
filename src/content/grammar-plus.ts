@@ -1,4 +1,4 @@
-import { fill, mcq, ord, tr, unit } from './build';
+import { fill, mcq, ord, tr, unit } from './build.js';
 
 // Unités de grammaire ajoutées en V2 (placées à la fin de chaque niveau).
 // Rappel : n'ajoute de nouveaux exercices qu'à la FIN d'une unité.

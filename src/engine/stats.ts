@@ -1,5 +1,5 @@
-import { LEVELS, UNIT_BY_ID, UNITS, type Level, type Unit } from '../content';
-import { addDays, dayKey } from './date';
+import { LEVELS, UNIT_BY_ID, UNITS, type Level, type Unit } from '../content/index.js';
+import { addDays, dayKey } from './date.js';
 import type { ProgressState } from './state';
 
 export const PASS_SCORE = 80;

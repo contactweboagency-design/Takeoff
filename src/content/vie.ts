@@ -1,4 +1,4 @@
-import { fill, mcq, ord, tr, unit } from './build';
+import { fill, mcq, ord, tr, unit } from './build.js';
 
 // Parcours VIE : le vocabulaire et les tournures du marketing et de la communication
 // en anglais, pour l'entretien et le poste. Mêmes règles que la grammaire :

@@ -1,4 +1,4 @@
-import { fill, mcq, unit } from './build';
+import { fill, mcq, unit } from './build.js';
 import type { Level, Unit } from './types';
 
 // Lecture : mini-histoires en anglais facile et « anglais du web » (posts, pubs, articles, offres).
