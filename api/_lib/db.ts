@@ -96,10 +96,18 @@ export function memoryDb(): Db {
   };
 }
 
+/** DATABASE_URL, ou sa variante préfixée par l'intégration Vercel (ex. STORAGE_DATABASE_URL). */
+export function databaseUrl(env: Record<string, string | undefined> = process.env): string | undefined {
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  if (env.POSTGRES_URL) return env.POSTGRES_URL;
+  const key = Object.keys(env).find((k) => /(^|_)DATABASE_URL$/.test(k) && env[k]) ?? Object.keys(env).find((k) => /(^|_)POSTGRES_URL$/.test(k) && env[k]);
+  return key ? env[key] : undefined;
+}
+
 let db: Db | null = null;
 export function getDb(): Db {
   if (db) return db;
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = databaseUrl();
   if (!url) throw new Error('DATABASE_URL manquante : ajoute une base Neon au projet Vercel.');
   db = neonDb(url);
   return db;
