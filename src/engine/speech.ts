@@ -1,14 +1,34 @@
 // Lecture à voix haute avec la synthèse vocale du navigateur (gratuite, hors ligne
 // sur la plupart des appareils). Base du futur module « Écoute ».
+//
+// Safari iOS (et l'app installée sur l'écran d'accueil) a plusieurs pièges :
+// - cancel() suivi immédiatement de speak() peut avaler la phrase ;
+// - le moteur peut rester « en pause » après un passage en arrière-plan ;
+// - une voix choisie sur un autre appareil (réglage synchronisé) ou une voix
+//   « améliorée » non téléchargée peut rester muette sans erreur ;
+// - l'utterance peut être ramassée par le ramasse-miettes avant de parler.
+// On contourne tout ça ici, avec un repli sur la voix par défaut si rien ne démarre.
 
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+const isIOS = () =>
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+function englishList(): SpeechSynthesisVoice[] {
+  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith('en'));
+}
+
 function pickVoice(preferred?: string): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+  const voices = englishList();
   if (preferred) {
     const v = voices.find((x) => x.name === preferred);
     if (v) return v;
   }
+  // Sur iOS, on laisse le système choisir sa voix anglaise par défaut (toujours installée) :
+  // les voix « premium/enhanced » listées peuvent ne pas être téléchargées et rester muettes.
+  if (isIOS()) return undefined;
   return (
     voices.find((v) => /en-GB/i.test(v.lang) && /natural|premium|enhanced|google/i.test(v.name)) ??
     voices.find((v) => /en-US/i.test(v.lang) && /natural|premium|enhanced|google|samantha/i.test(v.name)) ??
@@ -19,20 +39,53 @@ function pickVoice(preferred?: string): SpeechSynthesisVoice | undefined {
 
 export function englishVoices(): SpeechSynthesisVoice[] {
   if (!canSpeak()) return [];
-  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+  return englishList();
+}
+
+// Garde une référence à l'utterance en cours (bug Safari : sinon elle peut être libérée).
+let current: SpeechSynthesisUtterance | null = null;
+
+function makeUtterance(text: string, voice: SpeechSynthesisVoice | undefined, rate: number) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice?.lang ?? 'en-GB';
+  if (voice) u.voice = voice;
+  u.rate = rate;
+  u.volume = 1;
+  return u;
 }
 
 export function speak(text: string, opts: { voice?: string; rate?: number } = {}) {
   if (!canSpeak()) return;
   const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''));
-  u.lang = 'en-GB';
-  const v = pickVoice(opts.voice);
-  if (v) {
-    u.voice = v;
-    u.lang = v.lang;
-  }
-  u.rate = opts.rate ?? 0.95;
-  synth.speak(u);
+  const clean = text.replace(/\*\*/g, '').trim();
+  if (!clean) return;
+  const rate = opts.rate ?? 0.95;
+  const voice = pickVoice(opts.voice);
+
+  const u = makeUtterance(clean, voice, rate);
+  let started = false;
+  u.onstart = () => {
+    started = true;
+  };
+  current = u;
+
+  const wasBusy = synth.speaking || synth.pending;
+  if (wasBusy) synth.cancel();
+  // Le moteur peut être resté en pause (iOS après arrière-plan).
+  if (synth.paused) synth.resume();
+
+  // Doit rester dans le geste utilisateur : on parle tout de suite si rien n'était en cours,
+  // sinon on laisse au moteur le temps de digérer le cancel().
+  if (wasBusy) setTimeout(() => synth.speak(u), 60);
+  else synth.speak(u);
+
+  // Repli : si rien n'a démarré, on réessaie avec la voix par défaut du système.
+  setTimeout(() => {
+    if (started || current !== u) return;
+    synth.cancel();
+    const fallback = makeUtterance(clean, undefined, rate);
+    fallback.lang = 'en-US';
+    current = fallback;
+    synth.speak(fallback);
+  }, 1500);
 }
