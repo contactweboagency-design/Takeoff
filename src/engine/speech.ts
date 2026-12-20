@@ -108,7 +108,9 @@ export function speakLines(
 ): () => void {
   if (!canSpeak()) return () => {};
   const synth = window.speechSynthesis;
-  synth.cancel();
+  const wasBusy = synth.speaking || synth.pending;
+  if (wasBusy) synth.cancel();
+  if (synth.paused) synth.resume();
   const [va, vb] = twoVoices(opts.voice);
   let stopped = false;
   const play = (i: number) => {
@@ -127,9 +129,11 @@ export function speakLines(
     u.rate = opts.rate ?? 0.95;
     u.onend = () => setTimeout(() => play(i + 1), 350);
     u.onerror = () => play(i + 1);
+    current = u;
     synth.speak(u);
   };
-  play(0);
+  if (wasBusy) setTimeout(() => play(0), 60);
+  else play(0);
   return () => {
     stopped = true;
     synth.cancel();
