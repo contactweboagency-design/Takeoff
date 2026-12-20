@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Exercise } from '../content/types';
 import { isAccepted, orderTokens, shuffle, shuffledTokens } from '../engine/check';
+import { Icon } from './Icon';
 import { Rich } from './Rich';
 
 export type Answer =
@@ -99,7 +100,7 @@ export const TYPE_LABEL: Record<Exercise['type'], string> = {
   mcq: 'Choisis la bonne réponse',
   fill: 'Complète la phrase',
   translate: 'Traduis en anglais',
-  order: 'Remets les mots dans l\'ordre'
+  order: 'Traduis en remettant les mots dans l\'ordre'
 };
 
 interface Props {
@@ -163,7 +164,9 @@ export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked,
                 onClick={() => onChange({ kind: 'choice', index: i })}
               >
                 <span className="kbd">{pos + 1}</span>
-                <span>{ex.options[i]}</span>
+                <span className="grow">{ex.options[i]}</span>
+                {locked && i === ex.answer && <Icon name="check" />}
+                {locked && selected && result === false && <Icon name="cross" />}
               </button>
             );
           })}
@@ -195,7 +198,11 @@ export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked,
           />
           <span>{after}</span>
         </p>
-        {ex.hint && <p className="hint">Indice : {ex.hint}</p>}
+        {ex.hint && (
+          <p className="hint">
+            <Icon name="bulb" size={18} /> Indice : {ex.hint}
+          </p>
+        )}
       </div>
     );
   }
@@ -231,7 +238,7 @@ export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked,
     <div className="ex">
       <p className="ex-fr">« {ex.fr} »</p>
       <div className={`order-line ${locked ? (result ? 'correct' : 'wrong') : ''}`} aria-label="Ta phrase">
-        {picked.length === 0 && <span className="placeholder">Touche les mots dans l'ordre…</span>}
+        {picked.length === 0 && <span className="placeholder">Touche les mots dans l'ordre. Touche un mot pour le retirer.</span>}
         {picked.map((i, pos) => (
           <button
             key={`${i}-${pos}`}

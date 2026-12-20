@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { canSpeak, speak } from '../engine/speech';
 import { useStore } from '../engine/store';
 
@@ -15,7 +16,7 @@ export function SpeakButton({ text, label = 'Écouter' }: { text: string; label?
         speak(text, { voice: state.settings.voice });
       }}
     >
-      🔊
+      <Icon name="speaker" size={20} />
     </button>
   );
 }

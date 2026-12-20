@@ -1,9 +1,10 @@
+import { databaseUrl } from './_lib/db.js';
 import { handler } from './_lib/http.js';
 
 export default handler(async (_req, res) => {
   res.status(200).json({
     ok: true,
-    database: Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL),
+    database: Boolean(databaseUrl()),
     jwt: Boolean(process.env.JWT_SECRET)
   });
 });

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { EXERCISE_BY_ID } from '../content';
-import { activeCards, dueCards } from '../engine/srs';
+import { activeCards, dueCards, INTERVALS } from '../engine/srs';
 import { weakUnits } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
@@ -59,41 +59,68 @@ export function Review({ nav }: { nav: Nav }) {
     );
   }
 
+  const launch = () => {
+    setBatch(due.slice(0, SESSION_SIZE));
+    setPhase('session');
+  };
+  // Cartes par boîte de Leitner : 0 = à revoir tout de suite … 5 = dans 35 jours
+  const boxes = INTERVALS.map((_, b) => learning.filter((id) => state.srs[id].box === b).length);
+  const maxBox = Math.max(1, ...boxes);
+  const BOX_COLORS = ['var(--vermillon)', 'var(--amber)', 'var(--amber)', 'var(--lime)', 'var(--lime)', 'var(--ink)'];
+  const minutes = Math.max(1, Math.round(Math.min(due.length, SESSION_SIZE) * 0.25));
+
   return (
     <div className="page">
-      <h1>Réviser</h1>
-      <p className="muted lead">
-        Chaque erreur devient une carte de révision. Bien répondue, elle revient de plus en plus tard (1, 3, 7, 16 puis 35
-        jours) jusqu'à être maîtrisée. Ratée, elle repart au début.
-      </p>
-      <section className="stats-row">
-        <div className="stat"><span className="stat-val">{due.length}</span><span className="stat-lbl">à revoir maintenant</span></div>
-        <div className="stat"><span className="stat-val">{learning.length}</span><span className="stat-lbl">en apprentissage</span></div>
-        <div className="stat"><span className="stat-val">{mastered}</span><span className="stat-lbl">maîtrisées</span></div>
-      </section>
-      {due.length > 0 ? (
-        <button className="btn primary wide" onClick={() => { setBatch(due.slice(0, SESSION_SIZE)); setPhase('session'); }}>
-          Lancer la révision ({Math.min(due.length, SESSION_SIZE)} questions)
-        </button>
-      ) : (
-        <div className="card">
-          <p>
-            <strong>Rien à revoir pour l'instant 🎉</strong>
-          </p>
-          <p className="muted">
-            {nextDue ? `Prochaine révision ${when(nextDue)}.` : 'Fais des exercices : tes erreurs apparaîtront ici.'}
-          </p>
+      <div className="stack" style={{ gap: 6 }}>
+        <h1>Réviser</h1>
+        <p className="lead">Tes erreurs reviennent pile quand tu allais les oublier.</p>
+      </div>
+
+      <section className="card dark due-hero">
+        <div className="row" style={{ flexWrap: 'nowrap', gap: 14 }}>
+          <span className="count">{due.length}</span>
+          <span className="stack" style={{ gap: 0 }}>
+            <h3>{due.length > 1 ? 'cartes prêtes' : due.length === 1 ? 'carte prête' : 'Rien à revoir pour l\'instant'}</h3>
+            <span className="muted small">
+              {due.length > 0
+                ? `environ ${minutes} minute${minutes > 1 ? 's' : ''}`
+                : nextDue
+                  ? `Prochaine révision ${when(nextDue)}.`
+                  : 'Fais des exercices : tes erreurs arriveront ici.'}
+            </span>
+          </span>
         </div>
-      )}
+        {due.length > 0 && (
+          <button className="btn signature wide" onClick={launch}>
+            Lancer la révision
+          </button>
+        )}
+      </section>
+
+      <section className="stack">
+        <h3 style={{ marginTop: 6 }}>Ta mémoire, boîte par boîte</h3>
+        <div className="boxes" role="img" aria-label="Cartes par délai de révision">
+          {boxes.map((n, b) => (
+            <div key={b} className="box-col">
+              <span>{n}</span>
+              <div className="box-bar" style={{ height: `${Math.max(8, (n / maxBox) * 120)}px`, background: BOX_COLORS[b] }} />
+              <span className="eyebrow">{b === 0 ? 'Auj.' : `${INTERVALS[b]} j`}</span>
+            </div>
+          ))}
+        </div>
+        <p className="muted small">
+          {mastered} notion{mastered > 1 ? 's' : ''} acquise{mastered > 1 ? 's' : ''} au total · bien répondue, une carte passe à la boîte suivante.
+        </p>
+      </section>
+
       {weak.length > 0 && (
-        <section className="level">
-          <div className="level-head"><h3>Tes points faibles</h3></div>
+        <section className="stack">
+          <h3 style={{ marginTop: 6 }}>Tes points faibles</h3>
           {weak.map(({ unit, count }) => (
-            <button key={unit.id} className="unit-card" onClick={() => nav({ name: 'unit', id: unit.id })}>
-              <span className="unit-badge">{count}</span>
-              <span className="unit-text">
-                <strong>{unit.title}</strong>
-                <span className="muted">{count} erreur{count > 1 ? 's' : ''} en cours · relire la leçon</span>
+            <button key={unit.id} className="memo-item" onClick={() => nav({ name: 'unit', id: unit.id })}>
+              <strong>{unit.title}</strong>
+              <span className="tag outline">
+                {count} erreur{count > 1 ? 's' : ''}
               </span>
             </button>
           ))}

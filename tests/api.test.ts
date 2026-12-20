@@ -75,3 +75,12 @@ describe('API', () => {
     expect((await call(register, { method: 'POST', body: { email: 'a@b.co', password: '123' } })).status).toBe(400);
   });
 });
+
+import { databaseUrl } from '../api/_lib/db';
+describe('variable de base de données', () => {
+  it('trouve aussi la variante préfixée', () => {
+    expect(databaseUrl({ STORAGE_DATABASE_URL: 'postgres://x' })).toBe('postgres://x');
+    expect(databaseUrl({ DATABASE_URL: 'a', STORAGE_DATABASE_URL: 'b' })).toBe('a');
+    expect(databaseUrl({})).toBeUndefined();
+  });
+});

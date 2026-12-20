@@ -1,5 +1,8 @@
 import { correctAnswerText } from '../components/ExerciseView';
+import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
+import { streak } from '../engine/stats';
+import { useStore } from '../engine/store';
 import type { SessionResult } from './Session';
 
 interface Action {
@@ -21,27 +24,59 @@ export function Results({
   actions: Action[];
   hideScoreVerdict?: boolean;
 }) {
+  const { state } = useStore();
   const score = Math.round((result.correct / Math.max(1, result.total)) * 100);
   const passed = score >= 80;
+  const win = hideScoreVerdict || passed;
   return (
     <div className="page results">
-      <div className="score-circle" style={{ ['--p' as string]: `${score}` }}>
-        <span>{score}%</span>
+      <div className={`trophy ${win ? '' : 'soft'}`}>
+        <Icon name={win ? 'trophy' : 'target'} size={64} />
       </div>
-      <h1>{hideScoreVerdict ? title : passed ? 'Unité réussie !' : 'Continue, tu progresses !'}</h1>
-      {!hideScoreVerdict && (
-        <p className="muted">
-          {title} · {result.correct}/{result.total} bonnes réponses du premier coup · +{result.xp} XP
-        </p>
-      )}
-      {!hideScoreVerdict && passed && passMessage && <p className="pill ok">{passMessage}</p>}
-      {!hideScoreVerdict && !passed && (
-        <p className="pill warn">Il faut 80 % pour valider l'unité. Relis la règle et retente : tes erreurs sont aussi dans « Réviser ».</p>
+      <h1>{hideScoreVerdict ? title : passed ? 'Unité réussie !' : 'Encore un effort !'}</h1>
+      <p className="lead" style={{ maxWidth: 340 }}>
+        {hideScoreVerdict
+          ? 'Les cartes bien répondues reviendront plus tard. Les autres, très vite.'
+          : passed
+            ? passMessage
+            : `Il faut 80 % pour valider « ${title} ». Relis la règle et retente : tes erreurs sont aussi dans Réviser.`}
+      </p>
+      <p className="score-big">
+        {score}
+        <span>&nbsp;%</span>
+      </p>
+      <div className="stat-grid">
+        <div className="card">
+          <Icon name="bolt" size={22} />
+          <span className="stat-val">+{result.xp}</span>
+          <span className="stat-lbl">XP gagnés</span>
+        </div>
+        <div className="card">
+          <Icon name="check" size={22} />
+          <span className="stat-val">
+            {result.correct}/{result.total}
+          </span>
+          <span className="stat-lbl">du premier coup</span>
+        </div>
+        <div className="card">
+          <Icon name="flame" size={22} />
+          <span className="stat-val">{streak(state)} j</span>
+          <span className="stat-lbl">de suite</span>
+        </div>
+      </div>
+      {result.mistakes.length > 0 && (
+        <div className="card error" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: '12px 14px' }}>
+          <Icon name="review" size={22} />
+          <span className="small" style={{ textAlign: 'left' }}>
+            {result.mistakes.length} erreur{result.mistakes.length > 1 ? 's' : ''} ajoutée{result.mistakes.length > 1 ? 's' : ''} à tes
+            révisions. Elles reviendront au bon moment.
+          </span>
+        </div>
       )}
 
-      <div className="row wrap center">
-        {actions.map((a) => (
-          <button key={a.label} className={`btn ${a.primary ? 'primary' : ''}`} onClick={a.onClick}>
+      <div className="stack" style={{ width: '100%', gap: 10, marginTop: 6 }}>
+        {actions.map((a, i) => (
+          <button key={a.label} className={`btn wide ${a.primary ? 'signature' : i === actions.length - 1 ? '' : ''}`} onClick={a.onClick}>
             {a.label}
           </button>
         ))}
@@ -49,25 +84,20 @@ export function Results({
 
       {result.mistakes.length > 0 && (
         <section className="mistakes">
-          <h2>Tes erreurs, expliquées</h2>
+          <h3>Tes erreurs, expliquées</h3>
           {result.mistakes.map(({ exercise, given }) => (
-            <div key={exercise.id} className="card mistake">
+            <div key={exercise.id} className="card soft">
               <p className="muted small">
-                {exercise.type === 'mcq'
-                  ? exercise.prompt
-                  : exercise.type === 'fill'
-                    ? exercise.sentence
-                    : `« ${exercise.fr} »`}
+                {exercise.type === 'mcq' ? exercise.prompt : exercise.type === 'fill' ? exercise.sentence : `« ${exercise.fr} »`}
               </p>
-              <p>
-                <span className="bad">✗ {given || '(pas de réponse)'}</span>
-              </p>
-              <p>
-                <span className="good">✓ {correctAnswerText(exercise)}</span>
-              </p>
-              <p className="small">
+              <p className="bad">✗ {given || '(pas de réponse)'}</p>
+              <p className="good">✓ {correctAnswerText(exercise)}</p>
+              <div className="fb-box" style={{ background: 'var(--paper)' }}>
+                <span className="fb-label">
+                  <Icon name="bulb" size={18} /> Pourquoi ?
+                </span>
                 <Rich text={exercise.explain} />
-              </p>
+              </div>
             </div>
           ))}
         </section>

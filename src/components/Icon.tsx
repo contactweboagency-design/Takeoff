@@ -1,0 +1,50 @@
+/** Icônes Takeoff, dessinées sur mesure (voir Figma « 01 · Fondations »). Trait = couleur du texte, accents vermillon. */
+const PATHS = {
+  "learn": "<path d=\"M15 4v8\"/><path d=\"M15 4.5h5.5l-1.6 2.3 1.6 2.3H15z\" fill=\"#FF4B23\"/><path d=\"M5 19.5c3 0 4-1.5 5.5-3.5s3-3 4.5-3\" stroke-dasharray=\"0.01 3.4\" stroke-width=\"2.4\"/><circle cx=\"4.5\" cy=\"19.5\" r=\"2\" fill=\"#FF4B23\"/>",
+  "review": "<circle cx=\"12\" cy=\"12\" r=\"5\" fill=\"#FFB03A\" stroke=\"none\"/><path d=\"M20 12a8 8 0 0 1-13.6 5.7\"/><path d=\"M4 12a8 8 0 0 1 13.6-5.7\"/><path d=\"M18 3v4h-4\"/><path d=\"M6 21v-4h4\"/>",
+  "memo": "<path d=\"M12 6v14\" /><path d=\"M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5\" fill=\"#C8F04B\"/><path d=\"M12 6c2-1.5 5-2 8-1.5v14c-3-.5-6 0-8 1.5\"/>",
+  "profile": "<circle cx=\"12\" cy=\"8.5\" r=\"4\" fill=\"#FF4B23\"/><path d=\"M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5\"/>",
+  "flame": "<path d=\"M12 21c-4 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.2 3.6-8.3.4 1.8 1.4 2.8 2.4 3.3 0-3 1.4-5.6 3.8-7.3-.3 3.2 1.2 5 2.4 6.7 1 1.4 1.3 2.6 1.3 4 0 4.6-3 7.8-7 7.8z\" fill=\"#FF4B23\"/><path d=\"M12 21c-1.8 0-3-1.2-3-3 0-1.6 1.2-2.6 2-4 .6 1.2 1.4 1.8 2.2 2.1.4-.8.6-1.6.6-2.5 1.2 1 2.2 2.5 2.2 4.2 0 2-1.6 3.2-4 3.2z\" fill=\"#FFB03A\"/>",
+  "bolt": "<path d=\"M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6l1-8z\" fill=\"#FFB03A\"/>",
+  "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\" fill=\"#C8F04B\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\"/>",
+  "trophy": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0V4z\" fill=\"#FFB03A\"/><path d=\"M7 6H4.5a2.5 2.5 0 0 0 2.5 4\"/><path d=\"M17 6h2.5a2.5 2.5 0 0 1-2.5 4\"/><path d=\"M12 14v4\"/><path d=\"M8 20.5h8\"/>",
+  "star": "<path d=\"m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8L12 3z\" fill=\"#FFB03A\"/>",
+  "lock": "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"3\" fill=\"#C8F04B\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\"/><path d=\"M12 14.5v2\"/>",
+  "check": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#C8F04B\"/><path d=\"m8 12.5 2.8 2.8L16.5 9\"/>",
+  "cross": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#FF4B23\"/><path d=\"m9 9 6 6M15 9l-6 6\"/>",
+  "bulb": "<path d=\"M9 17.5h6\"/><path d=\"M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2v1.5h5.2V16c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z\" fill=\"#FFB03A\"/>",
+  "warning": "<path d=\"M10.3 4 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z\" fill=\"#FFB03A\"/><path d=\"M12 9.5v4\"/><path d=\"M12 17h.01\"/>",
+  "speaker": "<path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\" fill=\"#FF4B23\"/><path d=\"M15.5 9a4 4 0 0 1 0 6\"/><path d=\"M18.5 6.5a7.5 7.5 0 0 1 0 11\"/>",
+  "arrow-right": "<path d=\"M4 12h16\"/><path d=\"m14 6 6 6-6 6\"/>",
+  "arrow-left": "<path d=\"M20 12H4\"/><path d=\"m10 6-6 6 6 6\"/>",
+  "close": "<path d=\"M6 6l12 12M18 6 6 18\"/>",
+  "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"#C8F04B\"/><path d=\"m20 20-4.8-4.8\"/>",
+  "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"#FF4B23\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>",
+  "cloud": "<path d=\"M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 9H7z\" fill=\"#C8F04B\"/><path d=\"m9.5 13.5 2 2 3.5-3.5\"/>",
+  "headphones": "<path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3\" y=\"14\" width=\"5\" height=\"7\" rx=\"2\" fill=\"#2B2BD9\"/><rect x=\"16\" y=\"14\" width=\"5\" height=\"7\" rx=\"2\" fill=\"#2B2BD9\"/>",
+  "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\" fill=\"#FF4B23\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0\"/><path d=\"M12 17.5V21\"/>",
+  "chat": "<path d=\"M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5z\" fill=\"#C8F04B\"/><path d=\"M9 11.5h.01M12.5 11.5h.01M16 11.5h.01\" stroke-width=\"2.5\"/>",
+  "plane": "<path d=\"M21 3 3 10.5l7 2.5 2.5 7L21 3z\" fill=\"#FF4B23\"/><path d=\"M10 13l4.5-4.5\"/>",
+  "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#C8F04B\"/><path d=\"m4 7 8 6 8-6\"/>",
+  "key": "<circle cx=\"8\" cy=\"15\" r=\"4.5\" fill=\"#FFB03A\"/><path d=\"m11.2 11.8 8.3-8.3\"/><path d=\"m16.5 6.5 2.5 2.5\"/><path d=\"m14 9 2 2\"/>"
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 24, className }: { name: IconName; size?: number; className?: string }) {
+  return (
+    <svg
+      className={`icon ${className ?? ''}`}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: PATHS[name] }}
+    />
+  );
+}
