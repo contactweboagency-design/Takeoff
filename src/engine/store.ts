@@ -1,0 +1,217 @@
+import { useSyncExternalStore } from 'react';
+import { api, ApiError } from './api';
+import { dayKey } from './date';
+import { review } from './srs';
+import type { Level } from '../content/types';
+import { coerceState, emptyState, mergeStates, type ProgressState } from './state';
+
+const STATE_KEY = 'takeoff:state';
+const AUTH_KEY = 'takeoff:auth';
+
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error' | 'offline';
+
+export interface Auth {
+  token: string;
+  email: string;
+}
+
+interface Snapshot {
+  state: ProgressState;
+  auth: Auth | null;
+  sync: { status: SyncStatus; at?: number; message?: string };
+}
+
+function readJson<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+let snap: Snapshot = {
+  state: coerceState(readJson(STATE_KEY) ?? emptyState()),
+  auth: readJson<Auth>(AUTH_KEY),
+  sync: { status: 'local' }
+};
+if (snap.auth) snap.sync = { status: 'syncing' };
+
+const listeners = new Set<() => void>();
+function emit(next: Partial<Snapshot>) {
+  snap = { ...snap, ...next };
+  listeners.forEach((l) => l());
+}
+
+export function useStore(): Snapshot {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => snap
+  );
+}
+
+export const getSnapshot = () => snap;
+
+function persist(state: ProgressState) {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {
+    /* stockage plein ou mode privé : on continue en mémoire */
+  }
+}
+
+export function update(fn: (s: ProgressState) => ProgressState) {
+  const state = fn(snap.state);
+  persist(state);
+  emit({ state });
+  scheduleSync();
+}
+
+// ---------- Actions de progression ----------
+
+export const XP_PER_CORRECT = 10;
+
+export function recordAnswer(exerciseId: string, correct: boolean, opts: { xp?: number } = {}) {
+  const now = Date.now();
+  const today = dayKey();
+  update((s) => {
+    const card = review(s.srs[exerciseId], correct, now);
+    const srs = card ? { ...s.srs, [exerciseId]: card } : s.srs;
+    const prev = s.answers[today] ?? { ok: 0, total: 0 };
+    const gained = correct ? (opts.xp ?? XP_PER_CORRECT) : 0;
+    return {
+      ...s,
+      srs,
+      xp: gained ? { ...s.xp, [today]: (s.xp[today] ?? 0) + gained } : s.xp,
+      answers: { ...s.answers, [today]: { ok: prev.ok + (correct ? 1 : 0), total: prev.total + 1 } }
+    };
+  });
+}
+
+/** Annule une erreur (« j'avais bon, c'était une faute de frappe »). */
+export function overrideAsCorrect(exerciseId: string, previousCard: ProgressState['srs'][string] | undefined) {
+  const today = dayKey();
+  update((s) => {
+    const srs = { ...s.srs };
+    if (previousCard) srs[exerciseId] = { ...previousCard, updatedAt: Date.now() };
+    else delete srs[exerciseId];
+    const prev = s.answers[today] ?? { ok: 0, total: 0 };
+    return {
+      ...s,
+      srs,
+      xp: { ...s.xp, [today]: (s.xp[today] ?? 0) + XP_PER_CORRECT },
+      answers: { ...s.answers, [today]: { ok: Math.min(prev.ok + 1, prev.total), total: prev.total } }
+    };
+  });
+}
+
+export function recordUnitResult(unitId: string, score: number) {
+  const now = Date.now();
+  update((s) => {
+    const prev = s.units[unitId];
+    const best = Math.max(prev?.best ?? 0, score);
+    const completedAt = prev?.completedAt ?? (score >= 80 ? now : undefined);
+    const bonus = score >= 80 && !prev?.completedAt ? 20 : 0;
+    const today = dayKey();
+    const next = {
+      ...s,
+      units: {
+        ...s.units,
+        [unitId]: { best, attempts: (prev?.attempts ?? 0) + 1, updatedAt: now, ...(completedAt ? { completedAt } : {}) }
+      }
+    };
+    if (bonus) next.xp = { ...s.xp, [today]: (s.xp[today] ?? 0) + bonus };
+    return next;
+  });
+}
+
+export function recordPlacement(level: Level | null, score: number) {
+  update((s) => ({ ...s, placement: { level, score, at: Date.now() } }));
+}
+
+export function updateSettings(patch: Partial<ProgressState['settings']>) {
+  update((s) => ({ ...s, settings: { ...s.settings, ...patch, updatedAt: Date.now() } }));
+}
+
+export function resetProgress() {
+  const fresh = emptyState();
+  persist(fresh);
+  emit({ state: fresh });
+}
+
+// ---------- Compte et synchronisation ----------
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+let inFlight: Promise<void> | null = null;
+let dirty = false;
+
+function scheduleSync(delay = 1500) {
+  if (!snap.auth) return;
+  dirty = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => void syncNow(), delay);
+}
+
+export async function syncNow(): Promise<void> {
+  const auth = snap.auth;
+  if (!auth) return;
+  if (inFlight) {
+    dirty = true;
+    return inFlight;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    emit({ sync: { ...snap.sync, status: 'offline' } });
+    return;
+  }
+  dirty = false;
+  emit({ sync: { ...snap.sync, status: 'syncing' } });
+  inFlight = (async () => {
+    try {
+      const sent = snap.state;
+      const { data } = await api.putProgress(auth.token, sent);
+      // Fusion avec ce qui a pu changer localement pendant l'envoi
+      const merged = mergeStates(coerceState(data), snap.state);
+      persist(merged);
+      emit({ state: merged, sync: { status: 'synced', at: Date.now() } });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        logout();
+        emit({ sync: { status: 'error', message: 'Session expirée : reconnecte-toi.' } });
+      } else if (e instanceof ApiError && e.status === 0) {
+        emit({ sync: { ...snap.sync, status: 'offline' } });
+      } else {
+        emit({ sync: { ...snap.sync, status: 'error', message: (e as Error).message } });
+      }
+    } finally {
+      inFlight = null;
+      if (dirty) scheduleSync(500);
+    }
+  })();
+  return inFlight;
+}
+
+export async function login(email: string, password: string, mode: 'login' | 'register', inviteCode?: string) {
+  const res = mode === 'login' ? await api.login(email, password) : await api.register(email, password, inviteCode);
+  const auth = { token: res.token, email: res.email };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+  emit({ auth });
+  // La progression locale (faite sans compte) est fusionnée avec celle du serveur.
+  await syncNow();
+}
+
+export function logout() {
+  localStorage.removeItem(AUTH_KEY);
+  emit({ auth: null, sync: { status: 'local' } });
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => void syncNow());
+  window.addEventListener('focus', () => void syncNow());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void syncNow();
+  });
+  if (snap.auth) setTimeout(() => void syncNow(), 300);
+}
