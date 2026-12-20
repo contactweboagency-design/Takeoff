@@ -6,6 +6,7 @@ import { canRecord } from '../engine/recorder';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { chatReturn } from './Conversation';
+import { oralReturn } from './OralSession';
 
 const BEST_KEY = 'takeoff:oral-best';
 
@@ -30,6 +31,7 @@ export function saveOralBest(setId: string, score: number) {
 
 export function Speak({ nav }: { nav: Nav }) {
   chatReturn.to = 'speak';
+  oralReturn.to = { name: 'speak' };
   const { auth, state } = useStore();
   const best = oralBest();
   const level = state.placement?.level ?? 'A1';

@@ -25,6 +25,17 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 - Configuration : variable `GROQ_API_KEY` sur Vercel (clé gratuite sur console.groq.com). Il faut être connecté à son compte pour utiliser l'IA.
 - Le fournisseur est isolé dans `api/_lib/ai.ts`. Pour changer (OpenAI, Mistral, OpenRouter… tout service compatible OpenAI) : `AI_BASE_URL` + `AI_API_KEY`, et éventuellement `AI_STT_MODEL` / `AI_CHAT_MODEL`.
 
+## Explorer : vocabulaire, phrases clés, pratique réelle et jeux
+
+Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
+
+- **Vocabulaire** : mots par thème (travail, voyage, logement, banque, santé, sorties) avec image, son et exemple ; **cartes mémoire** à révision espacée (`state.flash`) ; faux amis ; mots de liaison.
+- **Phrases clés** : survie, bureau (réunions, small talk, désaccord poli), expressions idiomatiques, phrasal verbs.
+- **Pratique réelle** : prononciation (jeu d'écoute hors ligne + séries orales notées par l'IA), mini-histoires avec mots expliqués au toucher, situations du quotidien (+ jeux de rôle IA resto, médecin, banque), culture pro par pays.
+- **Jeux** : défi du jour (15 questions en 5 min, mêmes questions sur tous les appareils), mots associés contre la montre, anglais du web (posts LinkedIn, pubs, offre VIE, newsletter, article).
+
+Contenu : `src/content/vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
+
 ## Stack (coût : 0 €)
 
 - Front : React + TypeScript + Vite + `vite-plugin-pwa`.

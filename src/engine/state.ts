@@ -49,6 +49,28 @@ export interface ProgressState {
   pitch?: PitchState;
   /** Meilleur score par exercice d'écriture (parcours VIE). */
   writing?: Record<string, { best: number; updatedAt: number }>;
+  /** Cartes mémoire du vocabulaire (clé : id de l'unité @ position du mot). */
+  flash?: Record<string, SrsCard>;
+  /** Meilleurs scores des jeux (mots associés, prononciation…). */
+  games?: Record<string, BestScore>;
+  /** Défi du jour, par date AAAA-MM-JJ. */
+  daily?: Record<string, { score: number; total: number; updatedAt: number }>;
+}
+
+export interface BestScore {
+  best: number;
+  updatedAt: number;
+}
+
+function mergeBest<T extends BestScore>(a?: Record<string, T>, b?: Record<string, T>): Record<string, T> | undefined {
+  if (!a && !b) return undefined;
+  const out: Record<string, T> = {};
+  for (const id of new Set([...Object.keys(a ?? {}), ...Object.keys(b ?? {})])) {
+    const x = a?.[id];
+    const y = b?.[id];
+    out[id] = !x ? y! : !y ? x : x.best === y.best ? (y.updatedAt > x.updatedAt ? y : x) : x.best > y.best ? x : y;
+  }
+  return out;
 }
 
 export function emptyState(): ProgressState {
@@ -119,6 +141,22 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     }
     out.writing = w;
   }
+  if (a.flash || b.flash) {
+    const f: Record<string, SrsCard> = {};
+    for (const id of new Set([...Object.keys(a.flash ?? {}), ...Object.keys(b.flash ?? {})])) f[id] = pickLatest(a.flash?.[id], b.flash?.[id])!;
+    out.flash = f;
+  }
+  const games = mergeBest(a.games, b.games);
+  if (games) out.games = games;
+  if (a.daily || b.daily) {
+    const d: NonNullable<ProgressState['daily']> = {};
+    for (const k of new Set([...Object.keys(a.daily ?? {}), ...Object.keys(b.daily ?? {})])) {
+      const x = a.daily?.[k];
+      const y = b.daily?.[k];
+      d[k] = !x ? y! : !y ? x : y.score > x.score || (y.score === x.score && y.updatedAt > x.updatedAt) ? y : x;
+    }
+    out.daily = d;
+  }
   return out;
 }
 
@@ -139,6 +177,9 @@ export function coerceState(raw: unknown): ProgressState {
     ...(r.pitch && typeof r.pitch === 'object' && typeof (r.pitch as PitchState).updatedAt === 'number'
       ? { pitch: { ...(r.pitch as PitchState), answers: obj((r.pitch as PitchState).answers) } }
       : {}),
-    ...(r.writing && typeof r.writing === 'object' ? { writing: obj(r.writing) } : {})
+    ...(r.writing && typeof r.writing === 'object' ? { writing: obj(r.writing) } : {}),
+    ...(r.flash && typeof r.flash === 'object' ? { flash: obj(r.flash) } : {}),
+    ...(r.games && typeof r.games === 'object' ? { games: obj(r.games) } : {}),
+    ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {})
   };
 }

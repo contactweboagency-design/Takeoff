@@ -379,3 +379,68 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: 0.25; } }
 .session-foot .mic { width: 76px; height: 76px; }
 @media (prefers-reduced-motion: reduce) { .mic.rec, .spinner, .bubble.typing span { animation: none; } }
+
+/* ---------- Explorer : fiches de mots ---------- */
+.words { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.word { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+.word .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.word-emoji { font-size: 1.7rem; width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border-radius: 12px; flex: none; }
+.word-en { font-weight: 700; font-size: 1.05rem; }
+.word-fr { color: var(--ink-soft); }
+.word-ex { font-size: 0.875rem; font-style: italic; }
+.word-ex .fr { font-style: normal; color: var(--ink-soft); }
+.word-note { font-size: 0.82rem; background: var(--paper); border-radius: 10px; padding: 6px 8px; margin-top: 4px; }
+
+/* ---------- Cartes mémoire ---------- */
+.flashcard {
+  width: 100%; min-height: 260px; margin-top: 8px; padding: 24px 18px;
+  background: var(--card); border: 2px solid var(--ink); border-radius: 26px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;
+}
+.flashcard.flipped { background: color-mix(in srgb, var(--lime) 22%, var(--card)); }
+.flash-emoji { font-size: 3.2rem; line-height: 1; }
+.flash-front { font-family: var(--display); font-size: 1.6rem; font-weight: 700; }
+.flash-back { display: flex; flex-direction: column; gap: 8px; align-items: center; border-top: 2px dashed var(--line); padding-top: 12px; width: 100%; }
+.flash-answer { font-family: var(--display); font-size: 1.8rem; font-weight: 800; color: var(--blue); }
+
+/* ---------- Lecture ---------- */
+.reader { background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: 18px; font-size: 1.1rem; line-height: 1.75; }
+.reader p { margin: 0 0 12px; }
+.reader p:last-child { margin-bottom: 0; }
+.reader.web-post { font-family: var(--text); border-color: var(--line); box-shadow: 0 4px 0 var(--line); }
+.reader.web-post p:first-child { font-weight: 700; }
+.gloss {
+  background: none; border: 0; padding: 0 1px; font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--vermillon); text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-style: dotted;
+}
+.gloss.on { background: var(--lime); border-radius: 4px; text-decoration-style: solid; }
+.gloss-pop {
+  position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 90px); z-index: 6;
+  background: var(--ink); color: var(--on-dark); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-sm);
+}
+.gloss-pop .word-fr { color: var(--lime); font-weight: 600; font-size: 1.05rem; }
+.gloss-pop .word-note { background: color-mix(in srgb, var(--on-dark) 12%, transparent); }
+.gloss-pop .icon-btn { color: var(--on-dark); }
+
+/* ---------- Prononciation ---------- */
+.big-listen { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 1.15rem; padding: 18px; }
+.pair-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.option.pair { flex-direction: column; justify-content: center; text-align: center; min-height: 92px; font-size: 1.3rem; gap: 2px; }
+
+/* ---------- Jeux ---------- */
+.session-count.timer { font-family: var(--display); font-size: 1rem; color: var(--ink); min-width: 46px; }
+.session-count.timer.hurry { color: var(--vermillon); }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.match-col { display: flex; flex-direction: column; gap: 10px; }
+.match-item {
+  min-height: 58px; padding: 10px; border-radius: 14px; background: var(--card); border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink); font-weight: 600; font-size: 0.95rem; text-align: center; line-height: 1.25;
+}
+.match-item.fr { font-weight: 500; }
+.match-item.sel { background: var(--lime); }
+.match-item.wrong { background: var(--error-bg); animation: shake 0.3s; }
+.match-item:disabled { cursor: default; opacity: 0.85; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .match-item.wrong { animation: none; } }
+.gloss-pop .grow { flex: 1; }
+.sticky-cta .btn:not(.signature) { background: var(--card); }

@@ -4,6 +4,8 @@ import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { UnitCard } from '../components/UnitCard';
 import { dueCards } from '../engine/srs';
+import { dueFlashIds } from '../engine/decks';
+import { dayKey } from '../engine/date';
 import { isCompleted, isUnlocked, levelProgress, nextUnit, stars, streak, todayXp, totalXp } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
@@ -26,6 +28,8 @@ export function Home({ nav }: { nav: Nav }) {
   const due = dueCards(state.srs).length;
   const xpToday = todayXp(state);
   const goal = state.settings.dailyGoal;
+  const dueFlash = dueFlashIds(state.flash).length;
+  const challenge = state.daily?.[dayKey()];
 
   return (
     <div className="page">
@@ -92,6 +96,43 @@ export function Home({ nav }: { nav: Nav }) {
           <Icon name="arrow-right" size={22} />
         </button>
       )}
+
+      <button className="card quick" onClick={() => nav({ name: 'daily' })}>
+        <span className="tile" style={{ background: 'var(--amber)' }}>
+          <Icon name="timer" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Défi du jour</strong>
+          <span className="muted small">{challenge ? `Fait : ${challenge.score}/${challenge.total}. Tu peux battre ton score !` : '5 minutes, 15 questions mélangées'}</span>
+        </span>
+        {challenge ? <span className="tag soft">✓</span> : <Icon name="arrow-right" size={22} />}
+      </button>
+
+      {dueFlash > 0 && (
+        <button className="card quick" onClick={() => nav({ name: 'deck', id: 'due' })}>
+          <span className="tile" style={{ background: 'var(--amber)' }}>
+            <Icon name="cards" size={28} />
+          </span>
+          <span className="grow">
+            <strong>
+              {dueFlash} carte{dueFlash > 1 ? 's' : ''} mémoire à revoir
+            </strong>
+            <span className="muted small">Ton vocabulaire, juste avant de l'oublier</span>
+          </span>
+          <Icon name="arrow-right" size={22} />
+        </button>
+      )}
+
+      <button className="card quick" onClick={() => nav({ name: 'library' })}>
+        <span className="tile" style={{ background: 'var(--lime)' }}>
+          <Icon name="book" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Explorer</strong>
+          <span className="muted small">Vocabulaire, phrases clés, prononciation, histoires, culture pro, jeux</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
 
       <button className="card quick" onClick={() => nav({ name: 'vie' })}>
         <span className="tile" style={{ background: 'var(--vermillon)', color: '#fff' }}>

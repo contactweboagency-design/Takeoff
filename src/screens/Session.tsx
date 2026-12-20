@@ -41,11 +41,13 @@ interface Props {
   title: string;
   onQuit: () => void;
   onFinish: (r: SessionResult) => void;
+  /** Contre-la-montre : heure de fin (ms). À l'heure, la séance s'arrête avec les réponses données. */
+  deadline?: number;
 }
 
 const PRAISE = ['Bravo !', 'Exact !', 'Parfait !', 'Bien joué !', 'Excellent !', 'Yes!'];
 
-export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
+export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: Props) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [pos, setPos] = useState(0);
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({});
@@ -64,6 +66,22 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
   const isRetry = pos >= exercises.length;
   const unit = UNIT_BY_ID[ex.id.replace(/^ai:/, '').split('#')[0]];
   const praise = useMemo(() => PRAISE[Math.floor(Math.random() * PRAISE.length)], [pos]);
+  const [now, setNow] = useState(() => Date.now());
+  const left = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
+
+  useEffect(() => {
+    if (!deadline) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (left !== 0) return;
+    // Temps écoulé : les questions sans réponse comptent comme non réussies.
+    const correct = exercises.filter((e) => firstTry[e.id]).length;
+    onFinish({ total: exercises.length, correct, firstTry, mistakes, xp });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left === 0]);
 
   const check = () => {
     if (result !== null || !hasAnswer(answer)) return;
@@ -150,9 +168,15 @@ export function Session({ exercises, mode, title, onQuit, onFinish }: Props) {
         <div className="bar" aria-label={`Progression ${progress}%`}>
           <div className="bar-fill" style={{ width: `${progress}%` }} />
         </div>
-        <span className="session-count">
-          {Math.min(pos + 1, queue.length)}/{queue.length}
-        </span>
+        {left !== null ? (
+          <span className={`session-count timer ${left <= 30 ? 'hurry' : ''}`} aria-label={`Temps restant ${left} secondes`}>
+            {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+          </span>
+        ) : (
+          <span className="session-count">
+            {Math.min(pos + 1, queue.length)}/{queue.length}
+          </span>
+        )}
       </header>
 
       <main className="session-body">
