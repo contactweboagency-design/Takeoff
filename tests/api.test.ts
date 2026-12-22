@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { beforeEach, describe, expect, it } from 'vitest';
 import login from '../api/auth/login';
 import register from '../api/auth/register';
+import account from '../api/account';
 import progress from '../api/progress';
 import { memoryDb, setDbForTests } from '../api/_lib/db';
 import { emptyState } from '../src/engine/state';
@@ -55,6 +56,42 @@ describe('API', () => {
     expect(merged.status).toBe(200);
     expect(merged.body.data.xp).toEqual({ '2026-12-19': 20, '2026-12-20': 50 });
     expect(merged.body.data.units['to-be'].best).toBe(100);
+  });
+
+  it('compte : change l’e-mail et le mot de passe, seulement avec le mot de passe actuel', async () => {
+    const { body: me } = await call(register, { method: 'POST', body: { email: 'contact@example.com', password: 'motdepasse' } });
+    await call(register, { method: 'POST', body: { email: 'pris@example.com', password: 'motdepasse' } });
+    const headers = { authorization: `Bearer ${me.token}` };
+    const post = (body: object) => call(account, { method: 'POST', headers, body });
+
+    expect((await post({ action: 'email', password: 'faux', email: 'luc@example.com' })).status).toBe(403);
+    expect((await post({ action: 'email', password: 'motdepasse', email: 'pris@example.com' })).status).toBe(409);
+    expect((await post({ action: 'email', password: 'motdepasse', email: 'non' })).status).toBe(400);
+    const changed = await post({ action: 'email', password: 'motdepasse', email: 'Luc@example.com' });
+    expect(changed.body.email).toBe('luc@example.com');
+
+    // Un autre appareil, avec l'ancien jeton, apprend le nouvel e-mail et garde la sauvegarde.
+    const sync = await call(progress, { method: 'PUT', headers, body: { data: emptyState() } });
+    expect(sync.body.email).toBe('luc@example.com');
+
+    expect((await post({ action: 'password', password: 'motdepasse', newPassword: 'court' })).status).toBe(400);
+    expect((await post({ action: 'password', password: 'motdepasse', newPassword: 'nouveau-mdp' })).status).toBe(200);
+    const log = (email: string, password: string) => call(login, { method: 'POST', body: { email, password } });
+    expect((await log('contact@example.com', 'nouveau-mdp')).status).toBe(401);
+    expect((await log('luc@example.com', 'motdepasse')).status).toBe(401);
+    expect((await log('luc@example.com', 'nouveau-mdp')).status).toBe(200);
+  });
+
+  it('compte : la suppression efface tout et ferme les sessions', async () => {
+    const { body: me } = await call(register, { method: 'POST', body: { email: 'luc@example.com', password: 'motdepasse' } });
+    const headers = { authorization: `Bearer ${me.token}` };
+    await call(progress, { method: 'PUT', headers, body: { data: emptyState() } });
+    expect((await call(account, { method: 'POST', headers, body: { action: 'delete', password: 'faux' } })).status).toBe(403);
+    expect((await call(account, { method: 'POST', headers, body: { action: 'delete', password: 'motdepasse' } })).status).toBe(200);
+    expect((await call(progress, { method: 'GET', headers })).status).toBe(401);
+    expect((await call(progress, { method: 'PUT', headers, body: { data: emptyState() } })).status).toBe(401);
+    expect((await call(login, { method: 'POST', body: { email: 'luc@example.com', password: 'motdepasse' } })).status).toBe(401);
+    expect((await call(account, { method: 'POST', body: { action: 'delete', password: 'motdepasse' } })).status).toBe(401);
   });
 
   it('refuse sans jeton', async () => {

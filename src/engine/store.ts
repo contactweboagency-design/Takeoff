@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import { api, ApiError } from './api';
 import { dayKey } from './date';
+import { disablePush } from './reminders';
 import { isOnline, onNetworkChange } from './network';
 import { review, reviewFlash } from './srs';
 import { LEVELS, type Level } from '../content/types';
 import type { Cefr, Skill } from '../content/level-test';
 import type { CoachError } from './coach';
 import { addMistakes, type DayPlan, type MistakeSource, type PlanSettings, type SkillResult } from './teacher-state';
+import { coerceProfile, profileOf, type UserProfile } from './profile';
 import { coerceState, emptyState, mergeStates, type ProgressState } from './state';
 
 const STATE_KEY = 'takeoff:state';
@@ -154,6 +156,10 @@ export function updateSettings(patch: Partial<ProgressState['settings']>) {
   update((s) => ({ ...s, settings: { ...s.settings, ...patch, updatedAt: Date.now() } }));
 }
 
+export function saveProfile(patch: Partial<Omit<UserProfile, 'updatedAt'>>) {
+  update((s) => ({ ...s, profile: coerceProfile({ ...profileOf(s), ...patch, updatedAt: Date.now() }) }));
+}
+
 export function savePitch(patch: Partial<Omit<import('./state').PitchState, 'updatedAt'>>) {
   update((s) => ({ ...s, pitch: { answers: {}, ...s.pitch, ...patch, updatedAt: Date.now() } }));
 }
@@ -270,8 +276,10 @@ export function recordSkill(id: string, form: number, skill: Skill, result: Skil
 /** Le test va jusqu'au C1 : on s'arrête au plus haut niveau qui a des unités. */
 const toUnitLevel = (l: Cefr | null): Level | null => (!l ? null : (LEVELS as string[]).includes(l) ? (l as Level) : LEVELS[LEVELS.length - 1]);
 
+/** Efface la progression, pas le profil : repartir de zéro ne change pas qui on est. */
 export function resetProgress() {
-  const fresh = emptyState();
+  const { profile } = snap.state;
+  const fresh: ProgressState = { ...emptyState(), ...(profile ? { profile } : {}) };
   persist(fresh);
   emit({ state: fresh });
 }
@@ -305,7 +313,9 @@ export async function syncNow(): Promise<void> {
   inFlight = (async () => {
     try {
       const sent = snap.state;
-      const { data } = await api.putProgress(auth.token, sent);
+      const { data, email } = await api.putProgress(auth.token, sent);
+      // E-mail modifié depuis un autre appareil
+      if (email && snap.auth && email !== snap.auth.email) setAuth({ ...snap.auth, email });
       // Fusion avec ce qui a pu changer localement pendant l'envoi
       const merged = mergeStates(coerceState(data), snap.state);
       persist(merged);
@@ -327,11 +337,40 @@ export async function syncNow(): Promise<void> {
   return inFlight;
 }
 
-export async function login(email: string, password: string, mode: 'login' | 'register', inviteCode?: string) {
-  const res = mode === 'login' ? await api.login(email, password) : await api.register(email, password, inviteCode);
-  const auth = { token: res.token, email: res.email };
+function setAuth(auth: Auth) {
   localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
   emit({ auth });
+}
+
+function requireAuth(): Auth {
+  if (!snap.auth) throw new ApiError(401, 'Connecte-toi d’abord.');
+  return snap.auth;
+}
+
+export async function changeEmail(password: string, email: string) {
+  const res = await api.changeEmail(requireAuth().token, password, email);
+  setAuth({ token: res.token, email: res.email });
+}
+
+export async function changePassword(password: string, next: string) {
+  await api.changePassword(requireAuth().token, password, next);
+}
+
+/** Supprime le compte sur le serveur, puis tout ce que cet appareil en gardait. */
+export async function deleteAccount(password: string) {
+  await api.deleteAccount(requireAuth().token, password);
+  logout();
+  // Une synchro en cours remettrait la progression juste après : on la laisse finir avant d'effacer.
+  await inFlight;
+  await disablePush(undefined).catch(() => undefined);
+  const fresh = emptyState();
+  persist(fresh);
+  emit({ state: fresh, sync: { status: 'local' } });
+}
+
+export async function login(email: string, password: string, mode: 'login' | 'register', inviteCode?: string) {
+  const res = mode === 'login' ? await api.login(email, password) : await api.register(email, password, inviteCode);
+  setAuth({ token: res.token, email: res.email });
   // La progression locale (faite sans compte) est fusionnée avec celle du serveur.
   await syncNow();
 }

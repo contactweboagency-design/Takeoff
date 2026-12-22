@@ -3,6 +3,7 @@ import { Home } from './screens/Home';
 import { Memo } from './screens/Memo';
 import { Placement } from './screens/Placement';
 import { Profile } from './screens/Profile';
+import { ProfileEdit } from './screens/ProfileEdit';
 import { Review } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
 import { Icon, type IconName } from './components/Icon';
@@ -39,8 +40,10 @@ import { Countries, CountryScreen } from './screens/Countries';
 import { ApplicationScreen, Applications } from './screens/Applications';
 import { Stats } from './screens/Stats';
 import { Celebrations } from './components/Celebrations';
+import { Avatar } from './components/Avatar';
 import { OfflineBar } from './components/Offline';
 import { dueCards } from './engine/srs';
+import { profileOf } from './engine/profile';
 import { getSnapshot, useStore } from './engine/store';
 
 // Le TOEIC pèse lourd et ne sert pas à chaque visite : chargé à part.
@@ -69,6 +72,7 @@ export type Route =
   | { name: 'dictation'; id: string }
   | { name: 'dialogue'; id: string }
   | { name: 'profile' }
+  | { name: 'me' }
   | { name: 'stats' }
   | { name: 'space'; id: string }
   | { name: 'grammar' }
@@ -164,6 +168,9 @@ function parse(hash: string): Route {
     case 'profile':
     case 'stats':
       return { name };
+    // À part : TypeScript n'accepte pas plus de 25 noms dans le groupe du dessus.
+    case 'me':
+      return { name };
     default:
       return { name: 'home' };
   }
@@ -220,9 +227,10 @@ export function App() {
     );
   }
 
+  const profile = profileOf(state);
   const due = dueCards(state.srs).length + dueMistakes(state.mistakes).length;
   const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application', 'checkpoint', 'serials', 'serial', 'podcasts', 'podcast', 'toeic', 'toeic-part', 'toeic-exam'];
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && route.name === 'stats') || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && (route.name === 'stats' || route.name === 'me')) || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
 
   return (
     <div className="app">
@@ -277,13 +285,14 @@ export function App() {
         {route.name === 'applications' && <Applications nav={nav} />}
         {route.name === 'application' && <ApplicationScreen key={route.id} id={route.id} nav={nav} />}
         {route.name === 'stats' && <Stats nav={nav} />}
+        {route.name === 'me' && <ProfileEdit nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>
 
       <nav className="tabbar" aria-label="Navigation">
         {TABS.map((t) => (
           <button key={t.label} className={`tab ${tabActive(t.route) ? 'active' : ''}`} aria-current={tabActive(t.route) ? 'page' : undefined} onClick={() => nav(t.route)}>
-            <Icon name={t.icon} size={26} />
+            {t.route.name === 'profile' && profile.avatar === 'photo' ? <Avatar profile={profile} size={26} /> : <Icon name={t.icon} size={26} />}
             {t.route.name === 'review' && due > 0 && <span className="badge">{due}</span>}
             <span>{t.label}</span>
           </button>

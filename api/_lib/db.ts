@@ -13,7 +13,12 @@ export interface UserRow {
 
 export interface Db {
   findUser(email: string): Promise<UserRow | null>;
+  findUserById(id: string): Promise<UserRow | null>;
   createUser(email: string, passwordHash: string): Promise<UserRow>;
+  updateEmail(id: string, email: string): Promise<void>;
+  updatePassword(id: string, passwordHash: string): Promise<void>;
+  /** Supprime le compte, sa sauvegarde et ses rappels (ON DELETE CASCADE). */
+  deleteUser(id: string): Promise<void>;
   getProgress(userId: string): Promise<{ data: unknown; updated_at: string } | null>;
   saveProgress(userId: string, data: unknown): Promise<{ updated_at: string }>;
   savePushSub(sub: PushSubRow): Promise<void>;
@@ -72,6 +77,23 @@ function neonDb(url: string): Db {
       const rows = (await sql`SELECT id, email, password_hash FROM users WHERE email = ${email}`) as UserRow[];
       return rows[0] ?? null;
     },
+    async findUserById(id) {
+      await init();
+      const rows = (await sql`SELECT id, email, password_hash FROM users WHERE id = ${id}`) as UserRow[];
+      return rows[0] ?? null;
+    },
+    async updateEmail(id, email) {
+      await init();
+      await sql`UPDATE users SET email = ${email} WHERE id = ${id}`;
+    },
+    async updatePassword(id, passwordHash) {
+      await init();
+      await sql`UPDATE users SET password_hash = ${passwordHash} WHERE id = ${id}`;
+    },
+    async deleteUser(id) {
+      await init();
+      await sql`DELETE FROM users WHERE id = ${id}`;
+    },
     async createUser(email, passwordHash) {
       await init();
       const rows = (await sql`INSERT INTO users (email, password_hash) VALUES (${email}, ${passwordHash})
@@ -125,6 +147,25 @@ export function memoryDb(): Db {
   return {
     async findUser(email) {
       return users.get(email) ?? null;
+    },
+    async findUserById(id) {
+      return [...users.values()].find((u) => u.id === id) ?? null;
+    },
+    async updateEmail(id, email) {
+      const user = [...users.values()].find((u) => u.id === id);
+      if (!user) return;
+      if (users.has(email) && users.get(email) !== user) throw Object.assign(new Error('duplicate'), { code: '23505' });
+      users.delete(user.email);
+      users.set(email, { ...user, email });
+    },
+    async updatePassword(id, password_hash) {
+      const user = [...users.values()].find((u) => u.id === id);
+      if (user) users.set(user.email, { ...user, password_hash });
+    },
+    async deleteUser(id) {
+      for (const u of users.values()) if (u.id === id) users.delete(u.email);
+      progress.delete(id);
+      for (const s of subs.values()) if (s.user_id === id) subs.delete(s.endpoint);
     },
     async createUser(email, password_hash) {
       if (users.has(email)) throw Object.assign(new Error('duplicate'), { code: '23505' });

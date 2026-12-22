@@ -303,8 +303,33 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 .memo-open .rule strong { color: var(--vermillon-text); }
 
 /* Profil */
-.identity { display: flex; gap: 14px; align-items: center; }
-.avatar { width: 64px; height: 64px; border-radius: 999px; background: var(--vermillon); border: 2px solid var(--edge); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.8rem; flex: none; color: var(--on-color); }
+[data-tint] { --tint: var(--vermillon); --on-tint: var(--on-color); }
+[data-tint='amber'] { --tint: var(--amber); }
+[data-tint='lime'] { --tint: var(--lime); }
+[data-tint='blue'] { --tint: #2b2bd9; --on-tint: #fff; }
+[data-tint='night'] { --tint: #141210; --on-tint: #f4efe6; }
+.avatar { border-radius: 999px; background: var(--tint); color: var(--on-tint); border: 2px solid var(--edge); display: grid; place-items: center; overflow: hidden; font-family: var(--display); font-weight: 800; line-height: 1; flex: none; }
+.avatar.with-icon { background: #fffdf9; color: #141210; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero { padding: 0; gap: 0; overflow: hidden; border-radius: 28px; }
+.hero-cover { position: relative; height: 110px; background: var(--tint); color: var(--on-tint); border-bottom: 2px solid var(--edge); }
+.hero-cover svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.85; }
+.hero-edit { position: absolute; right: 14px; bottom: -20px; z-index: 1; background: var(--card); }
+.hero-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 18px 18px; }
+.hero-body .avatar { margin-top: -54px; position: relative; box-shadow: 0 0 0 5px var(--card); }
+.hero-body h1, .hero-body p { overflow-wrap: anywhere; max-width: 100%; }
+.profile-form { gap: 20px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 10px; }
+.avatar-pick { aspect-ratio: 1; padding: 0; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: #fffdf9; color: #141210; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.3rem; max-width: 64px; }
+.avatar-pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.color-pick { width: 48px; height: 48px; border-radius: 999px; border: 2px solid var(--edge); background: var(--tint); padding: 0; }
+.avatar-pick[aria-pressed='true'], .color-pick[aria-pressed='true'] { border-color: var(--card); box-shadow: 0 0 0 3px var(--blue-text); }
+.crop-stage { position: relative; width: min(100%, 340px, 48dvh); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border-radius: 22px; background: var(--night); touch-action: none; cursor: grab; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage canvas { position: absolute; max-width: none; pointer-events: none; }
+.crop-ring { position: absolute; inset: 0; border-radius: 999px; box-shadow: 0 0 0 200px rgb(20 18 16 / 0.55); outline: 3px solid #fffdf9; outline-offset: -3px; pointer-events: none; }
+.crop-zoom { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.crop-zoom input { flex: 1; height: 32px; accent-color: var(--vermillon); }
 .sync { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
 .sync .grow { flex: 1; display: flex; flex-direction: column; }
 .sync.warn { background: var(--error-bg); }
@@ -317,6 +342,11 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 .setting { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .setting:last-child { border-bottom: 0; }
 .setting .grow { flex: 1; font-weight: 600; }
+.setting-btn { width: 100%; border-width: 0 0 1px; background: none; text-align: left; min-height: 52px; }
+.setting-value { min-width: 0; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.secure-form { padding: 14px 0; }
+.settings .secure-form { border-bottom: 1px solid var(--line); }
+.install summary { font-weight: 600; font-size: 1rem; }
 .setting select { border: 0; background: none; color: var(--ink-soft); font-size: 0.875rem; text-align: right; max-width: 55%; padding: 4px 0; cursor: pointer; }
 .toggle { appearance: none; width: 46px; height: 28px; border-radius: 999px; background: var(--paper-2); border: 2px solid var(--edge); position: relative; cursor: pointer; flex: none; margin: 0; }
 .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 999px; background: var(--ink); transition: left 0.15s; }

@@ -9,14 +9,10 @@ import { useOnline } from '../engine/network';
 import { isDone, NEEDS_AI } from '../engine/plan';
 import { dueMistakes } from '../engine/teacher-state';
 import { isCompleted, streak, todayXp, totalXp } from '../engine/stats';
+import { greeting, profileOf } from '../engine/profile';
 import { useStore } from '../engine/store';
 import type { Nav, Route } from '../App';
 import { TASK_ICON, taskRoute, useDayPlan } from './Coach';
-
-function greeting(email?: string) {
-  const name = email?.split('@')[0].split(/[._-]/)[0];
-  return name && name.length > 1 && name.length < 14 ? `Salut ${name[0].toUpperCase()}${name.slice(1)}, on décolle ?` : 'Salut, on décolle ?';
-}
 
 interface SpaceTile {
   title: string;
@@ -29,7 +25,8 @@ interface SpaceTile {
 const dark = (c: string) => c === 'var(--blue)' || c === 'var(--vermillon)';
 
 export function Home({ nav }: { nav: Nav }) {
-  const { state, auth } = useStore();
+  const { state } = useStore();
+  const { name } = profileOf(state);
   const plan = useDayPlan();
   const today = dayKey();
   const planDone = plan?.tasks.filter((t) => isDone(state, t, today)).length ?? 0;
@@ -74,7 +71,12 @@ export function Home({ nav }: { nav: Nav }) {
         </div>
       </header>
 
-      <h2 style={{ marginTop: 4 }}>{greeting(auth?.email)}</h2>
+      <h2 style={{ marginTop: 4 }}>{greeting(name)}</h2>
+      {!name && (
+        <button className="link-btn ink" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => nav({ name: 'me' })}>
+          Ajoute ton prénom et ta photo
+        </button>
+      )}
 
       {!state.placement && !state.assessments ? (
         <section className="card dark">

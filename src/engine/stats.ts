@@ -1,3 +1,4 @@
+import { levelText, overall, skillLevels } from './assessment.js';
 import { LEVELS, UNIT_BY_ID, UNITS, type Level, type Unit } from '../content/index.js';
 import { CHECKPOINT_PASS, checkpointKey } from '../content/checkpoints.js';
 import { addDays, dayKey } from './date.js';
@@ -83,6 +84,12 @@ export function estimatedLevel(s: ProgressState): Level | 'Débutant' {
   const placed = s.placement?.level ?? null;
   const best = [reached, placed].filter((x): x is Level => !!x).sort((a, b) => LEVELS.indexOf(b) - LEVELS.indexOf(a))[0];
   return best ?? 'Débutant';
+}
+
+/** Niveau affiché sur le profil : celui du test complet s'il est fait, sinon l'estimation. */
+export function levelName(s: ProgressState): string {
+  const tested = overall(skillLevels(s));
+  return tested ? levelText(tested.level) : estimatedLevel(s);
 }
 
 export function levelProgress(s: ProgressState, level: Level): { done: number; total: number } {
