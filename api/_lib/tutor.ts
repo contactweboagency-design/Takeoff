@@ -15,7 +15,7 @@ const clampScore = (v: unknown) => {
 };
 const list = (v: unknown, max: number, len = 300) => (Array.isArray(v) ? v.map((x) => str(x, len)).filter(Boolean).slice(0, max) : []);
 
-function cleanError(e: unknown): CoachError | null {
+export function cleanError(e: unknown): CoachError | null {
   if (!e || typeof e !== 'object') return null;
   const r = e as Record<string, unknown>;
   const better = str(r.better, 300);

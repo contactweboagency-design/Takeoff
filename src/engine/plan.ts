@@ -28,6 +28,7 @@ export const COUNTRIES: { id: string; label: string }[] = [
   { id: 'australia', label: 'Australie' },
   { id: 'nz', label: 'Nouvelle-Zélande' },
   { id: 'singapore', label: 'Singapour' },
+  { id: 'malta', label: 'Malte' },
   { id: 'other', label: 'Autre pays' }
 ];
 export const countryLabel = (id?: string) => COUNTRIES.find((c) => c.id === id)?.label;

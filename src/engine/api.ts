@@ -1,5 +1,5 @@
 import type { Exercise } from '../content/types';
-import type { CoachError, ConversationReply, Debrief, PitchResult, SkillAssessment, SpeakingResponse, TeacherAnswer, TeacherProfile, Turn, WritingFeedback } from './coach';
+import type { CoachError, ConversationReply, Debrief, DocumentFeedback, PitchResult, SkillAssessment, SpeakingResponse, TeacherAnswer, TeacherProfile, Turn, WritingFeedback } from './coach';
 import type { ProgressState } from './state';
 
 export class ApiError extends Error {
@@ -54,6 +54,8 @@ export const api = {
     call<{ feedback: WritingFeedback }>('/api/writing', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'correct' }) }),
   pitch: (token: string, b: { answers: Record<string, string>; level?: string | null }) =>
     call<{ pitch: PitchResult }>('/api/writing', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'pitch' }) }),
+  correctDocument: (token: string, b: { kind: 'cv' | 'letter'; fields: Record<string, string>; offer?: string; country?: string; level?: string | null }) =>
+    call<{ feedback: DocumentFeedback }>('/api/writing', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'document' }) }),
   practice: (token: string, b: { unitIds: string[]; exerciseIds: string[]; level?: string | null }) =>
     call<{ exercises: Exercise[]; units: string[] }>('/api/practice', { method: 'POST', token, body: JSON.stringify(b) }),
   practiceMistakes: (token: string, b: { mistakes: CoachError[]; level?: string | null }) =>

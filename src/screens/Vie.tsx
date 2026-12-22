@@ -7,6 +7,8 @@ import { isCompleted, stars } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { chatReturn } from './Conversation';
+import { COUNTRIES } from '../content/countries';
+import { isDue, listApplications } from '../engine/applications';
 import { Tabs, useTab } from '../components/Tabs';
 
 export function Vie({ nav }: { nav: Nav }) {
@@ -15,6 +17,9 @@ export function Vie({ nav }: { nav: Nav }) {
   const doneVocab = VIE_UNITS.filter((u) => isCompleted(state, u.id)).length;
   const firstTodo = VIE_UNITS.find((u) => !isCompleted(state, u.id));
   const hasPitch = !!state.pitch?.en;
+  const applications = listApplications(state);
+  const toDo = applications.filter((a) => isDue(a)).length;
+  const cvScore = state.documents?.cv?.feedback?.score;
   const [tab, setTab] = useTab<'vocab' | 'oral' | 'write'>('vie', 'vocab');
 
   return (
@@ -53,6 +58,32 @@ export function Vie({ nav }: { nav: Nav }) {
         </button>
       </section>
 
+      <h3 className="section-title">Candidater</h3>
+      <div className="today">
+        <button className="today-item" onClick={() => nav({ name: 'countries' })}>
+          <Icon name="globe" size={26} />
+          <span className="grow">
+            <strong>Pays</strong>
+            <span className="small muted">{COUNTRIES.length} à comparer</span>
+          </span>
+        </button>
+        <button className="today-item" onClick={() => nav({ name: 'documents' })}>
+          <Icon name="memo" size={26} />
+          <span className="grow">
+            <strong>CV et lettre</strong>
+            <span className="small muted">{cvScore !== undefined ? `CV : ${cvScore}%` : 'En anglais'}</span>
+          </span>
+        </button>
+        <button className={`today-item ${toDo ? 'hot' : ''}`} onClick={() => nav({ name: 'applications' })}>
+          <Icon name="plane" size={26} />
+          <span className="grow">
+            <strong>Suivi</strong>
+            <span className="small muted">{toDo ? `${toDo} à faire` : applications.length ? `${applications.length} candidature${applications.length > 1 ? 's' : ''}` : 'Candidatures'}</span>
+          </span>
+        </button>
+      </div>
+
+      <h3 className="section-title">T'entraîner</h3>
       <Tabs
         label="Rubrique"
         value={tab}

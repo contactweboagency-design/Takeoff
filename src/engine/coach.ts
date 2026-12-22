@@ -121,3 +121,17 @@ export interface TeacherProfile {
   departure?: string;
   mistakes?: CoachError[];
 }
+
+// ---------- CV et lettre de motivation ----------
+
+export interface DocumentFeedback {
+  score: number;
+  summary: string;
+  errors: CoachError[];
+  /** Ce qui manque ou ne colle pas aux codes du pays, en français. */
+  advice: string[];
+  /** Mots de l'offre absents du document (vide sans offre). */
+  keywords: string[];
+  /** Le texte corrigé, rubrique par rubrique. */
+  improved: Record<string, string>;
+}
