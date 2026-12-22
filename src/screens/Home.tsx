@@ -49,7 +49,7 @@ export function Home({ nav }: { nav: Nav }) {
     { title: 'Grammaire', hint: `${doneIn(UNITS.map((u) => u.id))}/${UNITS.length} unités`, icon: 'learn', color: 'var(--vermillon)', route: { name: 'grammar' } },
     { title: 'Vocabulaire', hint: dueFlash ? `${dueFlash} cartes à revoir` : libDone('vocab'), icon: 'book', color: 'var(--lime)', route: { name: 'space', id: 'vocab' } },
     { title: 'Phrases clés', hint: libDone('phrases'), icon: 'chat', color: 'var(--amber)', route: { name: 'space', id: 'phrases' } },
-    { title: 'Lire et écouter', hint: 'Dictées, histoires, web', icon: 'headphones', color: 'var(--blue)', route: { name: 'space', id: 'read' } },
+    { title: 'Lire et écouter', hint: 'Histoires, podcasts, TOEIC', icon: 'headphones', color: 'var(--blue)', route: { name: 'space', id: 'read' } },
     { title: "Vie à l'étranger", hint: 'Situations, culture pro', icon: 'globe', color: 'var(--lime)', route: { name: 'space', id: 'abroad' } },
     { title: 'Parcours VIE', hint: `${doneIn(VIE_UNITS.map((u) => u.id))}/${VIE_UNITS.length} · pitch, entretiens`, icon: 'plane', color: 'var(--vermillon)', route: { name: 'vie' } },
     { title: 'Jeux et défis', hint: 'Défi du jour, mots associés', icon: 'game', color: 'var(--amber)', route: { name: 'space', id: 'games' } },

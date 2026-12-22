@@ -1,8 +1,7 @@
 import { EXERCISE_BY_ID, UNITS, UNIT_BY_ID } from '../content';
 import { unitWords } from '../content/build';
 import { LIBRARY_UNITS, trackOfUnit } from '../content/library';
-import type { Exercise, Word } from '../content/types';
-import { READING_UNITS } from '../content/reading';
+import { LEVELS, type Exercise, type Word } from '../content/types';
 import type { ProgressState, SrsCard } from './state';
 
 /** Un paquet de cartes mémoire = les mots d'une unité de la bibliothèque. */
@@ -89,14 +88,15 @@ export function dailyExercises(state: ProgressState, day: string): Exercise[] {
   const rnd = seeded(`daily:${day}`);
   const seen = Object.keys(state.units)
     .map((id) => UNIT_BY_ID[id])
-    .filter(Boolean);
+    // Les questions de compréhension n'ont pas de sens sans leur texte.
+    .filter((u) => u && u.module !== 'reading');
   const errors = Object.keys(state.srs)
     .filter((id) => state.srs[id].box >= 0)
     .map((id) => EXERCISE_BY_ID[id]?.exercise)
     .filter((e): e is Exercise => !!e && !e.id.startsWith('ai:'));
   const level = state.placement?.level ?? 'A1';
-  const order = ['A1', 'A2', 'B1', 'B2'];
-  const atLevel = [...UNITS, ...LIBRARY_UNITS, ...READING_UNITS].filter((u) => order.indexOf(u.level) <= order.indexOf(level));
+  const order: string[] = LEVELS;
+  const atLevel = [...UNITS, ...LIBRARY_UNITS].filter((u) => order.indexOf(u.level) <= order.indexOf(level));
   const pool = (units: typeof seen) => shuffleWith(units.flatMap((u) => u.exercises), rnd);
   const picked: Exercise[] = [];
   const add = (xs: Exercise[], max: number) => {

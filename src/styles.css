@@ -467,6 +467,16 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 .today-item strong { font-size: 0.95rem; }
 .section-title { font-family: var(--display); font-size: 1.2rem; margin: 6px 0 0; }
 
+/* ---------- Podcasts et TOEIC ---------- */
+.player .grow { flex: 1; }
+.options.letters { flex-direction: row; }
+.options.letters .option { justify-content: center; padding: 14px 8px; }
+.toeic-scene svg { display: block; width: 100%; border: 2px solid var(--ink); border-radius: 20px; background: var(--card); }
+.reader.toeic-doc { font-size: 1rem; line-height: 1.55; }
+.reader.toeic-doc h3 { margin: 4px 0 10px; }
+.toeic-bar { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 44px; gap: 10px; align-items: center; font-size: 0.875rem; font-weight: 600; }
+details.card summary { cursor: pointer; font-weight: 600; }
+
 /* ---------- Mon prof : programme, niveau, carnet, questions ---------- */
 .minutes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .minutes button { white-space: nowrap; height: 48px; padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); font-weight: 600; font-size: 0.9rem; }
@@ -535,7 +545,7 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 .call-inner { max-width: 480px; min-height: 100%; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 22px); display: flex; flex-direction: column; gap: 18px; }
 .call-top { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 .call-time { font-family: var(--display); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.tag.on-dark { border-color: var(--on-dark); color: var(--on-dark); }
+.tag.on-dark { background: transparent; border-color: var(--on-dark); color: var(--on-dark); }
 .call-who { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-top: 12px; }
 .call-avatar { --level: 0; position: relative; width: 124px; height: 124px; margin-bottom: 18px; border-radius: 999px; background: var(--amber); color: var(--ink); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 3.4rem; }
 .call-avatar::before { content: ''; position: absolute; inset: 0; border-radius: 999px; background: var(--lime); opacity: 0.35; transform: scale(calc(1 + var(--level) * 0.28)); transition: transform 0.08s linear; }

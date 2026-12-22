@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { READING_BY_ID, READINGS, type Gloss, type Reading } from '../content/reading';
+import { SERIAL_BY_ID } from '../content/serials';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -95,14 +96,15 @@ export function Reader({ id, nav }: { id: string; nav: Nav }) {
       </div>
     );
   }
-  const back = () => nav({ name: r.kind === 'story' ? 'stories' : 'web' });
+  const back = () => nav(r.serial ? { name: 'serial', id: r.serial } : { name: r.kind === 'story' ? 'stories' : 'web' });
+  const list = r.serial ? SERIAL_BY_ID[r.serial].episodes : READINGS.filter((x) => x.kind === r.kind);
 
   if (phase === 'quiz') {
     return (
       <Session
         key={run}
         exercises={r.unit.exercises}
-        mode="unit"
+        mode={r.serial ? 'quiz' : 'unit'}
         title={r.title}
         onQuit={() => setPhase('read')}
         onFinish={(res) => {
@@ -114,15 +116,17 @@ export function Reader({ id, nav }: { id: string; nav: Nav }) {
     );
   }
   if (phase === 'results' && result) {
-    const list = READINGS.filter((x) => x.kind === r.kind);
     const next = list[list.indexOf(r) + 1];
     return (
       <Results
         result={result}
         title={r.title}
-        passMessage={next ? `Bien compris ! Le texte suivant : « ${next.title} ».` : 'Tu as lu tous les textes de cette série !'}
+        noReview={!!r.serial}
+        heading={result.correct / result.total >= 0.8 ? 'Bien compris !' : 'Encore un effort !'}
+        lead={r.serial && result.correct / result.total < 0.8 ? 'Relis l’épisode en touchant les mots soulignés, puis retente les questions.' : undefined}
+        passMessage={next ? `${r.serial ? 'La suite' : 'Le texte suivant'} : « ${next.title} ».` : r.serial ? 'Tu as fini cette histoire !' : 'Tu as lu tous les textes de cette série !'}
         actions={[
-          ...(next ? [{ label: 'Texte suivant', primary: true, onClick: () => nav({ name: 'read', id: next.id }) }] : []),
+          ...(next ? [{ label: r.serial ? 'Épisode suivant' : 'Texte suivant', primary: true, onClick: () => nav({ name: 'read', id: next.id }) }] : []),
           { label: 'Relire le texte', onClick: () => setPhase('read') },
           { label: 'Refaire les questions', onClick: () => { setRun((x) => x + 1); setPhase('quiz'); } },
           { label: 'Retour à la liste', onClick: back }

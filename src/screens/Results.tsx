@@ -19,7 +19,8 @@ export function Results({
   actions,
   hideScoreVerdict,
   lead,
-  noReview
+  noReview,
+  heading
 }: {
   result: SessionResult;
   title: string;
@@ -30,6 +31,8 @@ export function Results({
   lead?: string;
   /** Les erreurs ne vont pas dans les révisions (exercices générés). */
   noReview?: boolean;
+  /** Remplace le grand titre. */
+  heading?: string;
 }) {
   const { state } = useStore();
   const score = Math.round((result.correct / Math.max(1, result.total)) * 100);
@@ -40,7 +43,7 @@ export function Results({
       <div className={`trophy ${win ? '' : 'soft'}`}>
         <Icon name={win ? 'trophy' : 'target'} size={64} />
       </div>
-      <h1>{hideScoreVerdict ? title : passed ? 'Unité réussie !' : 'Encore un effort !'}</h1>
+      <h1>{heading ?? (hideScoreVerdict ? title : passed ? 'Unité réussie !' : 'Encore un effort !')}</h1>
       <p className="lead" style={{ maxWidth: 340 }}>
         {lead ?? (hideScoreVerdict
           ? 'Les cartes bien répondues reviendront plus tard. Les autres, très vite.'

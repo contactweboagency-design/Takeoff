@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { UNIT_BY_ID } from '../content';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EXERCISE_BY_ID, UNIT_BY_ID } from '../content';
 import type { Exercise } from '../content/types';
 import {
   correctAnswerText,
@@ -19,8 +19,12 @@ import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { getSnapshot, overrideAsCorrect, recordAnswer, recordPractice } from '../engine/store';
 
-/** « practice » : exercices générés par l'IA (pas de carte de révision). */
-export type SessionMode = 'unit' | 'review' | 'placement' | 'practice';
+/**
+ * « practice » : exercices générés par l'IA (pas de carte de révision).
+ * « quiz » : questions sur un texte (pas de carte de révision, elles n'ont pas de sens sans le texte).
+ * « exam » : bilan de niveau, sans correction pendant l'épreuve.
+ */
+export type SessionMode = 'unit' | 'review' | 'placement' | 'practice' | 'quiz' | 'exam';
 
 export interface Mistake {
   exercise: Exercise;
@@ -61,11 +65,15 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
   const [wasFirst, setWasFirst] = useState(false);
   const [lastGiven, setLastGiven] = useState('');
 
+  // Sans correction en cours de route : la liste des erreurs est remise à la fin.
+  const silent = mode === 'placement' || mode === 'exam';
+  const missed = useRef<Mistake[]>([]);
+
   const ex = queue[pos];
   const bank = useOrderBank(ex);
   const mcqOrder = useMcqOrder(ex);
   const isRetry = pos >= exercises.length;
-  const unit = UNIT_BY_ID[ex.id.replace(/^ai:/, '').split('#')[0]];
+  const unit = UNIT_BY_ID[ex.id.replace(/^ai:/, '').split('#')[0]] ?? EXERCISE_BY_ID[ex.id]?.unit;
   const praise = useMemo(() => PRAISE[Math.floor(Math.random() * PRAISE.length)], [pos]);
   const [now, setNow] = useState(() => Date.now());
   const left = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
@@ -88,7 +96,8 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
     if (result !== null || !hasAnswer(answer)) return;
     const ok = evaluate(ex, answer, bank);
     const first = firstTry[ex.id] === undefined;
-    if (mode === 'placement') {
+    if (silent) {
+      if (!ok) missed.current.push({ exercise: ex, given: userAnswerText(ex, answer, bank) });
       setFirstTry((f) => ({ ...f, [ex.id]: ok }));
       // Pas de correction pendant le test : on passe directement à la suite.
       advance(ok, true);
@@ -101,7 +110,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
       setPrevCard(getSnapshot().state.srs[ex.id]);
       setOverridden(false);
       setFirstTry((f) => ({ ...f, [ex.id]: ok }));
-      if (mode === 'practice') recordPractice(ok, ok ? 10 : 0);
+      if (mode === 'practice' || mode === 'quiz') recordPractice(ok, ok ? 10 : 0);
       else recordAnswer(ex.id, ok);
       if (ok) setXp((x) => x + 10);
       else {
@@ -115,9 +124,9 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
   const advance = (lastOk: boolean | null = result, _placement = false) => {
     const nextPos = pos + 1;
     if (nextPos >= queue.length) {
-      const ft = mode === 'placement' && lastOk !== null ? { ...firstTry, [ex.id]: lastOk } : firstTry;
+      const ft = silent && lastOk !== null ? { ...firstTry, [ex.id]: lastOk } : firstTry;
       const correct = exercises.filter((e) => ft[e.id]).length;
-      onFinish({ total: exercises.length, correct, firstTry: ft, mistakes, xp });
+      onFinish({ total: exercises.length, correct, firstTry: ft, mistakes: mode === 'exam' ? missed.current : mistakes, xp });
       return;
     }
     setPos(nextPos);
@@ -182,12 +191,13 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
 
       <main className="session-body">
         <div className="session-tags">
-          <span className={`tag ${mode === 'placement' ? 'ink' : 'blue'}`}>{mode === 'placement' ? 'Test de niveau' : TYPE_TAG[ex.type]}</span>
+          <span className={`tag ${silent ? 'ink' : 'blue'}`}>{mode === 'placement' ? 'Test de niveau' : mode === 'exam' ? 'Bilan' : TYPE_TAG[ex.type]}</span>
           {mode === 'placement' && 'level' in ex && <span className="tag outline">{(ex as { level: string }).level}</span>}
-          {mode !== 'placement' && (unit || title) && <span className="tag outline">{mode === 'review' ? `Révision · ${unit?.title ?? ''}` : mode === 'practice' ? `Sur mesure · ${unit?.title ?? title}` : title}</span>}
+          {mode === 'exam' && <span className="tag outline">{title}</span>}
+          {!silent && (unit || title) && <span className="tag outline">{mode === 'review' ? `Révision · ${unit?.title ?? ''}` : mode === 'practice' ? `Sur mesure · ${unit?.title ?? title}` : title}</span>}
           {isRetry && mode !== 'placement' && <span className="tag">On réessaie</span>}
         </div>
-        <p className="muted">{mode === 'placement' && pos === 0 ? 'Pas de correction pendant le test : réponds au feeling.' : TYPE_LABEL[ex.type]}</p>
+        <p className="muted">{silent && pos === 0 ? 'Pas de correction pendant le test : réponds au feeling.' : TYPE_LABEL[ex.type]}</p>
         <ExerciseView
           key={`${ex.id}-${pos}`}
           exercise={ex}
@@ -207,9 +217,9 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
           <button className="btn ink wide" disabled={!hasAnswer(answer)} onClick={check}>
             Valider
           </button>
-          {mode !== 'placement' && !deadline && <AskButton key={ex.id} label="Un indice ?" context={exerciseHint(ex)} />}
-          {mode === 'placement' && (
-            <button className="btn wide" onClick={() => { setFirstTry((f) => ({ ...f, [ex.id]: false })); advance(false, true); }}>
+          {!silent && !deadline && <AskButton key={ex.id} label="Un indice ?" context={exerciseHint(ex)} />}
+          {silent && (
+            <button className="btn wide" onClick={() => { missed.current.push({ exercise: ex, given: '' }); setFirstTry((f) => ({ ...f, [ex.id]: false })); advance(false, true); }}>
               Je ne sais pas
             </button>
           )}
