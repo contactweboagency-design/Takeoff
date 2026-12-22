@@ -477,3 +477,52 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 .reader.toeic-doc h3 { margin: 4px 0 10px; }
 .toeic-bar { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 44px; gap: 10px; align-items: center; font-size: 0.875rem; font-weight: 600; }
 details.card summary { cursor: pointer; font-weight: 600; }
+
+/* ---------- Candidatures VIE : pays, CV, suivi ---------- */
+.input select { flex: 1; border: 0; outline: none; background: none; font-size: 1rem; font-weight: 500; min-width: 0; height: 100%; }
+.field.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+.field.plain legend { padding: 0 0 6px; }
+.answer-box.doc { font-size: 1rem; }
+.example-text { white-space: pre-line; background: var(--paper-2); border-radius: 12px; padding: 10px 12px; margin-top: 6px; }
+details > summary { cursor: pointer; }
+.keyword { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+.sort { display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--ink-soft); }
+.sort select { border: 0; background: none; font-weight: 600; color: var(--ink); padding: 6px 0; cursor: pointer; }
+.compare { padding: 4px 12px; overflow-x: auto; }
+.compare table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.compare th, .compare td { text-align: left; padding: 10px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.compare td:nth-child(2) { white-space: nowrap; font-weight: 600; }
+.compare thead th { font-size: 0.75rem; color: var(--ink-soft); font-weight: 600; }
+.compare tbody tr { cursor: pointer; }
+.compare tbody tr:last-child > * { border-bottom: 0; }
+.compare .link-btn { text-align: left; text-decoration: none; font-weight: 700; }
+.effort { display: inline-block; border-radius: 10px; padding: 3px 8px; font-size: 0.78rem; font-weight: 600; line-height: 1.25; }
+.effort.e1 { background: var(--lime); color: #141210; }
+.effort.e2 { background: var(--amber); color: #141210; }
+.effort.e3 { background: var(--error-bg); }
+.facts, .amounts, .sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.facts li { display: flex; flex-direction: column; gap: 2px; }
+.amounts { gap: 6px; }
+.amounts li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.amounts strong { font-family: var(--display); font-size: 1.3rem; }
+.sources { gap: 8px; }
+.sources a, .field a { color: inherit; font-weight: 600; }
+
+/* Le CV est toujours noir sur blanc, à l'écran comme sur papier. */
+.print-doc { background: #fff; color: #141210; border: 1.5px solid var(--line); border-radius: 10px; padding: 24px 22px; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.print-doc header { margin-bottom: 14px; }
+.print-doc h2 { font-size: 1.6rem; }
+.print-doc h3 { font-size: 0.95rem; border-bottom: 1.5px solid #141210; padding-bottom: 3px; margin: 14px 0 6px; }
+.print-doc .role { font-weight: 600; font-size: 1rem; }
+.print-doc .contact { font-size: 0.85rem; }
+.print-doc .bullet { padding-left: 14px; position: relative; }
+.print-doc .bullet::before { content: '•'; position: absolute; left: 2px; }
+.print-doc .gap { height: 0.7em; }
+@media print {
+  @page { margin: 16mm; }
+  html, body { background: #fff; }
+  .page:has(.print-doc) > *:not(.print-doc), .tabbar { display: none !important; }
+  .page:has(.print-doc), .app, .content { display: block; padding: 0; margin: 0; max-width: none; min-height: 0; }
+  .print-doc { border: 0; padding: 0; font-size: 10.5pt; }
+  .print-doc h3 { break-after: avoid; }
+}
