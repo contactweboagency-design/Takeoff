@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { login } from '../engine/store';
+import { NAME_MAX, profileOf } from '../engine/profile';
+import { getSnapshot, login, saveProfile } from '../engine/store';
 import { Icon } from './Icon';
 
 /** Création de compte / connexion. Utilisé au premier lancement et dans le profil. */
 export function AuthForm({ onDone, initialMode = 'register' }: { onDone?: () => void; initialMode?: 'login' | 'register' }) {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [name, setName] = useState(() => profileOf(getSnapshot().state).name);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [invite, setInvite] = useState('');
@@ -17,6 +19,7 @@ export function AuthForm({ onDone, initialMode = 'register' }: { onDone?: () => 
     setError(null);
     try {
       await login(email, password, mode, invite || undefined);
+      if (mode === 'register' && name.trim() && name.trim() !== profileOf(getSnapshot().state).name) saveProfile({ name });
       onDone?.();
     } catch (err) {
       const msg = (err as Error).message;
@@ -36,6 +39,15 @@ export function AuthForm({ onDone, initialMode = 'register' }: { onDone?: () => 
           Connexion
         </button>
       </div>
+      {mode === 'register' && (
+        <label className="field">
+          Prénom
+          <span className="input">
+            <Icon name="profile" size={22} />
+            <input value={name} maxLength={NAME_MAX} autoComplete="given-name" autoCapitalize="words" placeholder="Comment on t'appelle ?" onChange={(e) => setName(e.target.value)} />
+          </span>
+        </label>
+      )}
       <label className="field">
         E-mail
         <span className="input">

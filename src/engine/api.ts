@@ -44,9 +44,15 @@ export const api = {
     call<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify({ email, password, inviteCode }) }),
   login: (email: string, password: string) =>
     call<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  changeEmail: (token: string, password: string, email: string) =>
+    call<AuthResponse>('/api/account', { method: 'POST', token, body: JSON.stringify({ action: 'email', password, email }) }),
+  changePassword: (token: string, password: string, newPassword: string) =>
+    call<{ ok: boolean }>('/api/account', { method: 'POST', token, body: JSON.stringify({ action: 'password', password, newPassword }) }),
+  deleteAccount: (token: string, password: string) =>
+    call<{ ok: boolean }>('/api/account', { method: 'POST', token, body: JSON.stringify({ action: 'delete', password }) }),
   getProgress: (token: string) => call<{ data: ProgressState | null; updatedAt: string | null }>('/api/progress', { token }),
   putProgress: (token: string, data: ProgressState) =>
-    call<{ data: ProgressState; updatedAt: string }>('/api/progress', { method: 'PUT', token, body: JSON.stringify({ data }) }),
+    call<{ data: ProgressState; updatedAt: string; email?: string }>('/api/progress', { method: 'PUT', token, body: JSON.stringify({ data }) }),
   speaking: (token: string, b: { itemId: string; expected?: string; level?: string | null; audio?: string; mime?: string; text?: string }) =>
     call<SpeakingResponse>('/api/speaking', { method: 'POST', token, body: JSON.stringify(b) }),
   conversationReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio?: string; mime?: string; text?: string }) =>

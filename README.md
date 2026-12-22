@@ -55,6 +55,12 @@ Page **Mon prof** (accueil → Mon prof), quatre onglets :
 
 Pour qu'une nouvelle activité coche le programme : `logActivity('type:id')` (voir `kindOfKey`). Côté serveur, tout passe par `/api/practice` (champ `action`), pour rester sous la limite de 12 fonctions de Vercel.
 
+## Profil et compte
+
+- **Mon profil** (Profil → Modifier) : prénom, phrase, photo recadrée, avatar et couleur. Stocké dans `state.profile` (`src/engine/profile.ts`), donc synchronisé comme la progression. La photo est réduite à 320 px sur l'appareil (`src/engine/photo.ts`) et limitée à 90 000 caractères.
+- **Compte** : changer d'e-mail, de mot de passe, ou supprimer le compte et ses données (`api/account.ts`). Le mot de passe actuel est toujours demandé. Changer de mot de passe ne déconnecte pas les autres appareils.
+- **Mot de passe oublié** : pas prévu, il faudrait un service d'envoi d'e-mails.
+
 ## Statistiques, badges, mode sombre et hors ligne
 
 - **Statistiques** (Profil, ou les pastilles 🔥 et ⚡ de l'accueil) : `src/screens/Stats.tsx`, calculs dans `src/engine/motivation.ts` à partir de `xp`, `answers` et `activity`. Une nouvelle activité compte dans les objectifs de la semaine si sa clé `logActivity` est connue de `goalOfKey`.

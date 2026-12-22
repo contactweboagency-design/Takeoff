@@ -9,6 +9,9 @@ export default handler(async (req, res) => {
   const auth = await verifyToken(req.headers.authorization);
   if (!auth) return res.status(401).json({ error: 'Non connecté.' });
   const db = getDb();
+  // Compte supprimé depuis un autre appareil : la session ne vaut plus rien.
+  const user = await db.findUserById(auth.userId);
+  if (!user) return res.status(401).json({ error: "Ce compte n'existe plus." });
 
   if (req.method === 'GET') {
     const row = await db.getProgress(auth.userId);
@@ -24,7 +27,7 @@ export default handler(async (req, res) => {
     const existing = await db.getProgress(auth.userId);
     const merged = existing ? mergeStates(coerceState(existing.data), coerceState(incoming)) : coerceState(incoming);
     const saved = await db.saveProgress(auth.userId, merged);
-    return res.status(200).json({ data: merged, updatedAt: saved.updated_at });
+    return res.status(200).json({ data: merged, updatedAt: saved.updated_at, email: user.email });
   }
 
   return res.status(405).json({ error: 'Méthode non autorisée.' });

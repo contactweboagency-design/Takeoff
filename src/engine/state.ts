@@ -1,5 +1,6 @@
 import type { Level } from '../content/types';
 import { coerceTeacher, mergeTeacher, type TeacherState } from './teacher-state.js';
+import { coerceProfile, type UserProfile } from './profile.js';
 import type { AccentChoice } from './accents';
 import type { DocumentFeedback } from './coach';
 
@@ -88,6 +89,8 @@ export interface ProgressState extends TeacherState {
   answers: Record<string, { ok: number; total: number }>;
   placement?: { level: Level | null; score: number; at: number };
   settings: Settings;
+  /** Prénom, photo, couleur (écran « Mon profil »). */
+  profile?: UserProfile;
   pitch?: PitchState;
   /** Meilleur score par exercice d'écriture (parcours VIE). */
   writing?: Record<string, { best: number; updatedAt: number }>;
@@ -176,6 +179,8 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     out.placement = !pa ? pb : !pb ? pa : pb.at > pa.at ? pb : pa;
   }
   out.settings = pickLatest(a.settings, b.settings) ?? out.settings;
+  const profile = pickLatest(a.profile, b.profile);
+  if (profile) out.profile = profile;
   const pitch = pickLatest(a.pitch, b.pitch);
   if (pitch) out.pitch = pitch;
   if (a.writing || b.writing) {
@@ -231,6 +236,7 @@ export function coerceState(raw: unknown): ProgressState {
   const base = emptyState();
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Partial<ProgressState>;
+  const profile = coerceProfile(r.profile);
   const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, never>) : {});
   return {
     schema: 1,
@@ -240,6 +246,7 @@ export function coerceState(raw: unknown): ProgressState {
     answers: obj(r.answers),
     placement: r.placement && typeof r.placement === 'object' ? r.placement : undefined,
     settings: { ...base.settings, ...obj(r.settings) },
+    ...(profile ? { profile } : {}),
     ...(r.pitch && typeof r.pitch === 'object' && typeof (r.pitch as PitchState).updatedAt === 'number'
       ? { pitch: { ...(r.pitch as PitchState), answers: obj((r.pitch as PitchState).answers) } }
       : {}),
