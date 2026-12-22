@@ -2,7 +2,10 @@ import { useSyncExternalStore } from 'react';
 import { api, ApiError } from './api';
 import { dayKey } from './date';
 import { review, reviewFlash } from './srs';
-import type { Level } from '../content/types';
+import { LEVELS, type Level } from '../content/types';
+import type { Cefr, Skill } from '../content/level-test';
+import type { CoachError } from './coach';
+import { addMistakes, type DayPlan, type MistakeSource, type PlanSettings, type SkillResult } from './teacher-state';
 import { coerceState, emptyState, mergeStates, type ProgressState } from './state';
 
 const STATE_KEY = 'takeoff:state';
@@ -139,6 +142,7 @@ export function recordUnitResult(unitId: string, score: number) {
     if (bonus) next.xp = { ...s.xp, [today]: (s.xp[today] ?? 0) + bonus };
     return next;
   });
+  logActivity(`unit:${unitId}`);
 }
 
 export function recordPlacement(level: Level | null, score: number) {
@@ -196,6 +200,68 @@ export function recordDaily(score: number, total: number) {
     return { ...s, daily: { ...s.daily, [today]: { score, total, updatedAt: Date.now() } } };
   });
 }
+
+// ---------- Le prof : activité, programme, test de niveau, carnet d'erreurs ----------
+
+/** Note qu'une activité a été faite aujourd'hui (coche le programme du jour). Ex. : 'review', 'chat:cafe-collegue'. */
+export function logActivity(key: string) {
+  const today = dayKey();
+  update((s) => ({ ...s, activity: { ...s.activity, [today]: { ...s.activity?.[today], [key]: (s.activity?.[today]?.[key] ?? 0) + 1 } } }));
+}
+
+/** Ajoute au carnet les erreurs relevées par l'IA. */
+export function recordMistakes(errors: (CoachError | null | undefined)[], source: MistakeSource) {
+  const list = errors.filter((e): e is CoachError => !!e);
+  if (list.length) update((s) => ({ ...s, mistakes: addMistakes(s.mistakes, list, source) }));
+}
+
+/** Résultat d'une erreur retravaillée. Réussie, elle revient de plus en plus tard. */
+export function reviewMistake(id: string, ok: boolean) {
+  const today = dayKey();
+  update((s) => {
+    const m = s.mistakes?.[id];
+    if (!m) return s;
+    const prev = s.answers[today] ?? { ok: 0, total: 0 };
+    return {
+      ...s,
+      mistakes: { ...s.mistakes, [id]: { ...m, card: reviewFlash(m.card, ok), updatedAt: Date.now() } },
+      xp: ok ? { ...s.xp, [today]: (s.xp[today] ?? 0) + XP_PER_CORRECT } : s.xp,
+      answers: { ...s.answers, [today]: { ok: prev.ok + (ok ? 1 : 0), total: prev.total + 1 } }
+    };
+  });
+}
+
+export function savePlan(patch: Partial<Omit<PlanSettings, 'updatedAt'>>) {
+  update((s) => {
+    const plan: PlanSettings = { minutes: 20, ...s.plan, ...patch, updatedAt: Date.now() };
+    if (patch.departure && patch.departure !== s.plan?.departure) plan.startedAt = Date.now();
+    return { ...s, plan };
+  });
+}
+
+export function saveDayPlan(dayPlan: DayPlan) {
+  update((s) => ({ ...s, dayPlan }));
+}
+
+/** Enregistre une compétence du test de niveau `id` (créé au premier résultat). */
+export function recordSkill(id: string, form: number, skill: Skill, result: SkillResult) {
+  const now = Date.now();
+  update((s) => {
+    const prev = s.assessments?.[id] ?? { id, startedAt: now, form, skills: {} };
+    return { ...s, assessments: { ...s.assessments, [id]: { ...prev, skills: { ...prev.skills, [skill]: result } } } };
+  });
+  if (skill === 'grammar') {
+    // La grammaire ouvre les unités. Un test moins bon ne referme jamais ce qui était ouvert.
+    const level = toUnitLevel(result.level);
+    const old = snap.state.placement?.level ?? null;
+    const keep = old && (!level || LEVELS.indexOf(old) > LEVELS.indexOf(level)) ? old : level;
+    recordPlacement(keep, Math.round(result.points * 10));
+  }
+  logActivity('test');
+}
+
+/** Le test va jusqu'au C1 : on s'arrête au plus haut niveau qui a des unités. */
+const toUnitLevel = (l: Cefr | null): Level | null => (!l ? null : (LEVELS as string[]).includes(l) ? (l as Level) : LEVELS[LEVELS.length - 1]);
 
 export function resetProgress() {
   const fresh = emptyState();

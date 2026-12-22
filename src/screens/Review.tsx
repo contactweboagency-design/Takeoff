@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { EXERCISE_BY_ID } from '../content';
 import { activeCards, dueCards, INTERVALS } from '../engine/srs';
 import { weakUnits } from '../engine/stats';
-import { useStore } from '../engine/store';
+import { logActivity, useStore } from '../engine/store';
+import { Icon } from '../components/Icon';
+import { dueMistakes } from '../engine/teacher-state';
 import type { Nav } from '../App';
 import { Results } from './Results';
 import { Session, type SessionResult } from './Session';
@@ -39,6 +41,7 @@ export function Review({ nav }: { nav: Nav }) {
         onQuit={() => setPhase('intro')}
         onFinish={(r) => {
           setResult(r);
+          logActivity('review');
           setPhase('done');
         }}
       />
@@ -112,6 +115,15 @@ export function Review({ nav }: { nav: Nav }) {
           {mastered} notion{mastered > 1 ? 's' : ''} acquise{mastered > 1 ? 's' : ''} au total · bien répondue, une carte passe à la boîte suivante.
         </p>
       </section>
+
+      <button className="card quick" onClick={() => nav({ name: 'coach', id: 'mistakes' })}>
+        <span className="tile"><Icon name="warning" size={26} /></span>
+        <span className="grow">
+          <strong>Carnet d'erreurs</strong>
+          <span className="muted small">{dueMistakes(state.mistakes).length ? `À retravailler, à l'oral et à l'écrit : ${dueMistakes(state.mistakes).length}` : "Tes fautes à l'oral et à l'écrit"}</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
 
       {weak.length > 0 && (
         <section className="stack">

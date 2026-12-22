@@ -1,4 +1,5 @@
 import type { Level } from '../content/types';
+import { coerceTeacher, mergeTeacher, type TeacherState } from './teacher-state.js';
 
 /** Progression d'une unité. */
 export interface UnitProgress {
@@ -36,7 +37,7 @@ export interface PitchState {
   updatedAt: number;
 }
 
-export interface ProgressState {
+export interface ProgressState extends TeacherState {
   schema: 1;
   units: Record<string, UnitProgress>;
   srs: Record<string, SrsCard>;
@@ -157,7 +158,7 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     }
     out.daily = d;
   }
-  return out;
+  return { ...out, ...mergeTeacher(a, b) };
 }
 
 /** Vérifie grossièrement qu'un objet reçu ressemble à une sauvegarde. */
@@ -180,6 +181,7 @@ export function coerceState(raw: unknown): ProgressState {
     ...(r.writing && typeof r.writing === 'object' ? { writing: obj(r.writing) } : {}),
     ...(r.flash && typeof r.flash === 'object' ? { flash: obj(r.flash) } : {}),
     ...(r.games && typeof r.games === 'object' ? { games: obj(r.games) } : {}),
-    ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {})
+    ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {}),
+    ...coerceTeacher(r)
   };
 }

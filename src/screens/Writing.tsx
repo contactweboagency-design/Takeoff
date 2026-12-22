@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon';
 import { SpeakButton } from '../components/SpeakButton';
 import { api } from '../engine/api';
 import type { WritingFeedback } from '../engine/coach';
-import { recordPractice, recordWriting, useStore } from '../engine/store';
+import { logActivity, recordMistakes, recordPractice, recordWriting, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 const XP_WRITING = 30;
@@ -47,6 +47,8 @@ export function Writing({ id, nav }: { id: string; nav: Nav }) {
     try {
       const r = await api.correctWriting(auth.token, { taskId: task.id, text, level: state.placement?.level });
       setFeedback(r.feedback);
+      recordMistakes(r.feedback.errors, 'ecrit');
+      logActivity(`write:${task.id}`);
       const first = state.writing?.[task.id] === undefined;
       recordWriting(task.id, r.feedback.score);
       recordPractice(r.feedback.score >= 70, first ? XP_WRITING : 10);

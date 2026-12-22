@@ -5,7 +5,7 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 
 ## Ce que fait la V1
 
-- **Test de niveau** (24 questions, A1 → B2) qui débloque les unités de ton niveau.
+- **Test de niveau** (6 compétences, A1 → C1) qui débloque les unités de ton niveau et règle le programme du jour.
 - **25 unités de grammaire** (≈ 270 exercices) : leçon en français, exemples, « pièges pour les francophones ».
 - 4 types d'exercices : **QCM**, **texte à trous**, **traduction** FR → EN, **remettre les mots dans l'ordre**.
 - Après chaque erreur : la bonne réponse, **pourquoi**, et le rappel de la règle. Les questions ratées reviennent en fin de séance.
@@ -35,6 +35,17 @@ Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
 - **Jeux** : défi du jour (15 questions en 5 min, mêmes questions sur tous les appareils), mots associés contre la montre, anglais du web (posts LinkedIn, pubs, offre VIE, newsletter, article).
 
 Contenu : `src/content/vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
+
+## Mon prof : niveau, programme, carnet, questions
+
+Page **Mon prof** (accueil → Mon prof), quatre onglets :
+
+- **Plan** : le programme du jour, calculé sur l'appareil (`src/engine/plan.ts`, aucun appel à l'IA) selon le temps disponible, le niveau par compétence, l'activité des 7 derniers jours, les révisions dues, la date de départ et le pays.
+- **Niveau** : test adaptatif de A1 à C1 (`src/content/level-test.ts`), à refaire tous les 30 jours avec d'autres questions. Grammaire, vocabulaire, lecture et écoute sont des QCM ; écriture et oral sont évalués par l'IA. Banque de questions : des blocs de 3 par niveau, ajoute-les **en fin de liste et par 3**.
+- **Carnet** : les erreurs relevées par l'IA (`recordMistakes(errors, source)`), retravaillées en révision espacée.
+- **Question** : le prof IA. Il s'ouvre aussi depuis les exercices avec `<AskButton context={…} />`.
+
+Pour qu'une nouvelle activité coche le programme : `logActivity('type:id')` (voir `kindOfKey`). Côté serveur, tout passe par `/api/practice` (champ `action`), pour rester sous la limite de 12 fonctions de Vercel.
 
 ## Stack (coût : 0 €)
 

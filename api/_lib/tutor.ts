@@ -119,7 +119,7 @@ export async function writePitch(ai: AiProvider, answers: Record<string, string>
 
 export const PRACTICE_COUNT = 8;
 
-const PRACTICE_SYSTEM = `Tu es professeur d'anglais pour Luc, un étudiant français (marketing digital, prépare un VIE). Tu crées des EXERCICES DE GRAMMAIRE NOUVEAUX qui ciblent ses points faibles. Contextes à privilégier : vie de bureau, marketing, réseaux sociaux, voyage, entretien d'embauche.
+export const PRACTICE_SYSTEM = `Tu es professeur d'anglais pour Luc, un étudiant français (marketing digital, prépare un VIE). Tu crées des EXERCICES DE GRAMMAIRE NOUVEAUX qui ciblent ses points faibles. Contextes à privilégier : vie de bureau, marketing, réseaux sociaux, voyage, entretien d'embauche.
 Règles :
 - Exactement ${PRACTICE_COUNT} exercices, variés, de difficulté adaptée à son niveau, qui travaillent les règles données. Ne recopie pas les phrases de ses erreurs : crée des phrases nouvelles sur les mêmes règles.
 - Mélange les types :

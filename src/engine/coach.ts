@@ -94,3 +94,30 @@ export interface PitchResult {
   /** Les tournures clés expliquées en français. */
   notes: { en: string; why: string }[];
 }
+
+// ---------- Prof IA et test de niveau ----------
+
+export interface TeacherAnswer {
+  /** Réponse en français (supporte **gras**). */
+  reply: string;
+  examples: { en: string; fr: string }[];
+  /** Si Luc a écrit une phrase anglaise fausse dans sa question. */
+  correction: CoachError | null;
+}
+
+/** Niveau estimé par l'IA pour l'écriture ou l'oral. level null = pas encore A1. */
+export interface SkillAssessment {
+  level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | null;
+  solid: boolean;
+  note: string;
+  errors: CoachError[];
+}
+
+/** Ce que le prof sait de Luc (envoyé avec chaque question). */
+export interface TeacherProfile {
+  level?: string | null;
+  skills?: Record<string, string>;
+  country?: string;
+  departure?: string;
+  mistakes?: CoachError[];
+}

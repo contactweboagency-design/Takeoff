@@ -13,6 +13,7 @@ import {
   userAnswerText,
   type Answer
 } from '../components/ExerciseView';
+import { AskButton, exerciseContext, exerciseHint } from '../components/Teacher';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -206,6 +207,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
           <button className="btn ink wide" disabled={!hasAnswer(answer)} onClick={check}>
             Valider
           </button>
+          {mode !== 'placement' && !deadline && <AskButton key={ex.id} label="Un indice ?" context={exerciseHint(ex)} />}
           {mode === 'placement' && (
             <button className="btn wide" onClick={() => { setFirstTry((f) => ({ ...f, [ex.id]: false })); advance(false, true); }}>
               Je ne sais pas
@@ -258,6 +260,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
                 )}
               </>
             )}
+            {!deadline && <AskButton context={exerciseContext(ex, lastGiven, result)} />}
             <div className="fb-actions">
               {!result && typed && wasFirst && !overridden && (
                 <button className="link-btn" onClick={accept} title="Faute de frappe ou autre formulation correcte">
