@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { PITCH_QUESTIONS } from '../content/writing';
 import { CoachErrors } from '../components/CoachErrors';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
@@ -18,6 +20,7 @@ export function Pitch({ nav }: { nav: Nav }) {
   const saved = state.pitch;
   const [answers, setAnswers] = useState<Record<string, string>>(() => ({ ...saved?.answers }));
   const [editing, setEditing] = useState(!saved?.en);
+  const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showFr, setShowFr] = useState(false);
@@ -95,8 +98,9 @@ export function Pitch({ nav }: { nav: Nav }) {
           </label>
         ))}
         {error && <p className="form-error">{error}</p>}
+        <AiOffline what="écrire ton pitch" />
         <div className="sticky-cta">
-          <button className="btn signature wide" disabled={busy || filled < 3} onClick={() => void generate()}>
+          <button className="btn signature wide" disabled={busy || !online || filled < 3} onClick={() => void generate()}>
             {busy ? 'Écriture du pitch…' : filled < 3 ? `Réponds à au moins 3 questions (${filled}/3)` : saved?.en ? 'Réécrire mon pitch' : 'Écrire mon pitch'}
           </button>
           {saved?.en && (
@@ -165,7 +169,9 @@ export function Pitch({ nav }: { nav: Nav }) {
 
       <section className="card">
         <h3>Dis-le à voix haute</h3>
-        {canRecord() ? (
+        {!online ? (
+          <AiOffline what="noter ton pitch" />
+        ) : canRecord() ? (
           <MicButton state={rec.state} seconds={rec.seconds} busy={checking} onToggle={rec.toggle} idleLabel="Touche et dis ton pitch (1 minute max)" />
         ) : (
           <p className="small muted">Ce navigateur ne permet pas d'enregistrer le micro.</p>

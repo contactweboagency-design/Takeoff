@@ -9,8 +9,9 @@ import { Tabs } from '../components/Tabs';
 import { AskButton, exerciseContext, TeacherChat } from '../components/Teacher';
 import { assessments, levelText, nextTestAt, openAssessment, overall, skillLevels, testDue } from '../engine/assessment';
 import { dayKey } from '../engine/date';
+import { isOnline, useOnline } from '../engine/network';
 import { dueFlashIds } from '../engine/decks';
-import { addTask, buildDayPlan, COUNTRIES, currentPhase, daysBetween, DEFAULT_MINUTES, isDone, MINUTES, PHASES, phaseDates, projection, swapTask } from '../engine/plan';
+import { addTask, buildDayPlan, COUNTRIES, currentPhase, daysBetween, DEFAULT_MINUTES, isDone, MINUTES, NEEDS_AI, PHASES, phaseDates, projection, swapTask } from '../engine/plan';
 import { activeCards } from '../engine/srs';
 import type { ProgressState } from '../engine/state';
 import { getSnapshot, saveDayPlan, savePlan, useStore } from '../engine/store';
@@ -24,7 +25,7 @@ export type CoachTab = 'plan' | 'level' | 'mistakes' | 'ask';
 /** Recalcule le programme d'aujourd'hui (nouveau temps disponible, nouveau niveau…). Le travail déjà fait est gardé. */
 export function refreshDayPlan() {
   const { state, auth } = getSnapshot();
-  saveDayPlan(buildDayPlan(state, { minutes: state.plan?.minutes ?? DEFAULT_MINUTES, ai: !!auth, dueFlash: dueFlashIds(state.flash).length }));
+  saveDayPlan(buildDayPlan(state, { minutes: state.plan?.minutes ?? DEFAULT_MINUTES, ai: !!auth && isOnline(), dueFlash: dueFlashIds(state.flash).length }));
 }
 
 /** Le programme d'aujourd'hui, créé à la première ouverture de la journée. */
@@ -96,6 +97,7 @@ export function Coach({ tab, nav }: { tab: string; nav: Nav }) {
 
 function PlanTab({ nav }: { nav: Nav }) {
   const { state, auth } = useStore();
+  const online = useOnline();
   const plan = useDayPlan();
   const today = dayKey();
   const minutes = state.plan?.minutes ?? DEFAULT_MINUTES;
@@ -131,11 +133,11 @@ function PlanTab({ nav }: { nav: Nav }) {
                   <Icon name={ok ? 'check' : TASK_ICON[t.kind].icon} size={26} />
                   <span className="grow">
                     <strong>{t.title}</strong>
-                    <span className="small muted">{TASK_ICON[t.kind].label} · {t.minutes} min · {t.why}</span>
+                    <span className="small muted">{TASK_ICON[t.kind].label} · {t.minutes} min · {!ok && !online && NEEDS_AI.includes(t.kind) ? 'il faut internet' : t.why}</span>
                   </span>
                 </button>
                 {!ok && t.kind !== 'test' && t.kind !== 'review' && t.kind !== 'mistakes' && t.kind !== 'cards' && (
-                  <button className="icon-btn bare" title="Changer d'activité" aria-label={`Remplacer « ${t.title} »`} onClick={() => update(swapTask(state, plan, t.key, !!auth))}>
+                  <button className="icon-btn bare" title="Changer d'activité" aria-label={`Remplacer « ${t.title} »`} onClick={() => update(swapTask(state, plan, t.key, !!auth && online))}>
                     <Icon name="review" size={20} />
                   </button>
                 )}
@@ -146,7 +148,7 @@ function PlanTab({ nav }: { nav: Nav }) {
         {next ? (
           <button className="btn signature wide" onClick={() => nav(taskRoute(next))}>{done ? 'Continuer' : 'Commencer'}</button>
         ) : (
-          <button className="btn wide" onClick={() => update(addTask(state, plan, !!auth))}>J'ai encore du temps : une activité de plus</button>
+          <button className="btn wide" onClick={() => update(addTask(state, plan, !!auth && online))}>J'ai encore du temps : une activité de plus</button>
         )}
       </section>
 

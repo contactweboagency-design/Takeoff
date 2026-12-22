@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { COUNTRIES } from '../content/countries';
 import { CONTACT_FIELDS, CV_FIELDS, DOC_FIELDS, DOC_RULES, MAX_OFFER, type DocKind } from '../content/documents';
 import { CoachErrors } from '../components/CoachErrors';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { Tabs, useTab } from '../components/Tabs';
 import { api } from '../engine/api';
@@ -29,6 +31,7 @@ export function Documents({ nav }: { nav: Nav }) {
   const { state, auth } = useStore();
   const [kind, setKind] = useTab<DocKind>('documents', 'cv');
   const [step, setStep] = useTab<'write' | 'fix' | 'preview'>('documents-step', 'write');
+  const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previous, setPrevious] = useState<{ kind: DocKind; fields: Record<string, string> } | null>(null);
@@ -194,7 +197,8 @@ export function Documents({ nav }: { nav: Nav }) {
             </div>
           ))}
           {error && <p className="form-error">{error}</p>}
-          <button className="btn signature wide" disabled={busy || words < 20} onClick={() => void correct()}>
+          <AiOffline what="corriger">Continue à écrire : tout est gardé sur cet appareil. Tu lanceras la correction quand le réseau reviendra.</AiOffline>
+          <button className="btn signature wide" disabled={busy || !online || words < 20} onClick={() => void correct()}>
             {busy ? 'Correction en cours…' : `Corriger ${kind === 'cv' ? 'mon CV' : 'ma lettre'}`}
           </button>
           <p className="small muted center">{words < 20 ? 'Écris au moins 20 mots pour lancer la correction.' : 'Remplis tout avant de corriger : le nombre de corrections gratuites par jour est limité.'}</p>

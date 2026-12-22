@@ -58,7 +58,7 @@ export function Applications({ nav }: { nav: Nav }) {
                 </span>
               )}
             </span>
-            <span className="tag" style={{ background: STATUS_BY_ID[a.status]?.color }}>{a.status === 'closed' ? 'Fermée' : STATUS_BY_ID[a.status]?.label}</span>
+            <span className="tag" style={{ background: STATUS_BY_ID[a.status]?.color, color: a.status === 'sent' || a.status === 'interview' ? undefined : 'var(--ink)' }}>{a.status === 'closed' ? 'Fermée' : STATUS_BY_ID[a.status]?.label}</span>
           </button>
         ))}
       </div>

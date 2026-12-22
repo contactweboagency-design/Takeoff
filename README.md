@@ -47,6 +47,14 @@ Page **Mon prof** (accueil → Mon prof), quatre onglets :
 
 Pour qu'une nouvelle activité coche le programme : `logActivity('type:id')` (voir `kindOfKey`). Côté serveur, tout passe par `/api/practice` (champ `action`), pour rester sous la limite de 12 fonctions de Vercel.
 
+## Statistiques, badges, mode sombre et hors ligne
+
+- **Statistiques** (Profil, ou les pastilles 🔥 et ⚡ de l'accueil) : `src/screens/Stats.tsx`, calculs dans `src/engine/motivation.ts` à partir de `xp`, `answers` et `activity`. Une nouvelle activité compte dans les objectifs de la semaine si sa clé `logActivity` est connue de `goalOfKey`.
+- **Badges** : `BADGES` (familles et paliers). Un badge gagné est stocké dans `state.badges` et n'est jamais retiré. `Celebrations` les attribue et affiche les félicitations, jamais pendant un exercice.
+- **Mode sombre** : comme l'appareil, clair ou sombre (Profil, réglage propre à chaque appareil). Dans le CSS, utiliser les rôles plutôt que `--ink` : `--edge` (contours), `--shade` (ombres), `--night` (surfaces toujours sombres), `--on-color` (texte sur lime, ambre, vermillon), `--vermillon-text`, `--blue-text`.
+- **Hors ligne** : toute l'app est mise en cache à la première visite. Un écran qui appelle l'IA doit afficher `<AiOffline what="…" />` et désactiver son bouton avec `useOnline()`.
+- **Animations** : `src/comfort.css`, coupées si l'appareil demande moins d'animations.
+
 ## Stack (coût : 0 €)
 
 - Front : React + TypeScript + Vite + `vite-plugin-pwa`.

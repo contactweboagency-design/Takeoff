@@ -5,7 +5,8 @@ import { Logo } from '../components/Logo';
 import { dueFlashIds } from '../engine/decks';
 import { dayKey } from '../engine/date';
 import { dueCards } from '../engine/srs';
-import { isDone } from '../engine/plan';
+import { useOnline } from '../engine/network';
+import { isDone, NEEDS_AI } from '../engine/plan';
 import { dueMistakes } from '../engine/teacher-state';
 import { isCompleted, streak, todayXp, totalXp } from '../engine/stats';
 import { useStore } from '../engine/store';
@@ -32,7 +33,10 @@ export function Home({ nav }: { nav: Nav }) {
   const plan = useDayPlan();
   const today = dayKey();
   const planDone = plan?.tasks.filter((t) => isDone(state, t, today)).length ?? 0;
-  const task = plan?.tasks.find((t) => !isDone(state, t, today));
+  const online = useOnline();
+  const todo = plan?.tasks.filter((t) => !isDone(state, t, today)) ?? [];
+  // Hors ligne, on propose d'abord ce qui marche sans l'IA.
+  const task = online ? todo[0] : (todo.find((t) => !NEEDS_AI.includes(t.kind)) ?? todo[0]);
   const dueBook = dueMistakes(state.mistakes).length;
   const due = dueCards(state.srs).length;
   const dueFlash = dueFlashIds(state.flash).length;
@@ -61,12 +65,12 @@ export function Home({ nav }: { nav: Nav }) {
       <header className="home-head">
         <Logo size={30} />
         <div className="pills">
-          <span className="pill-stat" title="Jours de suite">
+          <button className={`pill-stat ${xpToday > 0 ? 'lit' : ''}`} title="Jours de suite" aria-label={`${streak(state)} jours de suite, voir mes statistiques`} onClick={() => nav({ name: 'stats' })}>
             <Icon name="flame" size={22} /> {streak(state)}
-          </span>
-          <span className="pill-stat" title={`${xpToday}/${goal} XP aujourd'hui`}>
+          </button>
+          <button className="pill-stat" title={`${xpToday}/${goal} XP aujourd'hui`} aria-label={`${totalXp(state)} XP, voir mes statistiques`} onClick={() => nav({ name: 'stats' })}>
             <Icon name="bolt" size={22} /> {totalXp(state)}
-          </span>
+          </button>
         </div>
       </header>
 

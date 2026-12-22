@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { SPEAKING_SET_BY_ID } from '../content/speaking';
 import { CoachErrors } from '../components/CoachErrors';
 import { AskButton } from '../components/Teacher';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
@@ -21,6 +23,7 @@ const TITLE = { parfait: 'Parfait !', presque: 'Presque !', a_revoir: 'À retrav
 export function OralSession({ id, nav }: { id: string; nav: Nav }) {
   const set = SPEAKING_SET_BY_ID[id];
   const { auth, state } = useStore();
+  const online = useOnline();
   const [pos, setPos] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +155,8 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
           </p>
         )}
 
-        {!fb && (
+        {!fb && <AiOffline what="corriger ton oral">Entraîne-toi à voix haute en attendant : la correction revient avec le réseau.</AiOffline>}
+        {!fb && online && (
           <div className="oral-input">
             {typing ? (
               <>

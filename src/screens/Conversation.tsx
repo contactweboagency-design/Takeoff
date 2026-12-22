@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { SCENARIO_BY_ID } from '../content/conversations';
 import { DebriefView } from '../components/DebriefView';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
@@ -29,6 +31,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
   const { auth, state } = useStore();
   const [bubbles, setBubbles] = useState<Bubble[]>(() => (scenario ? [{ role: 'assistant', text: scenario.opening, fr: scenario.openingFr }] : []));
   const [showFr, setShowFr] = useState<Record<number, boolean>>({});
+  const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [typing, setTyping] = useState(() => !canRecord());
@@ -139,7 +142,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
             <Icon name="phone" size={22} />
           </button>
         )}
-        <button className="btn sm ink" onClick={() => void finish()} disabled={busy || ending || rec.state === 'recording'}>
+        <button className="btn sm ink" onClick={() => void finish()} disabled={busy || ending || (!online && userTurns > 0) || rec.state === 'recording'}>
           {ending ? 'Débrief…' : 'Terminer'}
         </button>
       </div>
@@ -189,7 +192,9 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
             </ul>
           </div>
         )}
-        {typing ? (
+        {!online ? (
+          <AiOffline what="continuer la conversation">Ta conversation reste ici : reprends-la dès que le réseau revient, sans quitter cet écran.</AiOffline>
+        ) : typing ? (
           <div className="row" style={{ flexWrap: 'nowrap' }}>
             <input
               className="answer-box"

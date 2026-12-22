@@ -34,6 +34,9 @@ import { dueMistakes } from './engine/teacher-state';
 import { Documents } from './screens/Documents';
 import { Countries, CountryScreen } from './screens/Countries';
 import { ApplicationScreen, Applications } from './screens/Applications';
+import { Stats } from './screens/Stats';
+import { Celebrations } from './components/Celebrations';
+import { OfflineBar } from './components/Offline';
 import { dueCards } from './engine/srs';
 import { getSnapshot, useStore } from './engine/store';
 
@@ -58,6 +61,7 @@ export type Route =
   | { name: 'dictation'; id: string }
   | { name: 'dialogue'; id: string }
   | { name: 'profile' }
+  | { name: 'stats' }
   | { name: 'space'; id: string }
   | { name: 'grammar' }
   | { name: 'track'; id: string }
@@ -134,6 +138,7 @@ function parse(hash: string): Route {
     case 'placement':
     case 'memo':
     case 'profile':
+    case 'stats':
       return { name };
     default:
       return { name: 'home' };
@@ -193,10 +198,11 @@ export function App() {
 
   const due = dueCards(state.srs).length + dueMistakes(state.mistakes).length;
   const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application'];
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && route.name === 'stats') || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
 
   return (
     <div className="app">
+      <OfflineBar />
       <div className="content" key={route.name === 'coach' ? 'coach' : 'id' in route ? `${route.name}-${route.id}` : route.name}>
         {route.name === 'home' && <Home nav={nav} />}
         {route.name === 'unit' && <UnitScreen id={route.id} nav={nav} />}
@@ -236,6 +242,7 @@ export function App() {
         {route.name === 'country' && <CountryScreen id={route.id} nav={nav} />}
         {route.name === 'applications' && <Applications nav={nav} />}
         {route.name === 'application' && <ApplicationScreen key={route.id} id={route.id} nav={nav} />}
+        {route.name === 'stats' && <Stats nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>
 
@@ -249,6 +256,7 @@ export function App() {
         ))}
       </nav>
       <TeacherSheet />
+      <Celebrations onOpen={() => nav({ name: 'stats' })} />
     </div>
   );
 }

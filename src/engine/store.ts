@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { api, ApiError } from './api';
 import { dayKey } from './date';
+import { isOnline, onNetworkChange } from './network';
 import { review, reviewFlash } from './srs';
 import { LEVELS, type Level } from '../content/types';
 import type { Cefr, Skill } from '../content/level-test';
@@ -231,6 +232,12 @@ export function reviewMistake(id: string, ok: boolean) {
   });
 }
 
+/** Enregistre les badges qui viennent d'être gagnés. */
+export function awardBadges(ids: string[]) {
+  const now = Date.now();
+  update((s) => ({ ...s, badges: { ...Object.fromEntries(ids.map((id) => [id, now])), ...s.badges } }));
+}
+
 export function savePlan(patch: Partial<Omit<PlanSettings, 'updatedAt'>>) {
   update((s) => {
     const plan: PlanSettings = { minutes: 20, ...s.plan, ...patch, updatedAt: Date.now() };
@@ -335,7 +342,11 @@ export function logout() {
 }
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('online', () => void syncNow());
+  // Le réseau revient (vraiment) : on envoie ce qui a été fait hors ligne.
+  onNetworkChange(() => {
+    if (isOnline()) void syncNow();
+    else if (snap.auth) emit({ sync: { ...snap.sync, status: 'offline' } });
+  });
   window.addEventListener('focus', () => void syncNow());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void syncNow();

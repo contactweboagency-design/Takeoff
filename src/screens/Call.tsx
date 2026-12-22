@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { SCENARIO_BY_ID, type Scenario } from '../content/conversations';
 import { DebriefView } from '../components/DebriefView';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { ACCENT_INFO } from '../engine/accents';
 import { api } from '../engine/api';
@@ -50,6 +52,7 @@ export function Call({ id, nav }: { id: string; nav: Nav }) {
 
 function CallScreen({ scenario, nav }: { scenario: Scenario; nav: Nav }) {
   const { auth, state } = useStore();
+  const online = useOnline();
   const level = state.placement?.level;
   const [view, setView] = useState<CallView | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -242,6 +245,8 @@ function CallScreen({ scenario, nav }: { scenario: Scenario; nav: Nav }) {
                 <p className="small muted center">Connecte-toi à ton compte pour appeler l'IA.</p>
                 <button className="btn signature wide" onClick={() => nav({ name: 'profile' })}>Aller au profil</button>
               </>
+            ) : !online ? (
+              <AiOffline what="appeler" />
             ) : !canCall() ? (
               <>
                 <p className="small muted center">Ce navigateur ne permet pas les appels vocaux. Tu peux faire cette conversation par messages.</p>

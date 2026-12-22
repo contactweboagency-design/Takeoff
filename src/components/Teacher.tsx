@@ -10,6 +10,8 @@ import { getSnapshot, recordMistakes, useStore } from '../engine/store';
 import { CoachErrors } from './CoachErrors';
 import { correctAnswerText } from './ExerciseView';
 import { Icon } from './Icon';
+import { AiOffline } from './Offline';
+import { useOnline } from '../engine/network';
 import { Rich } from './Rich';
 import { SpeakButton } from './SpeakButton';
 
@@ -89,6 +91,7 @@ let freeChat: Message[] = [];
 
 export function TeacherChat({ context }: { context?: TeacherContext }) {
   const { auth } = useStore();
+  const online = useOnline();
   const [messages, setMessages] = useState<Message[]>(() => (context ? [] : freeChat));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -114,7 +117,7 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
 
   const ask = async (q: string) => {
     const query = q.trim();
-    if (!query || busy) return;
+    if (!query || busy || !online) return;
     const history: Turn[] = messages.map((m) => ({ role: m.role, content: m.text }));
     setMessages((m) => [...m, { role: 'user', text: query }]);
     setText('');
@@ -164,7 +167,8 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
         <div ref={endRef} />
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      {messages.length === 0 && !busy && (
+      <AiOffline what="demander au prof">Le prof, c'est l'IA. En attendant, toutes les règles sont dans l'onglet Mémo, sans internet.</AiOffline>
+      {messages.length === 0 && !busy && online && (
         <div className="filters">
           {suggestions.map((q) => (
             <button key={q} className="suggest" onClick={() => void ask(q)}>{q}</button>
@@ -188,7 +192,7 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
             }
           }}
         />
-        <button className="icon-btn" style={{ width: 54, height: 54 }} aria-label="Envoyer" disabled={busy || !text.trim()} onClick={() => void ask(text)}>
+        <button className="icon-btn" style={{ width: 54, height: 54 }} aria-label="Envoyer" disabled={busy || !online || !text.trim()} onClick={() => void ask(text)}>
           <Icon name="arrow-right" size={22} />
         </button>
       </div>

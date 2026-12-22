@@ -89,7 +89,7 @@ export function Listen({ nav }: { nav: Nav }) {
       <div className="units">
         {DIALOGUES.map((d) => (
           <button key={d.id} className="unit-card" onClick={() => nav({ name: 'dialogue', id: d.id })}>
-            <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
+            <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
               <Icon name="chat" size={22} />
             </span>
             <span className="unit-text">
@@ -119,7 +119,7 @@ export function Listen({ nav }: { nav: Nav }) {
           </button>
         ))}
         <button className="unit-card" onClick={() => nav({ name: 'guess' })}>
-          <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
+          <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
             <Icon name="game" size={22} />
           </span>
           <span className="unit-text">

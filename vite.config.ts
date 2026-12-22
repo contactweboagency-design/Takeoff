@@ -24,6 +24,10 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // Tout ce qu'il faut pour marcher sans réseau, polices comprises (woff : vieux navigateurs, inutile).
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['**/*vietnamese*'],
+        maximumFileSizeToCacheInBytes: 5_000_000,
         navigateFallbackDenylist: [/^\/api\//],
         // Notifications des rappels quotidiens
         importScripts: ['push-sw.js'],

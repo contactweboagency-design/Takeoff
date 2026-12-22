@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { LEVELS, UNITS } from '../content';
 import { AuthForm } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
 import { levelText, overall, skillLevels } from '../engine/assessment';
 import { ACCENT_INFO, ACCENTS, type AccentChoice } from '../engine/accents';
 import { englishVoices, speak } from '../engine/speech';
-import { accuracy, estimatedLevel, lastDays, levelProgress, streak, totalXp } from '../engine/stats';
+import { accuracy, estimatedLevel, streak, totalXp } from '../engine/stats';
+import { badgeViews, GOALS, weekStart, weekStats, weekTargets } from '../engine/motivation';
+import { offlineReady, type OfflineReady } from '../engine/network';
+import { setTheme, useTheme, type ThemeChoice } from '../engine/theme';
 import { logout, resetProgress, syncNow, updateSettings, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { Reminders } from '../components/Reminders';
@@ -57,6 +59,28 @@ function SyncCard() {
   );
 }
 
+/** Dit si l'app est déjà téléchargée en entier, et ce qui marche sans réseau. */
+function OfflineCard({ hasLocalVoice }: { hasLocalVoice: boolean }) {
+  const [ready, setReady] = useState<OfflineReady | null>(null);
+  useEffect(() => {
+    const check = () => void offlineReady().then(setReady);
+    check();
+    const t = setInterval(check, 3000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <section className="card soft">
+      <div className="row" style={{ flexWrap: 'nowrap' }}>
+        <Icon name={ready === 'ready' ? 'check' : 'offline'} size={24} />
+        <strong>{ready === 'ready' ? 'Prêt pour le mode hors ligne' : ready === 'unsupported' ? 'Pas disponible dans ce navigateur' : 'Téléchargement en cours…'}</strong>
+      </div>
+      <p className="small muted">Sans réseau, tu gardes les leçons, les révisions, les cartes, l'écoute, les jeux et tes statistiques. Ta progression s'envoie toute seule au retour du réseau.</p>
+      <p className="small muted">Il faut internet pour ce que l'IA corrige : conversations, appels, oral, écriture, CV et questions au prof.</p>
+      {!hasLocalVoice && <p className="small">Cet appareil n'a pas de voix anglaise installée : l'écoute ne marchera pas hors ligne. Ajoute une voix anglaise dans les réglages de l'appareil.</p>}
+    </section>
+  );
+}
+
 export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial: () => void }) {
   const { state, auth } = useStore();
   const [voices, setVoices] = useState(englishVoices());
@@ -66,12 +90,13 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
     window.speechSynthesis.addEventListener('voiceschanged', h);
     return () => window.speechSynthesis.removeEventListener('voiceschanged', h);
   }, []);
-  const days = lastDays(state, 7);
-  const max = Math.max(state.settings.dailyGoal, ...days.map((d) => d.xp));
-  const weekXp = days.reduce((s, d) => s + d.xp, 0);
+  const theme = useTheme();
   const level = overall(skillLevels(state));
   const acc = accuracy(state);
-  const done = UNITS.filter((u) => (state.units[u.id]?.best ?? 0) >= 80).length;
+  const targets = weekTargets(state);
+  const week = weekStats(state, weekStart());
+  const goalsDone = GOALS.filter((g) => week.goals[g.id] >= targets[g.id]).length;
+  const badges = badgeViews(state).reduce((n, v) => n + v.won, 0);
   const name = auth?.email.split('@')[0] ?? 'Toi';
   const initial = name[0]?.toUpperCase() ?? 'T';
 
@@ -87,51 +112,32 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
 
       <SyncCard />
 
-      <section className="card">
-        <div className="spread">
-          <h3>Cette semaine</h3>
-          <span className="muted" style={{ fontWeight: 600 }}>{weekXp} XP</span>
-        </div>
-        <div className="chart" role="img" aria-label="XP des 7 derniers jours">
-          {days.map((d, i) => (
-            <div key={d.day} className="chart-col" title={`${d.xp} XP`}>
-              <div className={`chart-bar ${i === days.length - 1 ? 'today' : d.xp === 0 ? 'zero' : ''}`} style={{ height: `${Math.max(6, (d.xp / max) * 100)}%` }} />
-              <span className="eyebrow">{new Date(d.day + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'narrow' })}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <div className="stat-grid">
         <div className="card"><Icon name="flame" size={22} /><span className="stat-val">{streak(state)} j</span><span className="stat-lbl">série</span></div>
         <div className="card"><Icon name="bolt" size={22} /><span className="stat-val">{totalXp(state)}</span><span className="stat-lbl">XP au total</span></div>
         <div className="card"><Icon name="target" size={22} /><span className="stat-val">{acc === null ? '–' : `${acc} %`}</span><span className="stat-lbl">réussite</span></div>
       </div>
 
-      <section className="card">
-        <div className="spread">
-          <h3>Unités réussies</h3>
-          <span className="muted" style={{ fontWeight: 600 }}>{done}/{UNITS.length}</span>
-        </div>
-        <div className="level-bars">
-          {LEVELS.map((l) => {
-            const p = levelProgress(state, l);
-            return (
-              <div key={l} className="level-bar">
-                <span>{l}</span>
-                <div className="bar"><div className="bar-fill" style={{ width: `${(p.done / p.total) * 100}%` }} /></div>
-                <span className="muted">{p.done}/{p.total}</span>
-              </div>
-            );
-          })}
-        </div>
-        <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => nav(state.assessments ? { name: 'coach', id: 'level' } : { name: 'placement' })}>
-          {state.assessments ? 'Voir mon niveau par compétence' : 'Faire le test de niveau'}
-        </button>
-      </section>
+      <button className="card quick" onClick={() => nav({ name: 'stats' })}>
+        <span className="tile"><Icon name="chart" size={26} /></span>
+        <span className="grow">
+          <strong>Statistiques et badges</strong>
+          <span className="muted small">{goalsDone}/{GOALS.length} objectifs de la semaine · {badges} badge{badges > 1 ? 's' : ''}</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
 
       <h3 className="section-title">Réglages</h3>
       <section className="card settings">
+        <label className="setting">
+          <Icon name="moon" size={22} />
+          <span className="grow">Apparence</span>
+          <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeChoice)}>
+            <option value="auto">Comme l'appareil</option>
+            <option value="light">Claire</option>
+            <option value="dark">Sombre</option>
+          </select>
+        </label>
         <label className="setting">
           <Icon name="target" size={22} />
           <span className="grow">Objectif quotidien</span>
@@ -192,6 +198,9 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
           <Icon name="arrow-right" size={18} />
         </button>
       </section>
+
+      <h3 className="section-title">Sans internet</h3>
+      <OfflineCard hasLocalVoice={voices.length === 0 || voices.some((v) => v.localService)} />
 
       <h3 className="section-title">Rappels quotidiens</h3>
       <Reminders />

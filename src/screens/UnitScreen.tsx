@@ -139,7 +139,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
 
       {lib && unit.lesson.some((l) => l.words?.length) && (
         <button className="card quick" onClick={() => nav({ name: 'deck', id: unit.id })}>
-          <span className="tile" style={{ background: 'var(--amber)' }}>
+          <span className="tile" style={{ background: 'var(--amber)', color: 'var(--on-color)' }}>
             <Icon name="cards" size={26} />
           </span>
           <span className="grow">
