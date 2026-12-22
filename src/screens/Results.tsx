@@ -1,4 +1,5 @@
 import { correctAnswerText } from '../components/ExerciseView';
+import { AskButton, exerciseContext } from '../components/Teacher';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { streak } from '../engine/stats';
@@ -107,6 +108,7 @@ export function Results({
                 </span>
                 <Rich text={exercise.explain} />
               </div>
+              <AskButton context={exerciseContext(exercise, given, false)} />
             </div>
           ))}
         </section>

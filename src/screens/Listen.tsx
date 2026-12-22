@@ -5,8 +5,12 @@ import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { isAccepted, normalize } from '../engine/check';
 import { canSpeak, speak, speakLines } from '../engine/speech';
-import { recordPractice, useStore } from '../engine/store';
+import { AskButton } from '../components/Teacher';
+import { logActivity, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
+import { AccentPicker } from '../components/AccentPicker';
+import { ACCENT_GUIDES } from '../content/accents';
+import { ACCENT_INFO } from '../engine/accents';
 import { Tabs, useTab } from '../components/Tabs';
 
 const BEST_KEY = 'takeoff:listen-best';
@@ -19,7 +23,7 @@ function bestScores(): Record<string, number> {
     return {};
   }
 }
-function saveBest(id: string, score: number) {
+export function saveBest(id: string, score: number) {
   const all = bestScores();
   all[id] = Math.max(all[id] ?? 0, score);
   try {
@@ -41,7 +45,7 @@ export function Listen({ nav }: { nav: Nav }) {
   const { state } = useStore();
   const best = bestScores();
   const levelIdx = LEVELS.indexOf(state.placement?.level ?? 'A1');
-  const [tab, setTab] = useTab<'dict' | 'dial'>('listen', 'dict');
+  const [tab, setTab] = useTab<'dict' | 'dial' | 'acc'>('listen', 'dict');
   return (
     <div className="page">
       <div className="lesson-top">
@@ -58,8 +62,9 @@ export function Listen({ nav }: { nav: Nav }) {
       </div>
       <NoVoice />
 
-      <Tabs label="Rubrique" value={tab} onChange={setTab} tabs={[{ id: 'dict', label: 'Dictées', count: DICTATIONS.length }, { id: 'dial', label: 'Mini-dialogues', count: DIALOGUES.length }]} />
-      <p className="small muted">{tab === 'dict' ? "J'écoute une phrase, je l'écris." : 'J’écoute une petite conversation, je réponds à des questions.'}</p>
+      <Tabs label="Rubrique" value={tab} onChange={setTab} tabs={[{ id: 'dict', label: 'Dictées', count: DICTATIONS.length }, { id: 'dial', label: 'Mini-dialogues', count: DIALOGUES.length }, { id: 'acc', label: 'Accents' }]} />
+      <p className="small muted">{tab === 'dict' ? "J'écoute une phrase, je l'écris." : tab === 'dial' ? 'J’écoute une petite conversation, je réponds à des questions.' : "J'apprends à reconnaître et à comprendre les quatre grands accents."}</p>
+      {tab !== 'acc' && <AccentPicker />}
 
       {tab === 'dict' && (
       <div className="units">
@@ -96,6 +101,33 @@ export function Listen({ nav }: { nav: Nav }) {
             {best[d.id] !== undefined ? <span className="tag soft">{best[d.id]}%</span> : <span className="unit-go"><Icon name="arrow-right" size={18} /></span>}
           </button>
         ))}
+      </div>
+      )}
+
+      {tab === 'acc' && (
+      <div className="units">
+        {ACCENT_GUIDES.map((g) => (
+          <button key={g.id} className="unit-card" onClick={() => nav({ name: 'accent', id: g.id })}>
+            <span className="unit-badge">{ACCENT_INFO[g.id].short}</span>
+            <span className="unit-text">
+              <strong>{g.title}</strong>
+              <span>
+                {g.level} · {g.subtitle}
+              </span>
+            </span>
+            {best[g.dialogue] !== undefined ? <span className="tag soft">{best[g.dialogue]}%</span> : <span className="unit-go"><Icon name="arrow-right" size={18} /></span>}
+          </button>
+        ))}
+        <button className="unit-card" onClick={() => nav({ name: 'guess' })}>
+          <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
+            <Icon name="game" size={22} />
+          </span>
+          <span className="unit-text">
+            <strong>Quel accent ?</strong>
+            <span>Jeu · écoute une phrase et devine d'où elle vient</span>
+          </span>
+          {best.guess !== undefined ? <span className="tag soft">{best.guess}%</span> : <span className="unit-go"><Icon name="arrow-right" size={18} /></span>}
+        </button>
       </div>
       )}
 
@@ -178,6 +210,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
   const next = () => {
     if (pos + 1 >= set.items.length) {
       saveBest(set.id, Math.round(((score) / set.items.length) * 100));
+      logActivity(`dictation:${set.id}`);
       setDone(true);
     } else {
       setPos(pos + 1);
@@ -269,6 +302,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
             </p>
             <p className="small muted">{item.fr}</p>
             {!checked && <p className="small">Les mots soulignés sont ceux que tu as ratés ou mal écrits. Réécoute en lisant la phrase.</p>}
+            <AskButton context={{ title: item.en, text: `Dictée. Phrase lue : ${item.en} (${item.fr})\nCe que Luc a écrit : ${text || '(rien)'}` }} />
             <div className="fb-actions">
               <button className="btn" onClick={() => speak(item.en, { voice: state.settings.voice, rate: 0.8 })}>
                 <Icon name="speaker" size={20} /> Réécouter
@@ -302,7 +336,7 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
   const play = (slow = false) => {
     stopRef.current();
     setPlays((n) => n + 1);
-    stopRef.current = speakLines(d.lines, { voice: state.settings.voice, rate: slow ? 0.75 : 0.95, onLine: setPlaying });
+    stopRef.current = speakLines(d.lines, { voice: state.settings.voice, accents: d.accents, rate: slow ? 0.75 : 0.95, onLine: setPlaying });
   };
 
   const submit = () => {
@@ -310,13 +344,14 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
     setShowText(true);
     const pct = Math.round((score / d.questions.length) * 100);
     saveBest(d.id, pct);
+    logActivity(`dialogue:${d.id}`);
     recordPractice(pct >= 67, score * XP_ITEM);
   };
 
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => { stopRef.current(); nav({ name: 'listen' }); }} aria-label="Retour">
+        <button className="icon-btn" onClick={() => { stopRef.current(); nav(d.accents ? { name: 'accent', id: d.accents.A } : { name: 'listen' }); }} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">
@@ -402,7 +437,7 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
                 </span>
                 <span className="fr">{l.fr}</span>
               </span>
-              <button type="button" className="speak" aria-label="Écouter" onClick={() => speak(l.en, { voice: state.settings.voice })}>
+              <button type="button" className="speak" aria-label="Écouter" onClick={() => speak(l.en, { voice: state.settings.voice, accent: d.accents?.[l.who] })}>
                 <Icon name="speaker" size={20} />
               </button>
             </li>

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { LEVELS, UNITS } from '../content';
 import { AuthForm } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
+import { levelText, overall, skillLevels } from '../engine/assessment';
+import { ACCENT_INFO, ACCENTS, type AccentChoice } from '../engine/accents';
 import { englishVoices, speak } from '../engine/speech';
 import { accuracy, estimatedLevel, lastDays, levelProgress, streak, totalXp } from '../engine/stats';
 import { logout, resetProgress, syncNow, updateSettings, useStore } from '../engine/store';
@@ -67,6 +69,7 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
   const days = lastDays(state, 7);
   const max = Math.max(state.settings.dailyGoal, ...days.map((d) => d.xp));
   const weekXp = days.reduce((s, d) => s + d.xp, 0);
+  const level = overall(skillLevels(state));
   const acc = accuracy(state);
   const done = UNITS.filter((u) => (state.units[u.id]?.best ?? 0) >= 80).length;
   const name = auth?.email.split('@')[0] ?? 'Toi';
@@ -78,7 +81,7 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
         <span className="avatar">{initial}</span>
         <div className="stack" style={{ gap: 6 }}>
           <h2>{auth ? name : 'Ton profil'}</h2>
-          <span className="tag" style={{ alignSelf: 'flex-start' }}>Niveau estimé {estimatedLevel(state)}</span>
+          <span className="tag" style={{ alignSelf: 'flex-start' }}>Niveau estimé {level ? levelText(level.level) : estimatedLevel(state)}</span>
         </div>
       </div>
 
@@ -122,13 +125,8 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
             );
           })}
         </div>
-        {state.placement && (
-          <p className="small muted">
-            Test de niveau du {new Date(state.placement.at).toLocaleDateString('fr-FR')} : {state.placement.level ?? 'débutant'} ({state.placement.score}/24)
-          </p>
-        )}
-        <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => nav({ name: 'placement' })}>
-          {state.placement ? 'Refaire le test de niveau' : 'Faire le test de niveau'}
+        <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => nav(state.assessments ? { name: 'coach', id: 'level' } : { name: 'placement' })}>
+          {state.assessments ? 'Voir mon niveau par compétence' : 'Faire le test de niveau'}
         </button>
       </section>
 
@@ -149,6 +147,26 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
           <span className="grow">Écouter les phrases</span>
           <input className="toggle" type="checkbox" checked={state.settings.tts} onChange={(e) => updateSettings({ tts: e.target.checked })} />
         </label>
+        {state.settings.tts && (
+          <label className="setting">
+            <Icon name="globe" size={22} />
+            <span className="grow">Accent</span>
+            <select
+              value={state.settings.accent ?? ''}
+              onChange={(e) => {
+                const accent = (e.target.value || undefined) as AccentChoice | undefined;
+                updateSettings({ accent, voice: undefined });
+                speak('Hello! Welcome to Takeoff.', { accent });
+              }}
+            >
+              <option value="">Automatique</option>
+              {ACCENTS.map((a) => (
+                <option key={a} value={a}>{ACCENT_INFO[a].label}</option>
+              ))}
+              <option value="mix">Mélangé</option>
+            </select>
+          </label>
+        )}
         {state.settings.tts && voices.length > 0 && (
           <label className="setting">
             <Icon name="headphones" size={22} />
@@ -157,7 +175,7 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
               value={state.settings.voice ?? ''}
               onChange={(e) => {
                 const voice = e.target.value || undefined;
-                updateSettings({ voice });
+                updateSettings({ voice, accent: undefined });
                 speak('Hello! Welcome to Takeoff.', { voice });
               }}
             >

@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { Tabs, useTab } from '../components/Tabs';
 import { api } from '../engine/api';
 import { saveContact, saveDocument } from '../engine/applications';
-import { recordPractice, useStore } from '../engine/store';
+import { recordMistakes, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 /** Texte à imprimer : les lignes qui commencent par « - » deviennent des puces. */
@@ -49,6 +49,7 @@ export function Documents({ nav }: { nav: Nav }) {
     try {
       const r = await api.correctDocument(auth.token, { kind, fields, offer: doc?.offer, country: doc?.country, level: state.placement?.level });
       saveDocument(kind, { feedback: r.feedback });
+      recordMistakes(r.feedback.errors, 'ecrit');
       recordPractice(r.feedback.score >= 70, feedback ? 10 : 30);
       setPrevious(null);
       setStep('fix');

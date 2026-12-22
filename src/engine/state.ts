@@ -1,4 +1,6 @@
 import type { Level } from '../content/types';
+import { coerceTeacher, mergeTeacher, type TeacherState } from './teacher-state.js';
+import type { AccentChoice } from './accents';
 import type { DocumentFeedback } from './coach';
 
 /** Progression d'une unité. */
@@ -25,6 +27,8 @@ export interface Settings {
   dailyGoal: number;
   tts: boolean;
   voice?: string;
+  /** Accent des voix (sans effet si une voix précise est choisie). */
+  accent?: AccentChoice;
   updatedAt: number;
 }
 
@@ -64,7 +68,7 @@ export interface Application {
   updatedAt: number;
 }
 
-export interface ProgressState {
+export interface ProgressState extends TeacherState {
   schema: 1;
   units: Record<string, UnitProgress>;
   srs: Record<string, SrsCard>;
@@ -202,7 +206,7 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     for (const id of new Set([...Object.keys(a.applications ?? {}), ...Object.keys(b.applications ?? {})])) apps[id] = pickLatest(a.applications?.[id], b.applications?.[id])!;
     out.applications = apps;
   }
-  return out;
+  return { ...out, ...mergeTeacher(a, b) };
 }
 
 /** Vérifie grossièrement qu'un objet reçu ressemble à une sauvegarde. */
@@ -226,6 +230,7 @@ export function coerceState(raw: unknown): ProgressState {
     ...(r.flash && typeof r.flash === 'object' ? { flash: obj(r.flash) } : {}),
     ...(r.games && typeof r.games === 'object' ? { games: obj(r.games) } : {}),
     ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {}),
+    ...coerceTeacher(r),
     ...(r.documents && typeof r.documents === 'object' ? { documents: obj(r.documents) } : {}),
     ...(r.applications && typeof r.applications === 'object' ? { applications: obj(r.applications) } : {})
   };

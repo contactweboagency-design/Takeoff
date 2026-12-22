@@ -28,15 +28,24 @@ export function Practice({ nav }: { nav: Nav }) {
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
   const [result, setResult] = useState<SessionResult | null>(null);
   const [run, setRun] = useState(0);
+  // Dernière source choisie, pour « Nouvelle série » : des règles, ou le carnet d'erreurs.
+  const [fromBook, setFromBook] = useState(false);
+  const book = Object.values(state.mistakes ?? {})
+    .filter((m) => m.card.box >= 0 && m.kind !== 'prononciation' && m.said)
+    .sort((a, b) => b.count - a.count || b.updatedAt - a.updatedAt)
+    .slice(0, 8);
 
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? [...p.slice(1), id] : [...p, id]));
 
-  const generate = async () => {
+  const generate = async (useBook = fromBook) => {
+    setFromBook(useBook);
     if (!auth) return setError("Connecte-toi (onglet Profil) : les exercices sur mesure sont créés par l'IA.");
     setBusy(true);
     setError(null);
     try {
-      const r = await api.practice(auth.token, { unitIds: picked, exerciseIds: recentMistakes(state, picked), level: state.placement?.level });
+      const r = useBook
+        ? await api.practiceMistakes(auth.token, { mistakes: book.map(({ said, better, why }) => ({ said, better, why })), level: state.placement?.level })
+        : await api.practice(auth.token, { unitIds: picked, exerciseIds: recentMistakes(state, picked), level: state.placement?.level });
       setResult(null);
       setExercises(r.exercises);
       setRun((n) => n + 1);
@@ -71,7 +80,7 @@ export function Practice({ nav }: { nav: Nav }) {
         actions={[
           { label: busy ? 'Création…' : 'Nouvelle série', primary: true, onClick: () => void generate() },
           { label: 'Changer de règles', onClick: () => { setExercises(null); setResult(null); } },
-          { label: 'Retour', onClick: () => nav({ name: 'home' }) }
+          { label: 'Retour', onClick: () => nav({ name: 'coach', id: 'plan' }) }
         ]}
       />
     );
@@ -80,7 +89,7 @@ export function Practice({ nav }: { nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'coach', id: 'plan' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag blue">Créé par l'IA</span>
@@ -89,6 +98,17 @@ export function Practice({ nav }: { nav: Nav }) {
         <h1>Exercices sur mesure</h1>
         <p className="lead">L'IA crée 8 exercices nouveaux sur tes points faibles, à partir de tes erreurs récentes, et t'explique chaque réponse.</p>
       </div>
+
+      {book.length > 0 && (
+        <button className="card quick" disabled={busy} onClick={() => void generate(true)}>
+          <span className="tile"><Icon name="warning" size={26} /></span>
+          <span className="grow">
+            <strong>À partir de mon carnet d'erreurs</strong>
+            <span className="muted small">{busy && fromBook ? "L'IA prépare tes exercices…" : `Tes ${book.length > 1 ? `${book.length} fautes les plus fréquentes` : 'fautes'} à l'oral et à l'écrit`}</span>
+          </span>
+          <Icon name="arrow-right" size={22} />
+        </button>
+      )}
 
       {weak.length > 0 ? (
         <section className="card soft">
@@ -142,7 +162,7 @@ export function Practice({ nav }: { nav: Nav }) {
       {error && <p className="form-error">{error}</p>}
 
       <div className="sticky-cta">
-        <button className="btn signature wide" disabled={busy || picked.length === 0} onClick={() => void generate()}>
+        <button className="btn signature wide" disabled={busy || picked.length === 0} onClick={() => void generate(false)}>
           {busy ? "L'IA prépare tes exercices…" : picked.length ? `Créer 8 exercices (${picked.length} règle${picked.length > 1 ? 's' : ''})` : 'Choisis au moins une règle'}
         </button>
       </div>

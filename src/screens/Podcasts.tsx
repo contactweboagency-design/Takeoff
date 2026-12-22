@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
 import { WordList } from '../components/WordList';
 import { canSpeak, speakLines } from '../engine/speech';
-import { recordGame, recordPractice, useStore } from '../engine/store';
+import { logActivity, recordGame, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 const key = (id: string) => `podcast:${id}`;
@@ -103,6 +103,7 @@ export function PodcastScreen({ id, nav }: { id: string; nav: Nav }) {
     setOpen(true);
     p.questions.forEach((q, i) => recordPractice(answers[i] === q.answer, answers[i] === q.answer ? 10 : 0));
     recordGame(key(p.id), Math.round((score / p.questions.length) * 100));
+    logActivity(key(p.id));
   };
 
   return (

@@ -3,6 +3,7 @@ import { ALLOWANCE_FROM, ALLOWANCE_SOURCES, CHECKED_AT, COUNTRY_BY_ID, EFFORT_LA
 import { TRACKS } from '../content/library';
 import { Icon } from '../components/Icon';
 import { Tabs, useTab } from '../components/Tabs';
+import { savePlan, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 const euros = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} €`;
@@ -146,6 +147,7 @@ export function Countries({ nav }: { nav: Nav }) {
 }
 
 export function CountryScreen({ id, nav }: { id: string; nav: Nav }) {
+  const { state } = useStore();
   const c = COUNTRY_BY_ID[id];
   if (!c) {
     return (
@@ -202,6 +204,13 @@ export function CountryScreen({ id, nav }: { id: string; nav: Nav }) {
         </div>
         <p className="small">{c.check}</p>
       </section>
+      {state.plan?.country === c.id ? (
+        <p className="small muted center">C'est ton pays visé : ton programme en tient compte.</p>
+      ) : (
+        <button className="btn wide" onClick={() => savePlan({ country: c.id })}>
+          Choisir comme pays visé
+        </button>
+      )}
       {culture && (
         <button className="btn wide" onClick={() => nav({ name: 'unit', id: culture.id })}>
           Les codes du travail sur place

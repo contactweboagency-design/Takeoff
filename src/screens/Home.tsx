@@ -5,10 +5,12 @@ import { Logo } from '../components/Logo';
 import { dueFlashIds } from '../engine/decks';
 import { dayKey } from '../engine/date';
 import { dueCards } from '../engine/srs';
-import { isCompleted, nextUnit, streak, todayXp, totalXp } from '../engine/stats';
+import { isDone } from '../engine/plan';
+import { dueMistakes } from '../engine/teacher-state';
+import { isCompleted, streak, todayXp, totalXp } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav, Route } from '../App';
-import { LEVEL_NAME } from './Grammar';
+import { TASK_ICON, taskRoute, useDayPlan } from './Coach';
 
 function greeting(email?: string) {
   const name = email?.split('@')[0].split(/[._-]/)[0];
@@ -27,7 +29,11 @@ const dark = (c: string) => c === 'var(--blue)' || c === 'var(--vermillon)';
 
 export function Home({ nav }: { nav: Nav }) {
   const { state, auth } = useStore();
-  const next = nextUnit(state);
+  const plan = useDayPlan();
+  const today = dayKey();
+  const planDone = plan?.tasks.filter((t) => isDone(state, t, today)).length ?? 0;
+  const task = plan?.tasks.find((t) => !isDone(state, t, today));
+  const dueBook = dueMistakes(state.mistakes).length;
   const due = dueCards(state.srs).length;
   const dueFlash = dueFlashIds(state.flash).length;
   const xpToday = todayXp(state);
@@ -47,7 +53,7 @@ export function Home({ nav }: { nav: Nav }) {
     { title: "Vie à l'étranger", hint: 'Situations, culture pro', icon: 'globe', color: 'var(--lime)', route: { name: 'space', id: 'abroad' } },
     { title: 'Parcours VIE', hint: `${doneIn(VIE_UNITS.map((u) => u.id))}/${VIE_UNITS.length} · pitch, entretiens`, icon: 'plane', color: 'var(--vermillon)', route: { name: 'vie' } },
     { title: 'Jeux et défis', hint: 'Défi du jour, mots associés', icon: 'game', color: 'var(--amber)', route: { name: 'space', id: 'games' } },
-    { title: 'Sur mesure', hint: "L'IA cible tes points faibles", icon: 'target', color: 'var(--blue)', route: { name: 'practice' } }
+    { title: 'Mon prof', hint: dueBook ? `${dueBook} faute${dueBook > 1 ? 's' : ''} à retravailler` : 'Programme, niveau, carnet', icon: 'target', color: 'var(--blue)', route: { name: 'coach', id: 'plan' } }
   ];
 
   return (
@@ -66,11 +72,11 @@ export function Home({ nav }: { nav: Nav }) {
 
       <h2 style={{ marginTop: 4 }}>{greeting(auth?.email)}</h2>
 
-      {!state.placement ? (
+      {!state.placement && !state.assessments ? (
         <section className="card dark">
-          <span className="tag" style={{ alignSelf: 'flex-start' }}>5 minutes</span>
+          <span className="tag" style={{ alignSelf: 'flex-start' }}>20 minutes, en plusieurs fois</span>
           <h2>Trouve ton niveau</h2>
-          <p className="muted">24 questions de A1 à B2. Les unités que tu maîtrises déjà seront ouvertes.</p>
+          <p className="muted">Une note de A1 à C1 en grammaire, vocabulaire, lecture, écoute, écriture et oral. Ton programme se règle dessus.</p>
           <button className="btn signature wide" onClick={() => nav({ name: 'placement' })}>
             Faire le test de niveau
           </button>
@@ -79,24 +85,30 @@ export function Home({ nav }: { nav: Nav }) {
           </button>
         </section>
       ) : (
-        next && (
+        plan && (
           <section className="card dark">
-            <span className="tag" style={{ alignSelf: 'flex-start' }}>
-              Grammaire · {next.level} {LEVEL_NAME[next.level]} · Unité {UNITS.indexOf(next) + 1}
-            </span>
-            <h2>{next.title}</h2>
-            <p className="muted">{next.subtitle}</p>
+            <span className="tag" style={{ alignSelf: 'flex-start' }}>{task ? `Ton programme · ${plan.minutes} min` : 'Programme terminé'}</span>
+            {task ? (
+              <>
+                <h2>{task.title}</h2>
+                <p className="muted">{TASK_ICON[task.kind].label} · {task.minutes} min · {task.why}</p>
+              </>
+            ) : (
+              <>
+                <h2>C'est fait pour aujourd'hui !</h2>
+                <p className="muted">Reviens demain, ou continue avec l'espace de ton choix.</p>
+              </>
+            )}
             <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <div className="bar">
-                <div className="bar-fill" style={{ width: `${Math.min(100, Math.round((xpToday / goal) * 100))}%` }} />
+              <div className="bar" role="img" aria-label={`${planDone} activités faites sur ${plan.tasks.length}`}>
+                <div className="bar-fill" style={{ width: `${Math.round((planDone / Math.max(1, plan.tasks.length)) * 100)}%` }} />
               </div>
-              <span className="eyebrow" style={{ color: 'var(--on-dark)' }}>
-                {xpToday}/{goal} XP
-              </span>
+              <span className="eyebrow" style={{ color: 'var(--on-dark)' }}>{planDone}/{plan.tasks.length}</span>
             </div>
-            <button className="btn signature wide" onClick={() => nav({ name: 'unit', id: next.id })}>
-              {state.units[next.id] ? 'Reprendre la leçon' : 'Continuer'}
-            </button>
+            {task && (
+              <button className="btn signature wide" onClick={() => nav(taskRoute(task))}>{planDone ? 'Continuer' : 'Commencer'}</button>
+            )}
+            <button className="link-btn" style={{ color: 'var(--on-dark)' }} onClick={() => nav({ name: 'coach', id: 'plan' })}>Voir et régler mon programme</button>
           </section>
         )
       )}

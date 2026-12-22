@@ -1,7 +1,7 @@
 import type { Level } from '../../src/content/types.js';
 import type { Scenario } from '../../src/content/conversations.js';
 import type { SpeakingItem } from '../../src/content/speaking.js';
-import type { CoachError, ConversationReply, Debrief, ErrorKind, SpeakingFeedback, Turn } from '../../src/engine/coach.js';
+import type { CallReply, CoachError, ConversationReply, Debrief, ErrorKind, SpeakingFeedback, Turn } from '../../src/engine/coach.js';
 import type { AiProvider, ChatMessage } from './ai.js';
 import { parseModelJson } from './ai.js';
 
@@ -122,6 +122,33 @@ export async function converse(ai: AiProvider, s: Scenario, history: Turn[], lev
   return cleanReply(parseModelJson(raw));
 }
 
+// ---------- Appel vocal ----------
+
+/** Au-delà, l'IA conclut l'appel : les offres gratuites limitent le nombre de requêtes par jour. */
+export const CALL_WRAP_UP_TURNS = 18;
+
+export function callPrompt(s: Scenario, history: Turn[], level: unknown): ChatMessage[] {
+  const userTurns = history.filter((t) => t.role === 'user').length;
+  const system = `${s.role}
+This is a live PHONE CALL: everything you write in "reply" is read aloud. Talk like a real person on the phone: 1 or 2 short sentences, under 30 words, contractions, no lists, no emojis, no abbreviations. React to what was just said, then ask ONE simple question to keep the call going.
+The learner is a French master's student in digital marketing whose English level is ${levelLabel(level)}: use words suited to that level. Stay in character and always speak English in "reply". Never correct mistakes during the call (a debrief comes after). If the meaning is unclear, ask them to repeat or offer two choices ("Do you mean A or B?"). If they answer in French or ask for help, give them the English phrase to say, simply.
+Their messages are automatic transcriptions of speech: ignore punctuation and small glitches.
+${userTurns >= CALL_WRAP_UP_TURNS ? 'The call has been long: wrap up now, say a warm goodbye and set "end" to true.' : 'Set "end" to true ONLY if the learner clearly says goodbye; then say a short goodbye without a question. Otherwise "end" is false.'}
+"reply_fr" is the French translation of your reply.
+Answer ONLY with JSON: {"reply":"","reply_fr":"","end":false}`;
+  return [{ role: 'system', content: system }, { role: 'assistant', content: s.opening }, ...history];
+}
+
+export function cleanCallReply(raw: unknown): Omit<CallReply, 'transcript'> {
+  const { reply, replyFr } = cleanReply(raw);
+  return { reply, replyFr, end: (raw as { end?: unknown } | null)?.end === true };
+}
+
+export async function answerCall(ai: AiProvider, s: Scenario, history: Turn[], level: unknown) {
+  const raw = await ai.chat(callPrompt(s, history, level), { json: true, temperature: 0.7, maxTokens: 250, fast: true });
+  return cleanCallReply(parseModelJson(raw));
+}
+
 const DEBRIEF_SYSTEM = `Tu es le coach d'anglais de Luc (étudiant français en marketing digital, vise un VIE). Il vient de faire un jeu de rôle oral en anglais (ses répliques sont des transcriptions automatiques : ignore la ponctuation).
 Fais-lui un DÉBRIEF EN FRANÇAIS, bienveillant mais honnête, avec tutoiement :
 - "score" 0-100 : capacité à se faire comprendre et justesse, pour son niveau.
@@ -158,11 +185,11 @@ export async function debrief(ai: AiProvider, s: Scenario, history: Turn[], leve
 }
 
 /** Historique reçu de l'app : on garde seulement des tours valides et bornés. */
-export function cleanHistory(v: unknown): Turn[] {
+export function cleanHistory(v: unknown, max = 30): Turn[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter((t) => t && typeof t === 'object' && ((t as Turn).role === 'user' || (t as Turn).role === 'assistant'))
     .map((t) => ({ role: (t as Turn).role, content: str((t as Turn).content, 700) }))
     .filter((t) => t.content)
-    .slice(-30);
+    .slice(-max);
 }

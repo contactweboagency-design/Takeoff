@@ -1,5 +1,5 @@
 import type { Exercise } from '../content/types';
-import type { ConversationReply, Debrief, DocumentFeedback, PitchResult, SpeakingResponse, Turn, WritingFeedback } from './coach';
+import type { CallReply, CoachError, ConversationReply, Debrief, DocumentFeedback, PitchResult, SkillAssessment, SpeakingResponse, TeacherAnswer, TeacherProfile, Turn, WritingFeedback } from './coach';
 import type { ProgressState } from './state';
 
 export class ApiError extends Error {
@@ -48,6 +48,8 @@ export const api = {
     call<SpeakingResponse>('/api/speaking', { method: 'POST', token, body: JSON.stringify(b) }),
   conversationReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio?: string; mime?: string; text?: string }) =>
     call<ConversationReply>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'reply' }) }),
+  callReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio: string; mime: string }) =>
+    call<CallReply>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'call' }) }),
   debrief: (token: string, b: { scenario: string; level?: string | null; history: Turn[] }) =>
     call<{ debrief: Debrief }>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'debrief' }) }),
   correctWriting: (token: string, b: { taskId: string; text: string; level?: string | null }) =>
@@ -58,6 +60,14 @@ export const api = {
     call<{ feedback: DocumentFeedback }>('/api/writing', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'document' }) }),
   practice: (token: string, b: { unitIds: string[]; exerciseIds: string[]; level?: string | null }) =>
     call<{ exercises: Exercise[]; units: string[] }>('/api/practice', { method: 'POST', token, body: JSON.stringify(b) }),
+  practiceMistakes: (token: string, b: { mistakes: CoachError[]; level?: string | null }) =>
+    call<{ exercises: Exercise[] }>('/api/practice', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'mistakes' }) }),
+  ask: (token: string, b: { question: string; context?: string; hint?: boolean; history?: Turn[]; profile?: TeacherProfile }) =>
+    call<{ answer: TeacherAnswer }>('/api/practice', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'ask' }) }),
+  transcribe: (token: string, b: { audio: string; mime: string }) =>
+    call<{ transcript: string }>('/api/practice', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'transcribe' }) }),
+  assess: (token: string, b: { answers: { promptId: string; text: string }[] }) =>
+    call<{ assessment: SkillAssessment }>('/api/practice', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'assess' }) }),
   pushConfig: () => call<{ publicKey: string | null }>('/api/push'),
   push: (token: string, b: { action: 'subscribe' | 'unsubscribe' | 'test'; subscription?: unknown; endpoint?: string; hour?: number; tz?: string }) =>
     call<{ ok: boolean; sent?: number }>('/api/push', { method: 'POST', token, body: JSON.stringify(b) })

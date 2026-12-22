@@ -10,6 +10,7 @@ import type { Exercise } from '../src/content/types';
 import { isAccepted, orderTokens } from '../src/engine/check';
 import { dailyExercises, seeded } from '../src/engine/decks';
 import { emptyState } from '../src/engine/state';
+import { buildDayPlan, kindOfKey } from '../src/engine/plan';
 import { isUnlocked } from '../src/engine/stats';
 
 function checkExercise(e: Exercise) {
@@ -99,6 +100,28 @@ describe('histoires et podcasts', () => {
     const s = emptyState();
     for (const e of SERIALS[0].episodes) s.units[e.unit.id] = { best: 100, attempts: 1, updatedAt: 1 };
     expect(dailyExercises(s, '2026-12-22').some((e) => e.id.startsWith('read-'))).toBe(false);
+  });
+});
+
+describe('programme du jour', () => {
+  it('compte podcasts, bilans et TOEIC dans l’activité', () => {
+    expect(kindOfKey(`podcast:${PODCASTS[0].id}`)).toBe('listening');
+    expect(kindOfKey(checkpointKey('A1'))).toBe('grammar');
+    expect(kindOfKey('toeic:part2')).toBe('listening');
+    expect(kindOfKey('toeic:mock1')).toBe('reading');
+  });
+
+  it('ne propose jamais un épisode avant le précédent', () => {
+    const later = new Set(SERIALS.flatMap((x) => x.episodes.slice(1).map((e) => `unit:${e.unit.id}`)));
+    for (const level of LEVELS) {
+      const s = { ...emptyState(), placement: { level, score: 50, at: 1 } };
+      for (let day = 1; day <= 20; day++) {
+        const now = new Date(2027, 0, day, 12).getTime();
+        const plan = buildDayPlan(s, { minutes: 60, ai: false, dueFlash: 0, now });
+        expect(plan.tasks.filter((t) => later.has(t.key))).toEqual([]);
+        s.activity = { ...s.activity, [plan.day]: Object.fromEntries(plan.tasks.map((t) => [t.key, 1])) };
+      }
+    }
   });
 });
 

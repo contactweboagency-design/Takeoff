@@ -3,7 +3,7 @@ import { LEVELS, UNIT_BY_ID, UNITS, type Level } from '../content';
 import { buildCheckpoint, CHECKPOINT_PASS, CHECKPOINT_SIZE, checkpointKey } from '../content/checkpoints';
 import { Icon } from '../components/Icon';
 import { levelProgress } from '../engine/stats';
-import { recordAnswer, recordGame, useStore } from '../engine/store';
+import { logActivity, recordAnswer, recordGame, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { Results } from './Results';
 import { Session, type SessionResult } from './Session';
@@ -43,6 +43,7 @@ export function Checkpoint({ id, nav }: { id: string; nav: Nav }) {
           // Les erreurs partent dans les révisions, comme pour une leçon.
           for (const q of questions) recordAnswer(q.exercise.id, !!r.firstTry[q.exercise.id]);
           recordGame(checkpointKey(level), Math.round((r.correct / r.total) * 100));
+          logActivity(checkpointKey(level));
           setResult({ ...r, xp: r.correct * 10 });
           setPhase('done');
         }}

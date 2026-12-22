@@ -7,7 +7,7 @@ import { SpeakButton } from '../components/SpeakButton';
 import { api } from '../engine/api';
 import type { SpeakingFeedback } from '../engine/coach';
 import { canRecord, useRecorder } from '../engine/recorder';
-import { recordPractice, savePitch, useStore } from '../engine/store';
+import { recordMistakes, recordPractice, savePitch, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { chatReturn } from './Conversation';
 
@@ -52,6 +52,7 @@ export function Pitch({ nav }: { nav: Nav }) {
       try {
         const res = await api.speaking(auth.token, { itemId: 'pitch', expected: saved.en, level, audio: r.base64, mime: r.mime });
         setFeedback(res);
+        recordMistakes(res.feedback.errors, 'oral');
         const ok = res.feedback.score >= 80;
         recordPractice(ok, ok ? XP_PITCH : 5);
       } catch (e) {

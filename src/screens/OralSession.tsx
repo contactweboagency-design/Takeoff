@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { SPEAKING_SET_BY_ID } from '../content/speaking';
 import { CoachErrors } from '../components/CoachErrors';
+import { AskButton } from '../components/Teacher';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
 import { api } from '../engine/api';
 import type { SpeakingResponse } from '../engine/coach';
 import { canRecord, useRecorder, type Recording } from '../engine/recorder';
-import { recordPractice, useStore } from '../engine/store';
+import { logActivity, recordMistakes, recordPractice, useStore } from '../engine/store';
 import type { Nav, Route } from '../App';
 import { saveOralBest } from './Speak';
 
@@ -43,6 +44,7 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
     try {
       const r = await api.speaking(auth.token, { itemId: item.id, level: state.placement?.level, ...payload });
       setResult(r);
+      recordMistakes(r.feedback.errors, 'oral');
       const first = scores[item.id] === undefined;
       const ok = r.feedback.score >= 80;
       if (first) {
@@ -79,6 +81,7 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
     if (pos + 1 >= set.items.length) {
       const vals = Object.values(scores);
       saveOralBest(set.id, vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / set.items.length) : 0);
+      logActivity(`oral:${set.id}`);
       setDone(true);
     } else setPos(pos + 1);
   };
@@ -197,6 +200,7 @@ export function OralSession({ id, nav }: { id: string; nav: Nav }) {
                 <span>{[fb.encouragement, fb.tip].filter(Boolean).join(' ')}</span>
               </div>
             )}
+            <AskButton context={{ title: fb.corrected, text: `Exercice oral : ${item.mode === 'read' ? 'lire à voix haute' : `dire en anglais « ${item.fr} »`}\nCe que Luc a dit : ${result.transcript}\nVersion correcte : ${fb.corrected}\nErreurs relevées : ${fb.errors.map((e) => `${e.said} → ${e.better} (${e.why})`).join(' ; ') || 'aucune'}` }} />
             <div className="fb-actions">
               <button className="btn" onClick={() => { setResult(null); setError(null); }}>
                 Réessayer

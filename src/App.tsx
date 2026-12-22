@@ -10,6 +10,10 @@ import { Onboarding } from './screens/Onboarding';
 import { Speak } from './screens/Speak';
 import { OralSession } from './screens/OralSession';
 import { Conversation } from './screens/Conversation';
+import { Call } from './screens/Call';
+import { Calls } from './screens/Calls';
+import { AccentScreen, GuessAccent } from './screens/Accents';
+import { setDefaultAccent } from './engine/speech';
 import { Vie } from './screens/Vie';
 import { Pitch } from './screens/Pitch';
 import { Writing } from './screens/Writing';
@@ -26,6 +30,10 @@ import { Match, MatchGame } from './screens/Match';
 import { Checkpoint } from './screens/Checkpoint';
 import { SerialScreen, Serials } from './screens/Serials';
 import { PodcastScreen, Podcasts } from './screens/Podcasts';
+import { Coach } from './screens/Coach';
+import { Drill } from './screens/Drill';
+import { TeacherSheet } from './components/Teacher';
+import { dueMistakes } from './engine/teacher-state';
 import { Documents } from './screens/Documents';
 import { Countries, CountryScreen } from './screens/Countries';
 import { ApplicationScreen, Applications } from './screens/Applications';
@@ -46,6 +54,10 @@ export type Route =
   | { name: 'speak' }
   | { name: 'oral'; id: string }
   | { name: 'chat'; id: string }
+  | { name: 'calls' }
+  | { name: 'call'; id: string }
+  | { name: 'accent'; id: string }
+  | { name: 'guess' }
   | { name: 'vie' }
   | { name: 'pitch' }
   | { name: 'write'; id: string }
@@ -74,13 +86,15 @@ export type Route =
   | { name: 'toeic' }
   | { name: 'toeic-part'; id: string }
   | { name: 'toeic-exam'; id: string }
+  | { name: 'coach'; id: string }
+  | { name: 'drill' }
   | { name: 'documents' }
   | { name: 'countries' }
   | { name: 'country'; id: string }
   | { name: 'applications' }
   | { name: 'application'; id: string };
 
-const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'checkpoint', 'serial', 'podcast', 'toeic-part', 'toeic-exam', 'country', 'application'] as const;
+const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'coach', 'call', 'accent', 'country', 'application', 'checkpoint', 'serial', 'podcast', 'toeic-part', 'toeic-exam'] as const;
 type WithId = Extract<Route, { id: string }>;
 const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
@@ -94,10 +108,13 @@ function parse(hash: string): Route {
     case 'oral':
     case 'chat':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'speak' };
+    case 'call':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'calls' };
     case 'write':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'vie' };
     case 'dictation':
     case 'dialogue':
+    case 'accent':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'listen' };
     case 'track':
     case 'deck':
@@ -111,16 +128,21 @@ function parse(hash: string): Route {
     case 'toeic-exam':
     case 'space':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'home' };
+    case 'coach':
+      return { name, id: id ?? 'plan' };
     case 'country':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'countries' };
     case 'application':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'applications' };
+    case 'drill':
     case 'documents':
     case 'countries':
     case 'applications':
     case 'serials':
     case 'podcasts':
     case 'toeic':
+    case 'calls':
+    case 'guess':
     case 'grammar':
     case 'cards':
     case 'stories':
@@ -161,6 +183,7 @@ export function App() {
   const [route, setRoute] = useState<Route>(() => parse(location.hash));
   const [onboarded, setOnboarded] = useState(() => localStorage.getItem(ONBOARDED_KEY) === '1');
   const { state } = useStore();
+  setDefaultAccent(state.settings.accent);
 
   useEffect(() => {
     const onHash = () => {
@@ -192,13 +215,13 @@ export function App() {
     );
   }
 
-  const due = dueCards(state.srs).length;
-  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'checkpoint', 'serials', 'serial', 'podcasts', 'podcast', 'toeic', 'toeic-part', 'toeic-exam', 'documents', 'countries', 'country', 'applications', 'application'];
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound'));
+  const due = dueCards(state.srs).length + dueMistakes(state.mistakes).length;
+  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application', 'checkpoint', 'serials', 'serial', 'podcasts', 'podcast', 'toeic', 'toeic-part', 'toeic-exam'];
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
 
   return (
     <div className="app">
-      <div className="content" key={'id' in route ? `${route.name}-${route.id}` : route.name}>
+      <div className="content" key={route.name === 'coach' ? 'coach' : 'id' in route ? `${route.name}-${route.id}` : route.name}>
         {route.name === 'home' && <Home nav={nav} />}
         {route.name === 'unit' && <UnitScreen id={route.id} nav={nav} />}
         {route.name === 'review' && <Review nav={nav} />}
@@ -206,6 +229,10 @@ export function App() {
         {route.name === 'speak' && <Speak nav={nav} />}
         {route.name === 'oral' && <OralSession id={route.id} nav={nav} />}
         {route.name === 'chat' && <Conversation id={route.id} nav={nav} />}
+        {route.name === 'calls' && <Calls nav={nav} />}
+        {route.name === 'call' && <Call id={route.id} nav={nav} />}
+        {route.name === 'accent' && <AccentScreen id={route.id} nav={nav} />}
+        {route.name === 'guess' && <GuessAccent nav={nav} />}
         {route.name === 'memo' && <Memo nav={nav} />}
         {route.name === 'vie' && <Vie nav={nav} />}
         {route.name === 'pitch' && <Pitch nav={nav} />}
@@ -236,6 +263,8 @@ export function App() {
           {route.name === 'toeic-part' && <ToeicPart id={route.id} nav={nav} />}
           {route.name === 'toeic-exam' && <ToeicExam id={route.id} nav={nav} />}
         </Suspense>
+        {route.name === 'coach' && <Coach tab={route.id} nav={nav} />}
+        {route.name === 'drill' && <Drill nav={nav} />}
         {route.name === 'documents' && <Documents nav={nav} />}
         {route.name === 'countries' && <Countries nav={nav} />}
         {route.name === 'country' && <CountryScreen id={route.id} nav={nav} />}
@@ -253,6 +282,7 @@ export function App() {
           </button>
         ))}
       </nav>
+      <TeacherSheet />
     </div>
   );
 }

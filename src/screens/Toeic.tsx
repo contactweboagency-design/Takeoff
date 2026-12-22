@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
 import { Tabs, useTab } from '../components/Tabs';
 import { canSpeak, speakLines } from '../engine/speech';
-import { recordGame, recordPractice, useStore } from '../engine/store';
+import { logActivity, recordGame, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 const partKey = (p: Part) => `toeic:part${p}`;
@@ -262,7 +262,10 @@ export function ToeicPart({ id, nav }: { id: string; nav: Nav }) {
           <button
             className="btn ink wide"
             onClick={() => {
-              if (pos + 1 === list.length) recordGame(partKey(part), Math.round((correct / total) * 100));
+              if (pos + 1 === list.length) {
+                recordGame(partKey(part), Math.round((correct / total) * 100));
+                logActivity(partKey(part));
+              }
               go(pos + 1);
             }}
           >
@@ -325,6 +328,7 @@ function ExamFlow({ exam, nav }: { exam: MockExam; nav: Nav }) {
     const s = scoreExam(exam.blocks, answers);
     for (const x of exam.blocks.flatMap((b) => b.questions)) recordPractice(answers[x.id] === x.answer, answers[x.id] === x.answer ? 5 : 0);
     recordGame(examKey(exam.id), s.total);
+    logActivity(examKey(exam.id));
     saveRun(exam.id, null);
     setPaused(null);
     setRun(null);
