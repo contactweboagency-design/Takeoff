@@ -1,5 +1,5 @@
 import type { Exercise } from '../content/types';
-import type { ConversationReply, Debrief, DocumentFeedback, PitchResult, SpeakingResponse, Turn, WritingFeedback } from './coach';
+import type { CallReply, ConversationReply, Debrief, DocumentFeedback, PitchResult, SpeakingResponse, Turn, WritingFeedback } from './coach';
 import type { ProgressState } from './state';
 
 export class ApiError extends Error {
@@ -48,6 +48,8 @@ export const api = {
     call<SpeakingResponse>('/api/speaking', { method: 'POST', token, body: JSON.stringify(b) }),
   conversationReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio?: string; mime?: string; text?: string }) =>
     call<ConversationReply>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'reply' }) }),
+  callReply: (token: string, b: { scenario: string; level?: string | null; history: Turn[]; audio: string; mime: string }) =>
+    call<CallReply>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'call' }) }),
   debrief: (token: string, b: { scenario: string; level?: string | null; history: Turn[] }) =>
     call<{ debrief: Debrief }>('/api/conversation', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'debrief' }) }),
   correctWriting: (token: string, b: { taskId: string; text: string; level?: string | null }) =>

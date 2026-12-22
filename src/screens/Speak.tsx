@@ -10,13 +10,13 @@ import { Tabs, useTab } from '../components/Tabs';
 import { SOUNDS } from '../content/pronunciation';
 import type { Scenario } from '../content/conversations';
 
-const DAILY_LIFE = ['restaurant', 'medecin', 'banque', 'appartement'];
-const CHAT_GROUPS: { title: string; filter: (s: Scenario) => boolean }[] = [
-  { title: 'Au quotidien', filter: (s) => DAILY_LIFE.includes(s.id) },
-  { title: 'Au travail', filter: (s) => !s.vie && !DAILY_LIFE.includes(s.id) },
-  { title: 'Entretiens et VIE', filter: (s) => !!s.vie }
-];
 import { oralReturn } from './OralSession';
+
+const CHAT_GROUPS: { id: Scenario['group']; label: string }[] = [
+  { id: 'daily', label: 'Au quotidien' },
+  { id: 'work', label: 'Au travail' },
+  { id: 'vie', label: 'Entretiens et VIE' }
+];
 
 const BEST_KEY = 'takeoff:oral-best';
 
@@ -47,6 +47,7 @@ export function Speak({ nav }: { nav: Nav }) {
   const level = state.placement?.level ?? 'A1';
   const levelIdx = LEVELS.indexOf(level);
   const [tab, setTab] = useTab<'oral' | 'chat' | 'pron'>('speak', 'oral');
+  const [group, setGroup] = useTab<Scenario['group']>('speak-chat', 'daily');
 
   return (
     <div className="page">
@@ -69,6 +70,17 @@ export function Speak({ nav }: { nav: Nav }) {
           <p className="small">Ce navigateur ne permet pas d'enregistrer le micro. Tu pourras écrire tes réponses à la place.</p>
         </section>
       )}
+
+      <button className="card dark call-hero" onClick={() => nav({ name: 'calls' })}>
+        <span className="tile">
+          <Icon name="phone" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Appeler l'IA</strong>
+          <span className="muted small">Une vraie conversation, mains libres, comme au téléphone</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
 
       <Tabs
         label="Rubrique"
@@ -111,11 +123,15 @@ export function Speak({ nav }: { nav: Nav }) {
       {tab === 'chat' && (
         <>
       <p className="small muted">Une vraie conversation : l'IA joue un rôle (collègue, recruteur, serveur…), tu réponds, elle corrige.</p>
-      {CHAT_GROUPS.map((g) => (
-        <section key={g.title} className="stack">
-          <h3 className="section-title">{g.title}</h3>
+      <div className="filters" role="group" aria-label="Type de situation">
+        {CHAT_GROUPS.map((g) => (
+          <button key={g.id} className={`tag ${group === g.id ? 'ink' : 'outline'}`} aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>
+            {g.label}
+          </button>
+        ))}
+      </div>
       <div className="units">
-        {SCENARIOS.filter(g.filter).map((s) => (
+        {SCENARIOS.filter((s) => s.group === group).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
             <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
               <Icon name="chat" size={22} />
@@ -132,8 +148,6 @@ export function Speak({ nav }: { nav: Nav }) {
           </button>
         ))}
       </div>
-        </section>
-      ))}
         </>
       )}
 
