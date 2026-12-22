@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { SCENARIO_BY_ID } from '../content/conversations';
-import { CoachErrors } from '../components/CoachErrors';
+import { DebriefView } from '../components/DebriefView';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
 import { api } from '../engine/api';
 import type { CoachError, Debrief, Turn } from '../engine/coach';
+import { canCall } from '../engine/callAudio';
 import { canRecord, useRecorder } from '../engine/recorder';
 import { speak } from '../engine/speech';
 import { recordPractice, useStore } from '../engine/store';
@@ -61,7 +62,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
       if (state.settings.tts) {
         // Sur iPhone, un micro ouvert baisse le son de la voix : on le coupe avant de lire.
         releaseMic.current();
-        speak(r.reply, { voice: state.settings.voice });
+        speak(r.reply, { accent: scenario.accent });
       }
     } catch (e) {
       setError((e as Error).message);
@@ -110,68 +111,14 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
 
   if (debrief) {
     return (
-      <div className="page">
-        <div className="lesson-top">
-          <span className="tag blue">Débrief · {scenario.title}</span>
-          <button className="icon-btn bare" aria-label="Fermer" onClick={() => nav({ name: chatReturn.to })}>
-            <Icon name="close" size={24} />
-          </button>
-        </div>
-        <div className="results" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="score-big">
-            {debrief.score}
-            <span>%</span>
-          </div>
-          <p className="lead">{debrief.summary}</p>
-        </div>
-        {debrief.strengths.length > 0 && (
-          <section className="card success">
-            <h3>Tes points forts</h3>
-            <ul className="checks">
-              {debrief.strengths.map((s, i) => (
-                <li key={i}>
-                  <Icon name="check" size={22} /> {s}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {debrief.errors.length > 0 && (
-          <section className="stack">
-            <h3 className="section-title">À corriger</h3>
-            <CoachErrors errors={debrief.errors} />
-          </section>
-        )}
-        {debrief.vocab.length > 0 && (
-          <section className="stack">
-            <h3 className="section-title">Expressions utiles</h3>
-            <ul className="examples">
-              {debrief.vocab.map((v, i) => (
-                <li key={i} className="example">
-                  <span className="grow">
-                    <span className="en">{v.en}</span>
-                    <span className="fr">{v.fr}</span>
-                  </span>
-                  <SpeakButton text={v.en} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {debrief.next && (
-          <div className="trap" style={{ background: 'var(--paper-2)' }}>
-            <Icon name="bulb" size={22} />
-            <span>
-              <strong className="t">Pour la prochaine fois</strong>
-              {debrief.next}
-            </span>
-          </div>
-        )}
-        <button className="btn signature wide" onClick={() => { setDebrief(null); setBubbles([{ role: 'assistant', text: scenario.opening, fr: scenario.openingFr }]); setShowFr({}); }}>
-          Recommencer
-        </button>
-        <button className="btn wide" onClick={() => nav({ name: chatReturn.to })}>{chatReturn.to === 'vie' ? 'Retour au parcours VIE' : "Retour à l'oral"}</button>
-      </div>
+      <DebriefView
+        debrief={debrief}
+        title={scenario.title}
+        accent={scenario.accent}
+        onClose={() => nav({ name: chatReturn.to })}
+        onRestart={() => { setDebrief(null); setBubbles([{ role: 'assistant', text: scenario.opening, fr: scenario.openingFr }]); setShowFr({}); }}
+        backLabel={chatReturn.to === 'vie' ? 'Retour au parcours VIE' : "Retour à l'oral"}
+      />
     );
   }
 
@@ -185,6 +132,11 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
           <strong className="display">{scenario.title}</strong>
           <div className="muted small">{userTurns} réponse{userTurns > 1 ? 's' : ''}</div>
         </div>
+        {userTurns === 0 && canCall() && (
+          <button className="icon-btn" aria-label="Faire cette situation en appel vocal" title="Appel vocal" onClick={() => nav({ name: 'call', id: scenario.id })}>
+            <Icon name="phone" size={22} />
+          </button>
+        )}
         <button className="btn sm ink" onClick={() => void finish()} disabled={busy || ending || rec.state === 'recording'}>
           {ending ? 'Débrief…' : 'Terminer'}
         </button>
@@ -196,7 +148,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
             <div key={i} className="bubble ai">
               <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <span style={{ flex: 1 }}>{b.text}</span>
-                <SpeakButton text={b.text} />
+                <SpeakButton text={b.text} accent={scenario.accent} />
               </div>
               {b.fr && (
                 <button className="link-btn small" onClick={() => setShowFr((s) => ({ ...s, [i]: !s[i] }))}>

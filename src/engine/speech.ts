@@ -9,9 +9,11 @@
 // - l'utterance peut être ramassée par le ramasse-miettes avant de parler.
 // On contourne tout ça ici, avec un repli sur la voix par défaut si rien ne démarre.
 
+import { ACCENT_INFO, resolveAccent, voiceForAccent, type Accent, type AccentChoice } from './accents';
+
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-const isIOS = () =>
+export const isIOS = () =>
   typeof navigator !== 'undefined' &&
   (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -45,24 +47,44 @@ export function englishVoices(): SpeechSynthesisVoice[] {
 // Garde une référence à l'utterance en cours (bug Safari : sinon elle peut être libérée).
 let current: SpeechSynthesisUtterance | null = null;
 
-function makeUtterance(text: string, voice: SpeechSynthesisVoice | undefined, rate: number) {
+/** Accent choisi dans le profil : s'applique partout où l'appel ne précise pas d'accent. */
+let defaultAccent: AccentChoice | undefined;
+export function setDefaultAccent(a: AccentChoice | undefined) {
+  defaultAccent = a;
+}
+
+/** Voix et langue à utiliser. Un accent demandé passe avant la voix du profil. */
+function chooseVoice(text: string, opts: { voice?: string; accent?: AccentChoice }, skip?: string): { voice?: SpeechSynthesisVoice; lang: string } {
+  const accent: Accent | undefined = resolveAccent(opts.accent ?? (opts.voice ? undefined : defaultAccent), text);
+  if (!accent) {
+    const voice = pickVoice(opts.voice);
+    return { voice, lang: voice?.lang ?? 'en-GB' };
+  }
+  const lang = ACCENT_INFO[accent].lang;
+  // Sur iOS, la langue suffit : le système prend sa voix d'origine pour cet accent.
+  if (isIOS()) return { lang };
+  const voice = voiceForAccent(englishList(), accent, skip) ?? pickVoice(opts.voice);
+  return { voice, lang: voice?.lang ?? lang };
+}
+
+function makeUtterance(text: string, voice: SpeechSynthesisVoice | undefined, rate: number, lang = voice?.lang ?? 'en-GB') {
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = voice?.lang ?? 'en-GB';
+  u.lang = lang;
   if (voice) u.voice = voice;
   u.rate = rate;
   u.volume = 1;
   return u;
 }
 
-export function speak(text: string, opts: { voice?: string; rate?: number } = {}) {
+export function speak(text: string, opts: { voice?: string; accent?: AccentChoice; rate?: number } = {}) {
   if (!canSpeak()) return;
   const synth = window.speechSynthesis;
   const clean = text.replace(/\*\*/g, '').trim();
   if (!clean) return;
   const rate = opts.rate ?? 0.95;
-  const voice = pickVoice(opts.voice);
+  const { voice, lang } = chooseVoice(clean, opts);
 
-  const u = makeUtterance(clean, voice, rate);
+  const u = makeUtterance(clean, voice, rate, lang);
   let started = false;
   u.onstart = () => {
     started = true;
@@ -104,14 +126,18 @@ function twoVoices(preferred?: string): [SpeechSynthesisVoice | undefined, Speec
  */
 export function speakLines(
   lines: { who: 'A' | 'B'; en: string }[],
-  opts: { voice?: string; rate?: number; onLine?: (i: number) => void } = {}
+  opts: { voice?: string; rate?: number; accents?: { A: Accent; B: Accent }; onLine?: (i: number) => void } = {}
 ): () => void {
   if (!canSpeak()) return () => {};
   const synth = window.speechSynthesis;
   const wasBusy = synth.speaking || synth.pending;
   if (wasBusy) synth.cancel();
   if (synth.paused) synth.resume();
-  const [va, vb] = twoVoices(opts.voice);
+  const { accents } = opts;
+  const first = accents ? chooseVoice('', { accent: accents.A }) : null;
+  const second = accents ? chooseVoice('', { accent: accents.B }, first?.voice?.name) : null;
+  const [va, vb] = first && second ? [first.voice, second.voice] : twoVoices(opts.voice);
+  const langs = { A: first?.lang ?? va?.lang ?? 'en-GB', B: second?.lang ?? vb?.lang ?? 'en-GB' };
   let stopped = false;
   const play = (i: number) => {
     if (stopped) return;
@@ -122,10 +148,10 @@ export function speakLines(
     opts.onLine?.(i);
     const u = new SpeechSynthesisUtterance(lines[i].en);
     const v = lines[i].who === 'A' ? va : vb;
-    u.lang = v?.lang ?? 'en-GB';
+    u.lang = langs[lines[i].who];
     if (v) u.voice = v;
     // Même voix pour les deux : on change un peu la hauteur pour les distinguer.
-    if (va?.name === vb?.name && lines[i].who === 'B') u.pitch = 0.8;
+    if (va?.name === vb?.name && langs.A === langs.B && lines[i].who === 'B') u.pitch = 0.8;
     u.rate = opts.rate ?? 0.95;
     u.onend = () => setTimeout(() => play(i + 1), 350);
     u.onerror = () => play(i + 1);
@@ -139,4 +165,84 @@ export function speakLines(
     synth.cancel();
     opts.onLine?.(-1);
   };
+}
+
+/**
+ * À appeler directement dans un geste (toucher) : iOS n'autorise la voix ensuite,
+ * hors geste, que si une première lecture a été lancée ainsi.
+ */
+export function unlockSpeech() {
+  if (!canSpeak()) return;
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  current = u;
+  window.speechSynthesis.resume();
+  window.speechSynthesis.speak(u);
+}
+
+export interface Speech {
+  /** Se termine à la fin de la lecture, ou dès l'arrêt. */
+  done: Promise<void>;
+  stop: () => void;
+}
+
+/**
+ * Lit un texte et prévient quand c'est fini. Safari oublie parfois `onend` : on surveille
+ * aussi l'état du moteur, pour qu'un appel ne reste jamais bloqué sur « elle parle ».
+ */
+export function say(text: string, opts: { voice?: string; accent?: AccentChoice; rate?: number } = {}): Speech {
+  const clean = text.replace(/\*\*/g, '').trim();
+  if (!canSpeak() || !clean) return { done: Promise.resolve(), stop: () => {} };
+  const synth = window.speechSynthesis;
+  const rate = opts.rate ?? 0.95;
+  const { voice, lang } = chooseVoice(clean, opts);
+  let finish = () => {};
+  const done = new Promise<void>((resolve) => {
+    let over = false;
+    let started = false;
+    let idle = 0;
+    let waited = 0;
+    let retried = false;
+    // Durée de lecture estimée, large : au-delà, le moteur est bloqué.
+    const max = 6000 + (clean.length * 110) / rate;
+    const launch = (u: SpeechSynthesisUtterance) => {
+      u.onstart = () => {
+        started = true;
+      };
+      u.onend = () => {
+        if (current === u) finish();
+      };
+      u.onerror = () => {
+        if (current === u) idle = 1000;
+      };
+      current = u;
+      synth.speak(u);
+    };
+    const watch = setInterval(() => {
+      waited += 200;
+      if (started) idle = synth.speaking || synth.pending ? 0 : idle + 200;
+      if (!started && !retried && waited >= 1600) {
+        retried = true;
+        synth.cancel();
+        launch(makeUtterance(clean, undefined, rate, 'en-US'));
+      }
+      // Aucune voix ne démarre : on laisse le temps de lire le sous-titre.
+      if ((started && idle >= 600) || (!started && waited >= 3500 + clean.length * 50) || waited >= max) finish();
+    }, 200);
+    finish = () => {
+      if (over) return;
+      over = true;
+      clearInterval(watch);
+      current = null;
+      if (synth.speaking || synth.pending) synth.cancel();
+      resolve();
+    };
+    const busy = synth.speaking || synth.pending;
+    if (busy) synth.cancel();
+    if (synth.paused) synth.resume();
+    const u = makeUtterance(clean, voice, rate, lang);
+    if (busy) setTimeout(() => !over && launch(u), 60);
+    else launch(u);
+  });
+  return { done, stop: () => finish() };
 }

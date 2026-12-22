@@ -1,4 +1,5 @@
 import type { Level } from '../content/types';
+import type { AccentChoice } from './accents';
 
 /** Progression d'une unité. */
 export interface UnitProgress {
@@ -24,6 +25,8 @@ export interface Settings {
   dailyGoal: number;
   tts: boolean;
   voice?: string;
+  /** Accent des voix (sans effet si une voix précise est choisie). */
+  accent?: AccentChoice;
   updatedAt: number;
 }
 

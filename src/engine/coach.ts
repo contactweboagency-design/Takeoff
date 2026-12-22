@@ -41,6 +41,15 @@ export interface ConversationReply {
   feedback: CoachError | null;
 }
 
+/** Réponse pendant un appel vocal : pas de correction en direct, tout est au débrief. */
+export interface CallReply {
+  transcript: string;
+  reply: string;
+  replyFr: string;
+  /** L'IA vient de dire au revoir : on raccroche après sa phrase. */
+  end: boolean;
+}
+
 export interface Debrief {
   score: number;
   summary: string;

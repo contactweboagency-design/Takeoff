@@ -1,4 +1,5 @@
 import type { Level } from './types';
+import type { Accent } from '../engine/accents';
 
 /** Jeux de rôle pour le mode conversation IA. Le serveur ne fait confiance qu'à cette liste. */
 export interface Scenario {
@@ -14,6 +15,12 @@ export interface Scenario {
   openingFr: string;
   /** Idées de réponses en français, si Luc bloque. */
   ideas: string[];
+  /** Personnage joué par l'IA, et son accent (voix utilisée à l'oral). */
+  who: string;
+  accent: Accent;
+  group: 'daily' | 'work' | 'vie' | 'free';
+  /** Se joue naturellement au téléphone : proposé dans les appels vocaux. */
+  phone?: boolean;
   /** Affiché dans le parcours VIE (simulations d'entretien et situations pro). */
   vie?: boolean;
 }
@@ -21,6 +28,9 @@ export interface Scenario {
 export const SCENARIOS: Scenario[] = [
   {
     id: 'cafe-collegue',
+    who: 'Emma',
+    accent: 'gb',
+    group: 'work',
     title: 'Pause café',
     subtitle: 'Une collègue anglaise te pose des questions simples',
     minLevel: 'A1',
@@ -31,6 +41,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'entretien-vie',
+    who: 'Mark',
+    accent: 'us',
+    group: 'vie',
     title: 'Entretien VIE',
     subtitle: 'Un recruteur te fait passer un entretien pour un poste marketing',
     minLevel: 'A2',
@@ -42,6 +55,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'reunion-client',
+    who: 'Sarah',
+    accent: 'gb',
+    group: 'vie',
     title: 'Réunion client',
     subtitle: 'Présente une idée de campagne à une cliente',
     minLevel: 'B1',
@@ -53,6 +69,10 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'appartement',
+    who: 'Tom',
+    accent: 'gb',
+    group: 'daily',
+    phone: true,
     title: 'Trouver un logement',
     subtitle: 'Appelle un propriétaire pour visiter un appartement',
     minLevel: 'A2',
@@ -64,6 +84,10 @@ export const SCENARIOS: Scenario[] = [
   // Ajoutés avec le parcours VIE
   {
     id: 'appel-rh',
+    who: 'Jessica',
+    accent: 'us',
+    group: 'vie',
+    phone: true,
     title: 'Appel de présélection RH',
     subtitle: 'Une RH vérifie ton profil, ton anglais et tes disponibilités',
     minLevel: 'A2',
@@ -75,6 +99,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'entretien-motivation',
+    who: 'David',
+    accent: 'gb',
+    group: 'vie',
     title: 'Entretien : questions pièges',
     subtitle: 'Défauts, échec, « pourquoi vous ? » : les questions difficiles',
     minLevel: 'B1',
@@ -86,6 +113,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'cas-marketing',
+    who: 'Rachel',
+    accent: 'gb',
+    group: 'vie',
     title: 'Étude de cas marketing',
     subtitle: 'Propose un plan pour lancer une marque française à l’étranger',
     minLevel: 'B1',
@@ -97,6 +127,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'networking',
+    who: 'Olivia',
+    accent: 'us',
+    group: 'vie',
     title: 'Afterwork networking',
     subtitle: 'Discute avec une professionnelle lors d’un événement',
     minLevel: 'A2',
@@ -109,6 +142,9 @@ export const SCENARIOS: Scenario[] = [
   // Ajoutés avec les situations du quotidien (Explorer)
   {
     id: 'restaurant',
+    who: 'Liam',
+    accent: 'ie',
+    group: 'daily',
     title: 'Au restaurant',
     subtitle: 'Commande ton repas et demande l’addition',
     minLevel: 'A1',
@@ -119,6 +155,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'medecin',
+    who: 'Dr Patel',
+    accent: 'gb',
+    group: 'daily',
     title: 'Chez le médecin',
     subtitle: 'Explique tes symptômes à une généraliste',
     minLevel: 'A2',
@@ -129,6 +168,9 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'banque',
+    who: 'Emily',
+    accent: 'us',
+    group: 'daily',
     title: 'Ouvrir un compte',
     subtitle: 'À la banque, à ton arrivée à l’étranger',
     minLevel: 'A2',
@@ -136,7 +178,206 @@ export const SCENARIOS: Scenario[] = [
     opening: "Good morning! Have a seat. How can I help you today?",
     openingFr: "Bonjour ! Asseyez-vous. Que puis-je faire pour vous aujourd'hui ?",
     ideas: ['Dire que tu veux ouvrir un compte', 'Expliquer que tu viens d’arriver pour le travail', 'Demander s’il y a des frais']
+  },
+  // Ajoutés avec l'appel vocal : situations de travail, imprévus, discussions libres par accent
+  {
+    id: 'standup',
+    who: 'Grace',
+    accent: 'ie',
+    group: 'work',
+    title: "Réunion d’équipe",
+    subtitle: "Le point du lundi : dis où tu en es et ce qui te bloque",
+    minLevel: 'A2',
+    role: "You are Grace, an Irish team lead running the Monday morning stand-up meeting of a small marketing team. The learner is a team member. Ask one thing at a time: what they did last week, what they are doing this week, if anything is blocking them, and when a task will be finished. In the middle, announce that a deadline has moved one day earlier and ask if it is possible.",
+    opening: "Morning everyone! Let's go around the table. Do you want to start? What did you work on last week?",
+    openingFr: "Bonjour tout le monde ! On fait un tour de table. Tu veux commencer ? Tu as travaillé sur quoi la semaine dernière ?",
+    ideas: ["Ce que tu as fini : « Last week, I finished… »", "Ce que tu fais : « This week, I'm working on… »", "Ce qui bloque : « I'm waiting for… »"]
+  },
+  {
+    id: 'client-mecontent',
+    who: 'Richard',
+    accent: 'gb',
+    group: 'work',
+    phone: true,
+    title: "Client mécontent",
+    subtitle: "Une publication est partie avec une erreur : calme le client et propose une solution",
+    minLevel: 'B1',
+    role: "You are Richard, the owner of a chain of British coffee shops and a client of the learner's agency. You are calling because a wrong price was published on your Instagram this morning. You are annoyed but polite. Explain the problem, ask how it happened, what they will do today, and how they will avoid it next time. Calm down only when they apologise AND propose a concrete solution; then thank them.",
+    opening: "Hi, it's Richard. Look, I'm not happy. There's a wrong price on our Instagram post, and customers are complaining. What happened?",
+    openingFr: "Bonjour, c'est Richard. Écoutez, je ne suis pas content. Il y a un mauvais prix sur notre post Instagram et des clients se plaignent. Que s'est-il passé ?",
+    ideas: ["T'excuser : « I'm really sorry about that. »", "Agir tout de suite : « I'll fix it right away. »", "Rassurer : « We'll double-check every post from now on. »"]
+  },
+  {
+    id: 'presentation',
+    who: 'Hannah',
+    accent: 'us',
+    group: 'work',
+    title: "Présenter des résultats",
+    subtitle: "Présente le bilan d'une campagne, puis réponds aux questions",
+    minLevel: 'B1',
+    role: "You are Hannah, an American marketing director. The learner presents the results of a social media campaign to you. Let them speak: first ask for the main result, then ask about the numbers, what worked best, what did not work, and what they recommend next. Ask one follow-up question at a time and show interest.",
+    opening: "Thanks for putting this together. The floor is yours. What's the main takeaway from the campaign?",
+    openingFr: "Merci d'avoir préparé ça. La parole est à toi. Quelle est la conclusion principale de la campagne ?",
+    ideas: ["Le résultat clé : « Overall, the campaign was a success. »", "Un chiffre : « Reach went up by 30 percent. »", "La suite : « I'd recommend… »"]
+  },
+  {
+    id: 'delai',
+    who: 'Claire',
+    accent: 'au',
+    group: 'work',
+    phone: true,
+    title: "Négocier un délai",
+    subtitle: "Ta manager veut tout pour demain : négocie sans te fâcher",
+    minLevel: 'B1',
+    role: "You are Claire, an Australian account manager in the learner's agency. You are calling to ask for three videos by tomorrow morning, which is not realistic. Be friendly but in a hurry. Push back once, then accept a reasonable compromise if they explain why and offer an alternative (fewer videos, or a later date). End by summarising what you agreed.",
+    opening: "Hey, quick one! The client wants three videos by tomorrow morning. You can do that, right?",
+    openingFr: "Salut, une petite question rapide ! Le client veut trois vidéos pour demain matin. Tu peux faire ça, hein ?",
+    ideas: ["Dire non poliment : « I'm afraid that's not possible. »", "Expliquer : « Editing takes about a day. »", "Proposer : « I could send one tomorrow and two on Friday. »"]
+  },
+  {
+    id: 'point-manager',
+    who: 'Sean',
+    accent: 'ie',
+    group: 'work',
+    title: "Point avec ton manager",
+    subtitle: "Bilan du premier mois : parle de tes progrès et de tes besoins",
+    minLevel: 'A2',
+    role: "You are Sean, the learner's friendly Irish manager. This is the one-to-one meeting after their first month. Ask how they feel in the team, what they are proud of, what is difficult, and what help or training they need. Give one positive comment and one small piece of advice.",
+    opening: "Come on in, grab a seat. So, your first month is done! How are you finding it so far?",
+    openingFr: "Entre, assieds-toi. Alors, ton premier mois est terminé ! Comment ça se passe jusqu'ici ?",
+    ideas: ["Ton ressenti : « I'm really enjoying it. »", "Une difficulté : « Meetings are still hard for me. »", "Un besoin : « Could you give me feedback on…? »"]
+  },
+  {
+    id: 'recruteur-surprise',
+    who: 'Megan',
+    accent: 'us',
+    group: 'vie',
+    phone: true,
+    title: "Un recruteur t’appelle",
+    subtitle: "Appel surprise d'un recruteur : présente-toi et obtiens un entretien",
+    minLevel: 'A2',
+    role: "You are Megan, a recruiter calling the learner without warning about a 12-month marketing VIE (international volunteer) position in an American company. Check it is a good time, present the job in two short sentences, then ask one at a time: current situation, experience with social media, why abroad, start date. Finish by proposing a video interview and agreeing on a day and time.",
+    opening: "Hi there, this is Megan from BrightWave. I found your profile on LinkedIn. Is this a good time to talk?",
+    openingFr: "Bonjour, ici Megan, de BrightWave. J'ai trouvé votre profil sur LinkedIn. C'est le bon moment pour parler ?",
+    ideas: ["Accepter ou décaler : « Yes, now is fine. » / « Could you call me back at five? »", "Te présenter en deux phrases", "Convenir d'une date : « Thursday at ten works for me. »"],
+    vie: true
+  },
+  {
+    id: 'salaire-conditions',
+    who: 'Andrew',
+    accent: 'au',
+    group: 'vie',
+    phone: true,
+    title: "Parler des conditions",
+    subtitle: "Pose tes questions sur le poste, le logement et la date de départ",
+    minLevel: 'B1',
+    role: "You are Andrew, an Australian HR manager. The learner has been offered a marketing VIE position in Sydney and you are calling to answer their questions. Let them lead: working hours, tasks, team, housing, start date, visa steps. If they stay silent, ask what they would like to know. Explain that the VIE allowance is set by the French programme. Ask by when they can give an answer.",
+    opening: "Good news, we'd love to have you on the team! Before you decide, what questions do you have for me?",
+    openingFr: "Bonne nouvelle, nous aimerions vous avoir dans l'équipe ! Avant de décider, quelles questions avez-vous pour moi ?",
+    ideas: ["Les horaires : « What are the working hours? »", "Le logement : « Do you help with housing? »", "Le délai : « Can I give you my answer by Monday? »"],
+    vie: true
+  },
+  {
+    id: 'aeroport',
+    who: 'Kevin',
+    accent: 'ie',
+    group: 'daily',
+    title: "Bagage perdu",
+    subtitle: "À l'aéroport, ta valise n'est pas arrivée",
+    minLevel: 'A2',
+    role: "You are Kevin, working at the lost luggage desk of Dublin airport. The learner's suitcase did not arrive. Ask for the flight number, a description of the bag (colour, size, brand), what is inside, the address and phone number. Then explain it should arrive tomorrow and ask if they need anything tonight. One question at a time.",
+    opening: "Hello, how can I help you? Is it about a missing bag?",
+    openingFr: "Bonjour, je peux vous aider ? C'est pour un bagage manquant ?",
+    ideas: ["Le problème : « My suitcase hasn't arrived. »", "La décrire : « It's a medium black suitcase. »", "Ton adresse : « I'm staying at… »"]
+  },
+  {
+    id: 'internet',
+    who: 'Priya',
+    accent: 'gb',
+    group: 'daily',
+    phone: true,
+    title: "Panne d’internet",
+    subtitle: "Appelle le service client : ta box ne marche plus",
+    minLevel: 'A2',
+    role: "You are Priya, a customer service agent of a British internet provider. The learner calls because the internet at home does not work. Ask for the name and postcode, since when, what lights are on the box, ask them to restart it, then propose a technician visit and agree on a day and time slot. One question at a time, simple words.",
+    opening: "Thank you for calling. You're speaking to Priya. What seems to be the problem today?",
+    openingFr: "Merci de votre appel. Priya à l'appareil. Quel est le problème aujourd'hui ?",
+    ideas: ["Le problème : « My internet isn't working. »", "Depuis quand : « since yesterday evening »", "Le rendez-vous : « Is there anything in the morning? »"]
+  },
+  {
+    id: 'soiree',
+    who: 'Ruby',
+    accent: 'au',
+    group: 'daily',
+    title: "Se faire des amis",
+    subtitle: "Un apéro entre colocs : parle de toi et propose une sortie",
+    minLevel: 'A2',
+    role: "You are Ruby, the learner's cheerful new Australian flatmate, chatting in the kitchen on a Friday evening. Talk about food, music, trips and weekend plans, one topic at a time. Use one easy Australian expression from time to time and explain it if asked. Suggest doing something together this weekend and agree on a plan.",
+    opening: "Hey, how's it going? I'm making dinner, do you want some? Any plans for the weekend?",
+    openingFr: "Salut, ça va ? Je prépare à manger, tu en veux ? Tu as des plans pour le week-end ?",
+    ideas: ["Accepter : « I'd love some, thanks! »", "Tes goûts : « I'm really into… »", "Proposer : « Do you fancy going to…? »"]
+  },
+  {
+    id: 'libre-gb',
+    who: 'Olivia',
+    accent: 'gb',
+    group: 'free',
+    phone: true,
+    title: "Discuter avec Olivia",
+    subtitle: "Londres, graphiste, adore les musées et le thé",
+    minLevel: 'A1',
+    role: "You are Olivia, 27, a friendly graphic designer from London. You love museums, tea and terrible weather jokes. Use a few natural British words (lovely, brilliant, cheers). Have a relaxed, free conversation with the learner, a French student who wants to work abroad. Let them choose the topic; otherwise talk about daily life, work, hobbies, films, travel or plans, and share a little about yourself too.",
+    opening: "Hello! It's Olivia. Lovely to hear from you. How are you today?",
+    openingFr: "Allô ! C'est Olivia. Ça me fait plaisir de t'entendre. Comment vas-tu aujourd'hui ?",
+    ideas: ["Raconter ta journée", "Lui poser une question : « What about you? »", "Changer de sujet : « By the way… »"]
+  },
+  {
+    id: 'libre-us',
+    who: 'Maya',
+    accent: 'us',
+    group: 'free',
+    phone: true,
+    title: "Discuter avec Maya",
+    subtitle: "New York, community manager, fan de séries et de basket",
+    minLevel: 'A1',
+    role: "You are Maya, 26, an energetic social media manager from New York. You love TV shows, basketball and brunch. Use a few natural American words (awesome, for sure, super). Have a relaxed, free conversation with the learner, a French student who wants to work abroad. Let them choose the topic; otherwise talk about daily life, work, hobbies, films, travel or plans, and share a little about yourself too.",
+    opening: "Hey! It's Maya. I'm so happy you called! How's your day going?",
+    openingFr: "Salut ! C'est Maya. Je suis trop contente que tu appelles ! Comment se passe ta journée ?",
+    ideas: ["Raconter ta journée", "Lui poser une question : « What about you? »", "Changer de sujet : « By the way… »"]
+  },
+  {
+    id: 'libre-ie',
+    who: 'Aoife',
+    accent: 'ie',
+    group: 'free',
+    phone: true,
+    title: "Discuter avec Aoife",
+    subtitle: "Dublin, journaliste, musique et bons plans",
+    minLevel: 'A2',
+    role: "You are Aoife (pronounced EE-fa), 28, a warm and funny journalist from Dublin. You love live music, stories and walking by the sea. Use a few natural Irish expressions (grand, what's the craic) and explain them simply if the learner seems lost. Have a relaxed, free conversation with the learner, a French student who wants to work abroad. Let them choose the topic; otherwise talk about daily life, work, hobbies, films, travel or plans, and share a little about yourself too.",
+    opening: "Hiya! It's Aoife here. What's the craic? How are you getting on?",
+    openingFr: "Coucou ! C'est Aoife. Quoi de neuf ? Comment ça va de ton côté ?",
+    ideas: ["Raconter ta journée", "Lui poser une question : « What about you? »", "Changer de sujet : « By the way… »"]
+  },
+  {
+    id: 'libre-au',
+    who: 'Chloe',
+    accent: 'au',
+    group: 'free',
+    phone: true,
+    title: "Discuter avec Chloe",
+    subtitle: "Sydney, dans le tourisme, surf et voyages",
+    minLevel: 'A2',
+    role: "You are Chloe, 25, a relaxed Australian from Sydney who works in tourism. You love surfing, travelling and barbecues. Use a few natural Australian words (no worries, arvo, heaps) and explain them simply if the learner seems lost. Have a relaxed, free conversation with the learner, a French student who wants to work abroad. Let them choose the topic; otherwise talk about daily life, work, hobbies, films, travel or plans, and share a little about yourself too.",
+    opening: "G'day! Chloe here. How's it going? What have you been up to?",
+    openingFr: "Salut ! C'est Chloe. Ça va ? Qu'est-ce que tu as fait de beau ?",
+    ideas: ["Raconter ta journée", "Lui poser une question : « What about you? »", "Changer de sujet : « By the way… »"]
   }
 ];
 
 export const SCENARIO_BY_ID: Record<string, Scenario> = Object.fromEntries(SCENARIOS.map((s) => [s.id, s]));
+
+/** Correspondants pour discuter librement au téléphone, un par accent. */
+export const CALL_FRIENDS = SCENARIOS.filter((s) => s.group === 'free');
+/** Situations qui se passent au téléphone. */
+export const PHONE_SCENARIOS = SCENARIOS.filter((s) => s.phone && s.group !== 'free');
