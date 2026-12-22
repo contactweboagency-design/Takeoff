@@ -27,6 +27,9 @@ import { ReadingList, Reader } from './screens/Reader';
 import { SoundScreen } from './screens/Pronunciation';
 import { Daily } from './screens/Daily';
 import { Match, MatchGame } from './screens/Match';
+import { Documents } from './screens/Documents';
+import { Countries, CountryScreen } from './screens/Countries';
+import { ApplicationScreen, Applications } from './screens/Applications';
 import { dueCards } from './engine/srs';
 import { getSnapshot, useStore } from './engine/store';
 
@@ -62,9 +65,14 @@ export type Route =
   | { name: 'sound'; id: string }
   | { name: 'daily' }
   | { name: 'match' }
-  | { name: 'play'; id: string };
+  | { name: 'play'; id: string }
+  | { name: 'documents' }
+  | { name: 'countries' }
+  | { name: 'country'; id: string }
+  | { name: 'applications' }
+  | { name: 'application'; id: string };
 
-const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'call', 'accent'] as const;
+const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'call', 'accent', 'country', 'application'] as const;
 type WithId = Extract<Route, { id: string }>;
 const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
@@ -93,6 +101,13 @@ function parse(hash: string): Route {
     case 'play':
     case 'space':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'home' };
+    case 'country':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'countries' };
+    case 'application':
+      return id ? { name, id: decodeURIComponent(id) } : { name: 'applications' };
+    case 'documents':
+    case 'countries':
+    case 'applications':
     case 'calls':
     case 'guess':
     case 'grammar':
@@ -168,7 +183,7 @@ export function App() {
   }
 
   const due = dueCards(state.srs).length;
-  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'accent', 'guess'];
+  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application'];
   const tabActive = (r: Route) => r.name === route.name || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
 
   return (
@@ -205,6 +220,11 @@ export function App() {
         {route.name === 'daily' && <Daily nav={nav} />}
         {route.name === 'match' && <Match nav={nav} />}
         {route.name === 'play' && <MatchGame id={route.id} nav={nav} />}
+        {route.name === 'documents' && <Documents nav={nav} />}
+        {route.name === 'countries' && <Countries nav={nav} />}
+        {route.name === 'country' && <CountryScreen id={route.id} nav={nav} />}
+        {route.name === 'applications' && <Applications nav={nav} />}
+        {route.name === 'application' && <ApplicationScreen key={route.id} id={route.id} nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>
 

@@ -1,5 +1,6 @@
 import type { Level } from '../content/types';
 import type { AccentChoice } from './accents';
+import type { DocumentFeedback } from './coach';
 
 /** Progression d'une unité. */
 export interface UnitProgress {
@@ -39,6 +40,33 @@ export interface PitchState {
   updatedAt: number;
 }
 
+/** CV ou lettre en anglais : le texte par rubrique et la dernière correction. */
+export interface DocumentState {
+  fields: Record<string, string>;
+  /** Offre visée (collée par Luc) et pays, pour adapter la correction. */
+  offer?: string;
+  country?: string;
+  feedback?: DocumentFeedback;
+  updatedAt: number;
+}
+
+export type ApplicationStatus = 'todo' | 'sent' | 'interview' | 'offer' | 'closed';
+
+export interface Application {
+  id: string;
+  company: string;
+  role: string;
+  country: string;
+  url: string;
+  notes: string;
+  status: ApplicationStatus;
+  /** Prochaine action, AAAA-MM-JJ (vide = rien de prévu). */
+  nextDate: string;
+  sentDate?: string;
+  deleted?: boolean;
+  updatedAt: number;
+}
+
 export interface ProgressState {
   schema: 1;
   units: Record<string, UnitProgress>;
@@ -58,6 +86,8 @@ export interface ProgressState {
   games?: Record<string, BestScore>;
   /** Défi du jour, par date AAAA-MM-JJ. */
   daily?: Record<string, { score: number; total: number; updatedAt: number }>;
+  documents?: { cv?: DocumentState; letter?: DocumentState; contact?: { values: Record<string, string>; updatedAt: number } };
+  applications?: Record<string, Application>;
 }
 
 export interface BestScore {
@@ -160,6 +190,21 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     }
     out.daily = d;
   }
+  if (a.documents || b.documents) {
+    const docs: NonNullable<ProgressState['documents']> = {};
+    const cv = pickLatest(a.documents?.cv, b.documents?.cv);
+    const letter = pickLatest(a.documents?.letter, b.documents?.letter);
+    const contact = pickLatest(a.documents?.contact, b.documents?.contact);
+    if (cv) docs.cv = cv;
+    if (letter) docs.letter = letter;
+    if (contact) docs.contact = contact;
+    out.documents = docs;
+  }
+  if (a.applications || b.applications) {
+    const apps: Record<string, Application> = {};
+    for (const id of new Set([...Object.keys(a.applications ?? {}), ...Object.keys(b.applications ?? {})])) apps[id] = pickLatest(a.applications?.[id], b.applications?.[id])!;
+    out.applications = apps;
+  }
   return out;
 }
 
@@ -183,6 +228,8 @@ export function coerceState(raw: unknown): ProgressState {
     ...(r.writing && typeof r.writing === 'object' ? { writing: obj(r.writing) } : {}),
     ...(r.flash && typeof r.flash === 'object' ? { flash: obj(r.flash) } : {}),
     ...(r.games && typeof r.games === 'object' ? { games: obj(r.games) } : {}),
-    ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {})
+    ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {}),
+    ...(r.documents && typeof r.documents === 'object' ? { documents: obj(r.documents) } : {}),
+    ...(r.applications && typeof r.applications === 'object' ? { applications: obj(r.applications) } : {})
   };
 }
