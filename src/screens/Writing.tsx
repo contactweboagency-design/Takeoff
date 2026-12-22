@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { WRITING_TASK_BY_ID } from '../content/writing';
 import { CoachErrors } from '../components/CoachErrors';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { SpeakButton } from '../components/SpeakButton';
 import { api } from '../engine/api';
@@ -15,6 +17,7 @@ export function Writing({ id, nav }: { id: string; nav: Nav }) {
   const task = WRITING_TASK_BY_ID[id];
   const { auth, state } = useStore();
   const [text, setText] = useState(() => localStorage.getItem(draftKey(id)) ?? '');
+  const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<WritingFeedback | null>(null);
@@ -121,8 +124,9 @@ export function Writing({ id, nav }: { id: string; nav: Nav }) {
       </label>
 
       {error && <p className="form-error">{error}</p>}
+      <AiOffline what="corriger ton texte">Continue à écrire : ton brouillon est gardé sur cet appareil. Tu lanceras la correction quand le réseau reviendra.</AiOffline>
 
-      <button className="btn signature wide" disabled={busy || words < 8} onClick={() => void submit()}>
+      <button className="btn signature wide" disabled={busy || !online || words < 8} onClick={() => void submit()}>
         {busy ? 'Correction en cours…' : feedback ? 'Corriger à nouveau' : 'Corriger mon texte'}
       </button>
 

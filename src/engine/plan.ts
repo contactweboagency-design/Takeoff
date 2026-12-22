@@ -165,7 +165,7 @@ const WEIGHT: Record<PhaseId, Partial<Record<TaskKind, number>>> = {
 };
 const MIN: Partial<Record<TaskKind, number>> = { grammar: 10, vocab: 7, phrases: 7, reading: 7, listening: 6, speaking: 7, chat: 8, writing: 12, vie: 8 };
 const SKILL_OF: Partial<Record<TaskKind, Skill>> = { grammar: 'grammar', vocab: 'vocab', phrases: 'vocab', reading: 'reading', listening: 'listening', speaking: 'speaking', chat: 'speaking', writing: 'writing' };
-const NEEDS_AI: TaskKind[] = ['speaking', 'chat', 'writing'];
+export const NEEDS_AI: TaskKind[] = ['speaking', 'chat', 'writing'];
 const WHY: Partial<Record<TaskKind, string>> = {
   grammar: 'La suite de ton parcours',
   vocab: 'Des mots nouveaux pour t’exprimer',

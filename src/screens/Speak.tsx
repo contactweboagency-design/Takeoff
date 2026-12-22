@@ -1,6 +1,7 @@
 import { SCENARIOS } from '../content/conversations';
 import { SPEAKING_SETS } from '../content/speaking';
 import { LEVELS } from '../content/types';
+import { AiOffline } from '../components/Offline';
 import { Icon } from '../components/Icon';
 import { canRecord } from '../engine/recorder';
 import { useStore } from '../engine/store';
@@ -65,6 +66,7 @@ export function Speak({ nav }: { nav: Nav }) {
           </button>
         </section>
       )}
+      <AiOffline what="parler avec l'IA">La correction orale, les conversations et les appels reviennent avec le réseau. En attendant, l'onglet Prononciation a des jeux d'écoute qui marchent sans internet.</AiOffline>
       {!canRecord() && (
         <section className="card error">
           <p className="small">Ce navigateur ne permet pas d'enregistrer le micro. Tu pourras écrire tes réponses à la place.</p>
@@ -133,7 +135,7 @@ export function Speak({ nav }: { nav: Nav }) {
       <div className="units">
         {SCENARIOS.filter((s) => s.group === group).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
-            <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
+            <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
               <Icon name="chat" size={22} />
             </span>
             <span className="unit-text">

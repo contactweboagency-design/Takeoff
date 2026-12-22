@@ -5,6 +5,7 @@ import {
   type MockExam, type Part, type ToeicBlock, type ToeicLine
 } from '../content/toeic';
 import { SCENES } from '../content/toeic/scenes';
+import { Confetti, CountUp } from '../components/Celebrations';
 import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
 import { Tabs, useTab } from '../components/Tabs';
@@ -230,9 +231,10 @@ export function ToeicPart({ id, nav }: { id: string; nav: Nav }) {
     const next = PARTS[PARTS.indexOf(part) + 1];
     return (
       <div className="page results">
+        {pct >= 80 && <Confetti />}
         <div className={`trophy ${pct >= 80 ? '' : 'soft'}`}><Icon name={pct >= 80 ? 'trophy' : 'target'} size={64} /></div>
         <h1>{pct >= 80 ? 'Partie maîtrisée !' : 'Encore un effort !'}</h1>
-        <p className="score-big">{pct}<span>&nbsp;%</span></p>
+        <p className="score-big"><CountUp value={pct} /><span>&nbsp;%</span></p>
         <p className="lead">{correct}/{total} bonnes réponses.</p>
         <div className="stack" style={{ width: '100%', gap: 10 }}>
           {next && <button className="btn signature wide" onClick={() => nav({ name: 'toeic-part', id: String(next) })}>Partie {next} : {PART_INFO[next].title}</button>}
@@ -437,7 +439,7 @@ function ExamResults({ exam, answers, nav, onRetry }: { exam: MockExam; answers:
       <BackBar onBack={() => nav({ name: 'toeic' })} tag={exam.title} />
       <section className="card dark center">
         <span className="eyebrow" style={{ color: 'var(--on-dark)' }}>Score estimé</span>
-        <p className="score-big">{s.total}<span style={{ fontSize: '1.4rem', letterSpacing: 0 }}>&nbsp;/ 990</span></p>
+        <p className="score-big"><CountUp value={s.total} /><span style={{ fontSize: '1.4rem', letterSpacing: 0 }}>&nbsp;/ 990</span></p>
         <p className="muted">Écoute {s.listening}/495 · Lecture {s.reading}/495</p>
         <p>Niveau européen : <b>{toeicLevel(s)}</b></p>
       </section>

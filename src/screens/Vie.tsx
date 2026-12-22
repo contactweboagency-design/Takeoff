@@ -118,7 +118,7 @@ export function Vie({ nav }: { nav: Nav }) {
       <div className="units">
         {SCENARIOS.filter((s) => s.vie).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
-            <span className="unit-badge" style={{ background: 'var(--lime)', border: 0 }}>
+            <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
               <Icon name="chat" size={22} />
             </span>
             <span className="unit-text">
@@ -142,7 +142,7 @@ export function Vie({ nav }: { nav: Nav }) {
           const best = state.writing?.[t.id]?.best;
           return (
             <button key={t.id} className="unit-card" onClick={() => nav({ name: 'write', id: t.id })}>
-              <span className="unit-badge" style={{ background: t.kind === 'email' ? 'var(--amber)' : 'var(--blue)', color: t.kind === 'email' ? undefined : '#fff', border: 0 }}>
+              <span className="unit-badge" style={{ background: t.kind === 'email' ? 'var(--amber)' : 'var(--blue)', color: t.kind === 'email' ? 'var(--on-color)' : '#fff', border: 0 }}>
                 <Icon name={t.kind === 'email' ? 'mail' : 'profile'} size={22} />
               </span>
               <span className="unit-text">

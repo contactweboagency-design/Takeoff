@@ -1,6 +1,7 @@
 import type { Exercise } from '../content/types';
 import type { CallReply, CoachError, ConversationReply, Debrief, DocumentFeedback, PitchResult, SkillAssessment, SpeakingResponse, TeacherAnswer, TeacherProfile, Turn, WritingFeedback } from './coach';
 import type { ProgressState } from './state';
+import { reportNetwork } from './network';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -15,8 +16,10 @@ async function call<T>(path: string, init: RequestInit & { token?: string } = {}
   try {
     res = await fetch(path, { ...init, headers });
   } catch {
-    throw new ApiError(0, 'Pas de connexion internet.');
+    reportNetwork(false);
+    throw new ApiError(0, 'Pas de connexion internet. Réessaie quand le réseau revient.');
   }
+  reportNetwork(true);
   const text = await res.text();
   let body: unknown = null;
   try {

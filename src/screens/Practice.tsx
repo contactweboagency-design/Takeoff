@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ALL_UNITS, LEVELS, UNIT_BY_ID } from '../content';
 import type { Exercise } from '../content/types';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { api } from '../engine/api';
 import { weakUnits } from '../engine/stats';
@@ -23,6 +25,7 @@ export function Practice({ nav }: { nav: Nav }) {
   const { state, auth } = useStore();
   const weak = weakUnits(state, 3);
   const [picked, setPicked] = useState<string[]>(() => weak.map((w) => w.unit.id).slice(0, 2));
+  const online = useOnline();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
@@ -99,8 +102,9 @@ export function Practice({ nav }: { nav: Nav }) {
         <p className="lead">L'IA crée 8 exercices nouveaux sur tes points faibles, à partir de tes erreurs récentes, et t'explique chaque réponse.</p>
       </div>
 
+      <AiOffline what="créer des exercices">Tes erreurs sont déjà dans Réviser et dans ton carnet : tu peux les retravailler sans internet.</AiOffline>
       {book.length > 0 && (
-        <button className="card quick" disabled={busy} onClick={() => void generate(true)}>
+        <button className="card quick" disabled={busy || !online} onClick={() => void generate(true)}>
           <span className="tile"><Icon name="warning" size={26} /></span>
           <span className="grow">
             <strong>À partir de mon carnet d'erreurs</strong>
@@ -162,7 +166,7 @@ export function Practice({ nav }: { nav: Nav }) {
       {error && <p className="form-error">{error}</p>}
 
       <div className="sticky-cta">
-        <button className="btn signature wide" disabled={busy || picked.length === 0} onClick={() => void generate(false)}>
+        <button className="btn signature wide" disabled={busy || !online || picked.length === 0} onClick={() => void generate(false)}>
           {busy ? "L'IA prépare tes exercices…" : picked.length ? `Créer 8 exercices (${picked.length} règle${picked.length > 1 ? 's' : ''})` : 'Choisis au moins une règle'}
         </button>
       </div>

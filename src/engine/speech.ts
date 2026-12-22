@@ -10,6 +10,7 @@
 // On contourne tout ça ici, avec un repli sur la voix par défaut si rien ne démarre.
 
 import { ACCENT_INFO, resolveAccent, voiceForAccent, type Accent, type AccentChoice } from './accents';
+import { isOnline } from './network';
 
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -19,7 +20,10 @@ export const isIOS = () =>
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 function englishList(): SpeechSynthesisVoice[] {
-  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith('en'));
+  const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith('en'));
+  // Certaines voix (« Google ») passent par internet : hors ligne, on garde celles de l'appareil.
+  const local = isOnline() ? [] : all.filter((v) => v.localService);
+  return local.length ? local : all;
 }
 
 function pickVoice(preferred?: string): SpeechSynthesisVoice | undefined {
@@ -115,7 +119,7 @@ export function speak(text: string, opts: { voice?: string; accent?: AccentChoic
 /** Deux voix anglaises différentes si l'appareil en a (pour les dialogues). */
 function twoVoices(preferred?: string): [SpeechSynthesisVoice | undefined, SpeechSynthesisVoice | undefined] {
   const a = pickVoice(preferred);
-  const others = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en') && v.name !== a?.name);
+  const others = englishList().filter((v) => v.name !== a?.name);
   const b = others.find((v) => /en-GB|en-US/i.test(v.lang) && /natural|premium|enhanced|google/i.test(v.name)) ?? others.find((v) => /en-GB|en-US/i.test(v.lang)) ?? others[0] ?? a;
   return [a, b];
 }

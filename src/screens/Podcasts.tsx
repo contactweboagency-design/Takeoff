@@ -183,7 +183,7 @@ export function PodcastScreen({ id, nav }: { id: string; nav: Nav }) {
         {open && (
           <ul className="examples">
             {p.lines.map((l, i) => (
-              <li key={i} className="example" style={playing && line === i ? { outline: '2px solid var(--blue)' } : undefined}>
+              <li key={i} className="example" style={playing && line === i ? { outline: '2px solid var(--blue-text)' } : undefined}>
                 <span className="grow">
                   <span className="en" lang="en"><b>{l.name} :</b> {l.en}</span>
                   {fr && <span className="fr">{l.fr}</span>}

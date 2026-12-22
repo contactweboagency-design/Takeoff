@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useOnline } from '../engine/network';
 import { Icon } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
@@ -23,6 +24,7 @@ function batch(): MistakeEntry[] {
 /** Refait travailler les fautes du carnet : on réécrit la phrase juste, ou on la redit si c'était un problème de prononciation. */
 export function Drill({ nav }: { nav: Nav }) {
   const { auth } = useStore();
+  const online = useOnline();
   const [first] = useState(batch);
   const [queue, setQueue] = useState(first);
   const [pos, setPos] = useState(0);
@@ -113,7 +115,7 @@ export function Drill({ nav }: { nav: Nav }) {
               <SpeakButton text={m.better} label="Écouter le modèle" />
             </div>
             <p className="hint"><Icon name="bulb" size={18} /> {m.why}</p>
-            {result === null && (auth && canRecord() ? (
+            {result === null && (auth && online && canRecord() ? (
               <MicButton state={rec.state} seconds={rec.seconds} busy={busy} onToggle={rec.toggle} idleLabel="Écoute, puis dis-le" />
             ) : (
               <p className="muted small">Écoute le modèle, puis répète à voix haute.</p>

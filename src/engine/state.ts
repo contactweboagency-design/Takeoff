@@ -29,7 +29,17 @@ export interface Settings {
   voice?: string;
   /** Accent des voix (sans effet si une voix précise est choisie). */
   accent?: AccentChoice;
+  /** Objectifs de la semaine choisis par Luc. */
+  week?: WeekTargets;
   updatedAt: number;
+}
+
+/** Combien de fois par semaine : jours, leçons, séances d'oral, révisions. */
+export interface WeekTargets {
+  days: number;
+  lessons: number;
+  speak: number;
+  review: number;
 }
 
 /** Le pitch personnel (parcours VIE) : réponses aux questions + texte généré. */
@@ -89,6 +99,8 @@ export interface ProgressState extends TeacherState {
   daily?: Record<string, { score: number; total: number; updatedAt: number }>;
   documents?: { cv?: DocumentState; letter?: DocumentState; contact?: { values: Record<string, string>; updatedAt: number } };
   applications?: Record<string, Application>;
+  /** Badges gagnés (« famille:palier ») et date du premier gain. Jamais retirés. */
+  badges?: Record<string, number>;
 }
 
 export interface BestScore {
@@ -206,6 +218,11 @@ export function mergeStates(a: ProgressState, b: ProgressState): ProgressState {
     for (const id of new Set([...Object.keys(a.applications ?? {}), ...Object.keys(b.applications ?? {})])) apps[id] = pickLatest(a.applications?.[id], b.applications?.[id])!;
     out.applications = apps;
   }
+  if (a.badges || b.badges) {
+    const badges: Record<string, number> = { ...a.badges };
+    for (const [id, at] of Object.entries(b.badges ?? {})) badges[id] = Math.min(at, badges[id] ?? at);
+    out.badges = badges;
+  }
   return { ...out, ...mergeTeacher(a, b) };
 }
 
@@ -232,6 +249,7 @@ export function coerceState(raw: unknown): ProgressState {
     ...(r.daily && typeof r.daily === 'object' ? { daily: obj(r.daily) } : {}),
     ...coerceTeacher(r),
     ...(r.documents && typeof r.documents === 'object' ? { documents: obj(r.documents) } : {}),
-    ...(r.applications && typeof r.applications === 'object' ? { applications: obj(r.applications) } : {})
+    ...(r.applications && typeof r.applications === 'object' ? { applications: obj(r.applications) } : {}),
+    ...(r.badges && typeof r.badges === 'object' ? { badges: obj(r.badges) } : {})
   };
 }

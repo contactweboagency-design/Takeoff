@@ -1,6 +1,7 @@
 import { correctAnswerText } from '../components/ExerciseView';
 import { AskButton, exerciseContext } from '../components/Teacher';
 import { Icon } from '../components/Icon';
+import { Confetti, CountUp } from '../components/Celebrations';
 import { Rich } from '../components/Rich';
 import { streak } from '../engine/stats';
 import { useStore } from '../engine/store';
@@ -40,6 +41,7 @@ export function Results({
   const win = hideScoreVerdict || passed;
   return (
     <div className="page results">
+      {passed && <Confetti />}
       <div className={`trophy ${win ? '' : 'soft'}`}>
         <Icon name={win ? 'trophy' : 'target'} size={64} />
       </div>
@@ -52,7 +54,7 @@ export function Results({
             : `Il faut 80 % pour valider « ${title} ». Relis la règle et retente : tes erreurs sont aussi dans Réviser.`)}
       </p>
       <p className="score-big">
-        {score}
+        <CountUp value={score} />
         <span>&nbsp;%</span>
       </p>
       <div className="stat-grid">

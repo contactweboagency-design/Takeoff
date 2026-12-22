@@ -12,6 +12,8 @@ import {
   type Skill,
   type TestQuestion
 } from '../content/level-test';
+import { AiOffline } from '../components/Offline';
+import { useOnline } from '../engine/network';
 import { Icon, type IconName } from '../components/Icon';
 import { MicButton } from '../components/MicButton';
 import { Rich } from '../components/Rich';
@@ -45,6 +47,7 @@ interface Missed {
 
 export function Placement({ nav }: { nav: Nav }) {
   const { state, auth } = useStore();
+  const online = useOnline();
   const open = openAssessment(state);
   // Le test en cours est figé à l'ouverture de l'écran ; « Refaire » en crée un nouveau.
   const [test, setTest] = useState(() => (open ? { id: open.id, form: open.form } : { id: `t${Date.now().toString(36)}`, form: assessments(state).length }));
@@ -53,7 +56,7 @@ export function Placement({ nav }: { nav: Nav }) {
   const [skipped, setSkipped] = useState<Skill[]>([]);
 
   const here = state.assessments?.[test.id];
-  const available = (k: Skill) => (k === 'listening' ? canSpeak() : k === 'writing' ? !!auth : k === 'speaking' ? !!auth && canRecord() : true);
+  const available = (k: Skill) => (k === 'listening' ? canSpeak() : k === 'writing' ? !!auth && online : k === 'speaking' ? !!auth && online && canRecord() : true);
   const missing = missingSkills(here);
   const next = missing.find((k) => available(k) && !skipped.includes(k));
   const previous = useMemo(() => {
@@ -160,7 +163,7 @@ export function Placement({ nav }: { nav: Nav }) {
               <span className="grow">
                 <strong>{SKILL_LABEL[k]}</strong>
                 <span className="small muted">
-                  {r ? 'Fait' : ok ? PART[k].text : k === 'listening' ? "Cet appareil n'a pas de voix anglaise" : auth ? 'Micro indisponible ici' : 'Connecte-toi : corrigé par l’IA'}
+                  {r ? 'Fait' : ok ? PART[k].text : k === 'listening' ? "Cet appareil n'a pas de voix anglaise" : auth && !online ? 'Il faut internet : corrigé par l’IA' : auth ? 'Micro indisponible ici' : 'Connecte-toi : corrigé par l’IA'}
                 </span>
               </span>
               {r ? <span className="tag">{r.level ?? '< A1'}</span> : ok && <Icon name="arrow-right" size={18} />}
@@ -304,6 +307,7 @@ function Quiz({ skill, form, start, onQuit, onDone }: { skill: QuizSkill; form: 
 
 function OpenPart({ prompts, onQuit, onSkip, onDone }: { prompts: OpenPrompt[]; onQuit: () => void; onSkip: () => void; onDone: (a: SkillAssessment) => void }) {
   const { auth } = useStore();
+  const online = useOnline();
   const [pos, setPos] = useState(0);
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -380,9 +384,10 @@ function OpenPart({ prompts, onQuit, onSkip, onDone }: { prompts: OpenPrompt[]; 
           </label>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
+        <AiOffline what="cette partie du test">Reste sur cet écran si tu as déjà répondu : tu pourras continuer dès que le réseau revient.</AiOffline>
       </main>
       <footer className="session-foot">
-        <button className="btn ink wide" disabled={busy || (oral ? !text : words < 5)} onClick={next}>
+        <button className="btn ink wide" disabled={busy || !online || (oral ? !text : words < 5)} onClick={next}>
           {busy && text ? 'Évaluation en cours…' : pos + 1 < prompts.length ? 'Question suivante' : 'Terminer cette partie'}
         </button>
         <button className="btn wide" disabled={busy || rec.state === 'recording'} onClick={() => { rec.release(); onSkip(); }}>{oral ? 'Pas maintenant (je ne peux pas parler)' : 'Pas maintenant'}</button>
