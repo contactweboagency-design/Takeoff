@@ -96,3 +96,11 @@ Notifications Web Push, gratuites. Variables Vercel à ajouter (puis Redeploy) :
 - `CRON_SECRET` (facultatif) : protège `/api/push?cron=1`. Si tu le mets, ajoute le même secret dans GitHub (Settings → Secrets → Actions → `CRON_SECRET`).
 
 Envoi : Vercel Cron passe une fois par jour (18 h UTC) ; le workflow GitHub `Rappels quotidiens` passe toutes les heures pour respecter l'heure choisie. Un appareil reçoit au plus un rappel par jour, et seulement si rien n'a été fait ce jour-là. Sur iPhone : iOS 16.4+ et app installée sur l'écran d'accueil. Sinon, le bouton « Ajouter un rappel au calendrier » (fichier .ics) marche partout.
+
+## Appel vocal et accents
+
+- `src/engine/call.ts` : déroulé de l'appel (l'IA parle, on écoute, on envoie, elle répond). `callAudio.ts` : micro ; `vad.ts` : détection de fin de phrase.
+- Sur iPhone, le micro est fermé pendant que l'IA parle : tant qu'il est ouvert, iOS baisse le son de la voix.
+- Un tour de parole = une transcription + une réponse. L'offre gratuite de Groq limite le nombre de requêtes par jour et par modèle ([limites](https://console.groq.com/docs/rate-limits)) ; `api/_lib/ai.ts` bascule sur un modèle de secours quand une limite est atteinte.
+- Les accents utilisent les voix installées sur l'appareil (`src/engine/accents.ts`).
+- Nouvelle situation : l'ajouter dans `src/content/conversations.ts` (`phone: true` pour la proposer en appel).

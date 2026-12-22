@@ -3,6 +3,7 @@ import { LEVELS, UNITS } from '../content';
 import { AuthForm } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
 import { levelText, overall, skillLevels } from '../engine/assessment';
+import { ACCENT_INFO, ACCENTS, type AccentChoice } from '../engine/accents';
 import { englishVoices, speak } from '../engine/speech';
 import { accuracy, estimatedLevel, lastDays, levelProgress, streak, totalXp } from '../engine/stats';
 import { logout, resetProgress, syncNow, updateSettings, useStore } from '../engine/store';
@@ -146,6 +147,26 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
           <span className="grow">Écouter les phrases</span>
           <input className="toggle" type="checkbox" checked={state.settings.tts} onChange={(e) => updateSettings({ tts: e.target.checked })} />
         </label>
+        {state.settings.tts && (
+          <label className="setting">
+            <Icon name="globe" size={22} />
+            <span className="grow">Accent</span>
+            <select
+              value={state.settings.accent ?? ''}
+              onChange={(e) => {
+                const accent = (e.target.value || undefined) as AccentChoice | undefined;
+                updateSettings({ accent, voice: undefined });
+                speak('Hello! Welcome to Takeoff.', { accent });
+              }}
+            >
+              <option value="">Automatique</option>
+              {ACCENTS.map((a) => (
+                <option key={a} value={a}>{ACCENT_INFO[a].label}</option>
+              ))}
+              <option value="mix">Mélangé</option>
+            </select>
+          </label>
+        )}
         {state.settings.tts && voices.length > 0 && (
           <label className="setting">
             <Icon name="headphones" size={22} />
@@ -154,7 +175,7 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
               value={state.settings.voice ?? ''}
               onChange={(e) => {
                 const voice = e.target.value || undefined;
-                updateSettings({ voice });
+                updateSettings({ voice, accent: undefined });
                 speak('Hello! Welcome to Takeoff.', { voice });
               }}
             >

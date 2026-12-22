@@ -1,5 +1,6 @@
 import type { Level } from '../content/types';
 import { coerceTeacher, mergeTeacher, type TeacherState } from './teacher-state.js';
+import type { AccentChoice } from './accents';
 import type { DocumentFeedback } from './coach';
 
 /** Progression d'une unité. */
@@ -26,6 +27,8 @@ export interface Settings {
   dailyGoal: number;
   tts: boolean;
   voice?: string;
+  /** Accent des voix (sans effet si une voix précise est choisie). */
+  accent?: AccentChoice;
   updatedAt: number;
 }
 

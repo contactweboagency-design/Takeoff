@@ -35,6 +35,11 @@ const PATHS = {
   "game": "<rect x=\"2.5\" y=\"7\" width=\"19\" height=\"11\" rx=\"5.5\" fill=\"#C8F04B\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><path d=\"M15.5 11.5h.01M18 13.5h.01\" stroke-width=\"2.8\"/>",
   "timer": "<circle cx=\"12\" cy=\"13.5\" r=\"7.5\" fill=\"#FFB03A\"/><path d=\"M12 13.5V10\"/><path d=\"M10 2.5h4\"/><path d=\"M12 2.5V6\"/>",
   "story": "<path d=\"M6 3h9l4 4v14H6z\" fill=\"#C8F04B\"/><path d=\"M15 3v4h4\"/><path d=\"M9 12h7M9 15.5h7M9 8.5h3\"/>",
+  "phone": "<path d=\"M6.5 3.5h3l1.5 4-2 1.6a12 12 0 0 0 5.9 5.9l1.6-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z\" fill=\"#C8F04B\"/>",
+  "hangup": "<g transform=\"rotate(135 12 12)\"><path d=\"M6.5 3.5h3l1.5 4-2 1.6a12 12 0 0 0 5.9 5.9l1.6-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z\"/></g>",
+  "pause": "<path d=\"M9 5.5v13M15 5.5v13\" stroke-width=\"3\"/>",
+  "captions": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M7 11h4M14 11h3M7 15h7M17 15h.01\"/>",
+  "slow": "<path d=\"M4 17a8 8 0 1 1 16 0\"/><path d=\"m12 17-4-4\"/><circle cx=\"12\" cy=\"17\" r=\"1.5\" fill=\"currentColor\"/>",
 } as const;
 
 export type IconName = keyof typeof PATHS;

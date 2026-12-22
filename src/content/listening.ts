@@ -1,3 +1,5 @@
+import type { Accent } from '../engine/accents';
+import { ACCENT_DIALOGUES } from './accents.js';
 import type { Example, Level } from './types';
 
 /**
@@ -34,6 +36,8 @@ export interface Dialogue {
   level: Level;
   title: string;
   subtitle: string;
+  /** Accent de chaque personnage (sinon, les voix du profil). */
+  accents?: { A: Accent; B: Accent };
   lines: DialogueLine[];
   questions: DialogueQuestion[];
 }
@@ -174,4 +178,4 @@ export const DIALOGUES: Dialogue[] = [
 ];
 
 export const DICTATION_BY_ID: Record<string, DictationSet> = Object.fromEntries(DICTATIONS.map((d) => [d.id, d]));
-export const DIALOGUE_BY_ID: Record<string, Dialogue> = Object.fromEntries(DIALOGUES.map((d) => [d.id, d]));
+export const DIALOGUE_BY_ID: Record<string, Dialogue> = Object.fromEntries([...DIALOGUES, ...ACCENT_DIALOGUES].map((d) => [d.id, d]));
