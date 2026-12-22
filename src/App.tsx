@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Home } from './screens/Home';
 import { Memo } from './screens/Memo';
 import { Placement } from './screens/Placement';
@@ -27,6 +27,9 @@ import { ReadingList, Reader } from './screens/Reader';
 import { SoundScreen } from './screens/Pronunciation';
 import { Daily } from './screens/Daily';
 import { Match, MatchGame } from './screens/Match';
+import { Checkpoint } from './screens/Checkpoint';
+import { SerialScreen, Serials } from './screens/Serials';
+import { PodcastScreen, Podcasts } from './screens/Podcasts';
 import { Coach } from './screens/Coach';
 import { Drill } from './screens/Drill';
 import { TeacherSheet } from './components/Teacher';
@@ -39,6 +42,11 @@ import { Celebrations } from './components/Celebrations';
 import { OfflineBar } from './components/Offline';
 import { dueCards } from './engine/srs';
 import { getSnapshot, useStore } from './engine/store';
+
+// Le TOEIC pèse lourd et ne sert pas à chaque visite : chargé à part.
+const Toeic = lazy(() => import('./screens/Toeic').then((m) => ({ default: m.Toeic })));
+const ToeicPart = lazy(() => import('./screens/Toeic').then((m) => ({ default: m.ToeicPart })));
+const ToeicExam = lazy(() => import('./screens/Toeic').then((m) => ({ default: m.ToeicExam })));
 
 export type Route =
   | { name: 'home' }
@@ -74,6 +82,14 @@ export type Route =
   | { name: 'daily' }
   | { name: 'match' }
   | { name: 'play'; id: string }
+  | { name: 'checkpoint'; id: string }
+  | { name: 'serials' }
+  | { name: 'serial'; id: string }
+  | { name: 'podcasts' }
+  | { name: 'podcast'; id: string }
+  | { name: 'toeic' }
+  | { name: 'toeic-part'; id: string }
+  | { name: 'toeic-exam'; id: string }
   | { name: 'coach'; id: string }
   | { name: 'drill' }
   | { name: 'documents' }
@@ -82,7 +98,7 @@ export type Route =
   | { name: 'applications' }
   | { name: 'application'; id: string };
 
-const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'coach', 'call', 'accent', 'country', 'application'] as const;
+const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'coach', 'call', 'accent', 'country', 'application', 'checkpoint', 'serial', 'podcast', 'toeic-part', 'toeic-exam'] as const;
 type WithId = Extract<Route, { id: string }>;
 const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
@@ -109,6 +125,11 @@ function parse(hash: string): Route {
     case 'read':
     case 'sound':
     case 'play':
+    case 'checkpoint':
+    case 'serial':
+    case 'podcast':
+    case 'toeic-part':
+    case 'toeic-exam':
     case 'space':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'home' };
     case 'coach':
@@ -121,6 +142,9 @@ function parse(hash: string): Route {
     case 'documents':
     case 'countries':
     case 'applications':
+    case 'serials':
+    case 'podcasts':
+    case 'toeic':
     case 'calls':
     case 'guess':
     case 'grammar':
@@ -197,7 +221,7 @@ export function App() {
   }
 
   const due = dueCards(state.srs).length + dueMistakes(state.mistakes).length;
-  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application'];
+  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application', 'checkpoint', 'serials', 'serial', 'podcasts', 'podcast', 'toeic', 'toeic-part', 'toeic-exam'];
   const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && route.name === 'stats') || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
 
   return (
@@ -235,6 +259,16 @@ export function App() {
         {route.name === 'daily' && <Daily nav={nav} />}
         {route.name === 'match' && <Match nav={nav} />}
         {route.name === 'play' && <MatchGame id={route.id} nav={nav} />}
+        {route.name === 'checkpoint' && <Checkpoint id={route.id} nav={nav} />}
+        {route.name === 'serials' && <Serials nav={nav} />}
+        {route.name === 'serial' && <SerialScreen id={route.id} nav={nav} />}
+        {route.name === 'podcasts' && <Podcasts nav={nav} />}
+        {route.name === 'podcast' && <PodcastScreen id={route.id} nav={nav} />}
+        <Suspense fallback={<div className="page"><p className="muted">Chargement…</p></div>}>
+          {route.name === 'toeic' && <Toeic nav={nav} />}
+          {route.name === 'toeic-part' && <ToeicPart id={route.id} nav={nav} />}
+          {route.name === 'toeic-exam' && <ToeicExam id={route.id} nav={nav} />}
+        </Suspense>
         {route.name === 'coach' && <Coach tab={route.id} nav={nav} />}
         {route.name === 'drill' && <Drill nav={nav} />}
         {route.name === 'documents' && <Documents nav={nav} />}

@@ -3,6 +3,7 @@ import { SCENARIOS } from '../content/conversations.js';
 import { CEFR, type Cefr, type Skill } from '../content/level-test.js';
 import { TRACKS } from '../content/library.js';
 import { DIALOGUES, DICTATIONS } from '../content/listening.js';
+import { PODCASTS } from '../content/podcasts.js';
 import { READINGS } from '../content/reading.js';
 import { SPEAKING_SETS } from '../content/speaking.js';
 import { WRITING_TASKS } from '../content/writing.js';
@@ -114,7 +115,12 @@ export function kindOfKey(key: string): TaskKind | null {
     }
     case 'dictation':
     case 'dialogue':
+    case 'podcast':
       return 'listening';
+    case 'bilan':
+      return 'grammar';
+    case 'toeic':
+      return /^part[1-4]$/.test(id) ? 'listening' : 'reading';
     case 'oral':
       return 'speaking';
     case 'chat':
@@ -200,11 +206,13 @@ function options(s: ProgressState, kind: TaskKind, phase: PhaseId): Option[] {
       return (phase === 'ready' ? [...life, ...undone(s, VIE_UNITS)] : [...undone(s, VIE_UNITS), ...life]).map(unitOption);
     }
     case 'reading':
-      return READINGS.map((r) => ({ key: `unit:${r.unit.id}`, title: r.title, level: r.level, route: { name: 'read', id: r.id } }));
+      // Une histoire se lit dans l'ordre : on ne propose un épisode que si les précédents sont lus.
+      return READINGS.filter((r, i) => !r.serial || !READINGS.slice(0, i).some((x) => x.serial === r.serial && !isCompleted(s, x.unit.id))).map((r) => ({ key: `unit:${r.unit.id}`, title: r.title, level: r.level, route: { name: 'read', id: r.id } }));
     case 'listening':
       return [
         ...DICTATIONS.map((d) => ({ key: `dictation:${d.id}`, title: `Dictée : ${d.title}`, level: d.level, route: { name: 'dictation', id: d.id } })),
-        ...DIALOGUES.map((d) => ({ key: `dialogue:${d.id}`, title: `Dialogue : ${d.title}`, level: d.level, route: { name: 'dialogue', id: d.id } }))
+        ...DIALOGUES.map((d) => ({ key: `dialogue:${d.id}`, title: `Dialogue : ${d.title}`, level: d.level, route: { name: 'dialogue', id: d.id } })),
+        ...PODCASTS.map((p) => ({ key: `podcast:${p.id}`, title: `Podcast : ${p.title}`, level: p.level, route: { name: 'podcast', id: p.id } }))
       ];
     case 'speaking':
       return SPEAKING_SETS.map((x) => ({ key: `oral:${x.id}`, title: x.title, level: x.level, route: { name: 'oral', id: x.id } }));

@@ -33,6 +33,8 @@ function goalOfKey(key: string): GoalId | null {
     case 'dialogue':
     case 'write':
     case 'podcast':
+    case 'bilan':
+    case 'toeic':
       return 'lessons';
     case 'oral':
     case 'chat':

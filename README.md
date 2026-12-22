@@ -1,12 +1,12 @@
 # Takeoff ✈️
 
 App perso (type Duolingo) pour apprendre l'anglais avec des **explications en français**.
-V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communication.
+V1 : la **grammaire**, de A1 à C1, avec un objectif VIE en marketing / communication.
 
 ## Ce que fait la V1
 
 - **Test de niveau** (6 compétences, A1 → C1) qui débloque les unités de ton niveau et règle le programme du jour.
-- **25 unités de grammaire** (≈ 270 exercices) : leçon en français, exemples, « pièges pour les francophones ».
+- **53 unités de grammaire**, du A1 au C1 (12 exercices + une « Série 2 » pour les plus anciennes) : leçon en français, exemples, « pièges pour les francophones ».
 - 4 types d'exercices : **QCM**, **texte à trous**, **traduction** FR → EN, **remettre les mots dans l'ordre**.
 - Après chaque erreur : la bonne réponse, **pourquoi**, et le rappel de la règle. Les questions ratées reviennent en fin de séance.
 - **Révision espacée** (Leitner : 1, 3, 7, 16, 35 jours) de toutes les erreurs.
@@ -24,6 +24,14 @@ V1 : la **grammaire**, de A1 à B2, avec un objectif VIE en marketing / communic
 - Sans micro (ou dans le métro) : on peut écrire sa réponse à la place.
 - Configuration : variable `GROQ_API_KEY` sur Vercel (clé gratuite sur console.groq.com). Il faut être connecté à son compte pour utiliser l'IA.
 - Le fournisseur est isolé dans `api/_lib/ai.ts`. Pour changer (OpenAI, Mistral, OpenRouter… tout service compatible OpenAI) : `AI_BASE_URL` + `AI_API_KEY`, et éventuellement `AI_STT_MODEL` / `AI_CHAT_MODEL`.
+
+## Bilans, histoires, podcasts et TOEIC
+
+- **Bilan de fin de niveau** (Grammaire → bas de chaque niveau) : 24 questions sans correction pendant l'épreuve. 80 % ouvre le niveau suivant. Les erreurs partent dans les révisions. Contenu : `src/content/checkpoints.ts`.
+- **Histoires à épisodes** (`serials.ts`) et **podcasts** (`podcasts.ts`) : espace « Lire et écouter ». Les podcasts sont lus par la voix du navigateur.
+- **TOEIC Listening & Reading** (`src/content/toeic/`, chargé à la demande) : entraînement aux 7 parties et 2 examens blancs de 90 questions (25 + 37 min, durée de la version courte). Questions originales. La note sur 990 est une **estimation** : ETS ne publie pas son barème.
+- **Série 2** (`grammar-extra.ts`) : exercices en plus, identifiants `unité#x1`, `#x2`… Ajoute les nouveaux **en fin de liste**.
+- Scores gardés dans `state.games` : `bilan:A1`, `serie2:<unité>`, `podcast:<id>`, `toeic:<examen>`, `toeic:part<N>`.
 
 ## Explorer : vocabulaire, phrases clés, pratique réelle et jeux
 
@@ -84,7 +92,7 @@ npm run build
 
 ## Ajouter du contenu
 
-Les unités sont dans `src/content/a1.ts`, `a2.ts`, `b1.ts`, `b2.ts`. L'identifiant d'un exercice dépend de sa position :
+Les unités sont dans `src/content/a1.ts`, `a2.ts`, `b1.ts`, `b2.ts`, `c1.ts`, `grammar-plus.ts`, `grammar-next.ts`. L'identifiant d'un exercice dépend de sa position :
 ajoute les nouveaux exercices **à la fin** d'une unité pour ne pas mélanger les révisions. `npm test` vérifie chaque exercice.
 
 ## Prévu ensuite (architecture prête)

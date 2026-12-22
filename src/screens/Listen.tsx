@@ -430,7 +430,7 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
       {showText && (
         <ul className="examples">
           {d.lines.map((l, i) => (
-            <li key={i} className="example" style={playing === i ? { outline: '2px solid var(--blue)' } : undefined}>
+            <li key={i} className="example" style={playing === i ? { outline: '2px solid var(--blue-text)' } : undefined}>
               <span className="grow">
                 <span className="en">
                   <b>{l.name} :</b> {l.en}

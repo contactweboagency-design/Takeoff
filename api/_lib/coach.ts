@@ -5,7 +5,7 @@ import type { CallReply, CoachError, ConversationReply, Debrief, ErrorKind, Spea
 import type { AiProvider, ChatMessage } from './ai.js';
 import { parseModelJson } from './ai.js';
 
-const LEVEL_FR: Record<Level, string> = { A1: 'débutant (A1)', A2: 'élémentaire (A2)', B1: 'intermédiaire (B1)', B2: 'avancé (B2)' };
+const LEVEL_FR: Record<Level, string> = { A1: 'débutant (A1)', A2: 'élémentaire (A2)', B1: 'intermédiaire (B1)', B2: 'avancé (B2)', C1: 'autonome (C1)' };
 const KINDS: ErrorKind[] = ['grammaire', 'vocabulaire', 'ordre', 'oubli', 'prononciation'];
 
 const str = (v: unknown, max = 600) => (typeof v === 'string' ? v.trim().slice(0, max) : '');

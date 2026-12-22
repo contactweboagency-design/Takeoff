@@ -28,6 +28,11 @@ describe('semaine', () => {
     expect(weekWon({ ...s, settings: { ...s.settings, week: { days: 3, lessons: 3, speak: 1, review: 2 } } }, w)).toBe(true);
   });
 
+  it('podcasts, bilans et TOEIC comptent comme des leçons', () => {
+    const s = state({ activity: { '2026-12-21': { 'podcast:pod-morning': 1, 'bilan:A1': 1, 'toeic:part5': 1, 'toeic:mock1': 1 } } });
+    expect(weekStats(s, '2026-12-21').goals).toMatchObject({ lessons: 4, speak: 0, review: 0 });
+  });
+
   it('chaque objectif par défaut est atteignable', () => {
     for (const g of GOALS) expect(g.max).toBeGreaterThan(1);
   });
