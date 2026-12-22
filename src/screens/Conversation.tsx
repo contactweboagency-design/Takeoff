@@ -9,7 +9,7 @@ import type { CoachError, Debrief, Turn } from '../engine/coach';
 import { canCall } from '../engine/callAudio';
 import { canRecord, useRecorder } from '../engine/recorder';
 import { speak } from '../engine/speech';
-import { recordPractice, useStore } from '../engine/store';
+import { logActivity, recordMistakes, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 interface Bubble {
@@ -91,6 +91,8 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
     try {
       const r = await api.debrief(auth.token, { scenario: scenario.id, level, history: history() });
       setDebrief(r.debrief);
+      recordMistakes(r.debrief.errors, 'conversation');
+      logActivity(`chat:${scenario.id}`);
       const gained = userTurns >= 3 ? XP_CHAT : 10;
       recordPractice(r.debrief.score >= 60, gained);
     } catch (e) {

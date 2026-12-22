@@ -9,7 +9,7 @@ import { CallMic, canCall } from '../engine/callAudio';
 import type { Debrief } from '../engine/coach';
 import { micErrorMessage } from '../engine/recorder';
 import { say, unlockSpeech } from '../engine/speech';
-import { recordPractice, useStore } from '../engine/store';
+import { logActivity, recordMistakes, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 const XP_CALL = 40;
@@ -107,6 +107,8 @@ function CallScreen({ scenario, nav }: { scenario: Scenario; nav: Nav }) {
     try {
       const r = await api.debrief(auth.token, { scenario: scenario.id, level, history });
       setDebrief(r.debrief);
+      recordMistakes(r.debrief.errors, 'conversation');
+      logActivity(`chat:${scenario.id}`);
       recordPractice(r.debrief.score >= 60, turns >= 3 ? XP_CALL : 10);
     } catch (e) {
       setDebriefError((e as Error).message);

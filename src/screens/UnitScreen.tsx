@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { trackOf, UNIT_BY_ID } from '../content';
 import { trackOfUnit } from '../content/library';
 import { WordList } from '../components/WordList';
+import { AskButton } from '../components/Teacher';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -99,6 +100,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
       <div className="card raised rule-card">
         <span className="eyebrow">L'essentiel</span>
         <Rich text={unit.rule} className="rule" />
+        <AskButton context={{ title: unit.title, text: `Leçon : ${unit.title} (${unit.subtitle})\nRègle : ${unit.rule}` }} />
       </div>
 
       {unit.lesson.map((sec, i) => (

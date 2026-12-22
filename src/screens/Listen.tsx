@@ -5,7 +5,8 @@ import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { isAccepted, normalize } from '../engine/check';
 import { canSpeak, speak, speakLines } from '../engine/speech';
-import { recordPractice, useStore } from '../engine/store';
+import { AskButton } from '../components/Teacher';
+import { logActivity, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { AccentPicker } from '../components/AccentPicker';
 import { ACCENT_GUIDES } from '../content/accents';
@@ -209,6 +210,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
   const next = () => {
     if (pos + 1 >= set.items.length) {
       saveBest(set.id, Math.round(((score) / set.items.length) * 100));
+      logActivity(`dictation:${set.id}`);
       setDone(true);
     } else {
       setPos(pos + 1);
@@ -300,6 +302,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
             </p>
             <p className="small muted">{item.fr}</p>
             {!checked && <p className="small">Les mots soulignés sont ceux que tu as ratés ou mal écrits. Réécoute en lisant la phrase.</p>}
+            <AskButton context={{ title: item.en, text: `Dictée. Phrase lue : ${item.en} (${item.fr})\nCe que Luc a écrit : ${text || '(rien)'}` }} />
             <div className="fb-actions">
               <button className="btn" onClick={() => speak(item.en, { voice: state.settings.voice, rate: 0.8 })}>
                 <Icon name="speaker" size={20} /> Réécouter
@@ -341,6 +344,7 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
     setShowText(true);
     const pct = Math.round((score / d.questions.length) * 100);
     saveBest(d.id, pct);
+    logActivity(`dialogue:${d.id}`);
     recordPractice(pct >= 67, score * XP_ITEM);
   };
 

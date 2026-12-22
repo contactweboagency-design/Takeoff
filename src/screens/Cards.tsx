@@ -4,7 +4,7 @@ import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { cardById, deckSession, deckStats, DECK_BY_ID, DECKS, dueFlashIds } from '../engine/decks';
 import { speak } from '../engine/speech';
-import { getSnapshot, recordFlash, useStore } from '../engine/store';
+import { getSnapshot, logActivity, recordFlash, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 /** Liste des paquets de cartes mémoire. */
@@ -119,6 +119,7 @@ export function DeckSession({ id, nav }: { id: string; nav: Nav }) {
     // Pas encore su : on la remontre en fin de séance (une seule fois).
     if (!knew && first) setQueue((q) => [...q, cardId]);
     setFlipped(false);
+    if (pos + 1 >= queue.length && (knew || !first)) logActivity('cards');
     setPos((p) => p + 1);
   };
 
