@@ -1,3 +1,4 @@
+import { stopSpeech } from './speech';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Enregistrement du micro (MediaRecorder). Marche sur Safari iPhone (audio/mp4),
@@ -76,7 +77,7 @@ export function useRecorder(onDone: (r: Recording) => void, onError: (msg: strin
         streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       }
       // Coupe une éventuelle lecture vocale en cours.
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       const type = pickType();
       const rec = new MediaRecorder(streamRef.current, type ? { mimeType: type } : undefined);
       chunks.current = [];

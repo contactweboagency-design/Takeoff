@@ -31,7 +31,19 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         // Notifications des rappels quotidiens
         importScripts: ['push-sw.js'],
-        runtimeCaching: []
+        runtimeCaching: [
+          {
+            // Phrases enregistrées : gardées dès la première écoute. Safari les demande par morceaux (rangeRequests).
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/voice/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'voice',
+              rangeRequests: true,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 3000, purgeOnQuotaError: true }
+            }
+          }
+        ]
       }
     })
   ]

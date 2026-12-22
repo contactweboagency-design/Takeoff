@@ -4,7 +4,7 @@ import { LEVELS } from '../content/types';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { isAccepted, normalize } from '../engine/check';
-import { canSpeak, speak, speakLines } from '../engine/speech';
+import { canSpeak, speak, speakLines, stopSpeech } from '../engine/speech';
 import { AskButton } from '../components/Teacher';
 import { logActivity, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
@@ -223,7 +223,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
   return (
     <div className="session">
       <header className="session-top">
-        <button className="icon-btn bare" onClick={() => { window.speechSynthesis?.cancel(); nav({ name: 'listen' }); }} aria-label="Quitter">
+        <button className="icon-btn bare" onClick={() => { stopSpeech(); nav({ name: 'listen' }); }} aria-label="Quitter">
           <Icon name="close" size={26} />
         </button>
         <div className="bar">

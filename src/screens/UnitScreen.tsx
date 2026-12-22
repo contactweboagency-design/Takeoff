@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { trackOf, UNIT_BY_ID } from '../content';
 import { trackOfUnit } from '../content/library';
 import { WordList } from '../components/WordList';
@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { Stars } from '../components/UnitCard';
+import { prepareSpeech } from '../engine/speech';
 import { isUnlocked, stars } from '../engine/stats';
 import { recordGame, recordUnitResult, useStore } from '../engine/store';
 import type { Nav } from '../App';
@@ -21,6 +22,10 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const [run, setRun] = useState(0);
   // Série 2 : les exercices « Pour aller plus loin »
   const [extra, setExtra] = useState(false);
+
+  useEffect(() => {
+    if (unit && state.settings.tts) prepareSpeech(unit.lesson.flatMap((l) => l.examples?.map((e) => e.en) ?? []));
+  }, [unit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!unit) return <div className="page"><p>Unité introuvable.</p></div>;
   const unlocked = isUnlocked(state, unit);

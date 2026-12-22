@@ -23,7 +23,7 @@ import { assessments, levelText, missingSkills, nextBlockLevel, openAssessment, 
 import { shuffle } from '../engine/check';
 import type { SkillAssessment } from '../engine/coach';
 import { canRecord, useRecorder } from '../engine/recorder';
-import { canSpeak, speak } from '../engine/speech';
+import { canSpeak, speak, stopSpeech } from '../engine/speech';
 import { recordMistakes, recordSkill, useStore } from '../engine/store';
 import type { SkillResult } from '../engine/teacher-state';
 import type { Nav } from '../App';
@@ -223,7 +223,7 @@ function Quiz({ skill, form, start, onQuit, onDone }: { skill: QuizSkill; form: 
   const order = useMemo(() => shuffle(q.options.map((_, i) => i)), [q]);
 
   useEffect(() => setPlays(0), [q]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeech(), []);
 
   const play = () => {
     if (!q.audio || plays >= MAX_PLAYS) return;
@@ -232,7 +232,7 @@ function Quiz({ skill, form, start, onQuit, onDone }: { skill: QuizSkill; form: 
   };
 
   const answer = (choice: number | null) => {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     const ok = choice === 0;
     const total = good + (ok ? 1 : 0);
     const wrong = ok ? missed : [...missed, { q, level }];

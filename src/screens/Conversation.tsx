@@ -10,7 +10,7 @@ import { api } from '../engine/api';
 import type { CoachError, Debrief, Turn } from '../engine/coach';
 import { canCall } from '../engine/callAudio';
 import { canRecord, useRecorder } from '../engine/recorder';
-import { speak } from '../engine/speech';
+import { speak, stopSpeech } from '../engine/speech';
 import { logActivity, recordMistakes, recordPractice, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
@@ -89,7 +89,7 @@ export function Conversation({ id, nav }: { id: string; nav: Nav }) {
     }
     setEnding(true);
     setError(null);
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     rec.release();
     try {
       const r = await api.debrief(auth.token, { scenario: scenario.id, level, history: history() });
