@@ -74,6 +74,7 @@ Le type `ModuleId` prévoit déjà `listening`, `speaking`, `conversation`, `vie
 
 - 🎧 Écoute : dictées et compréhension avec la synthèse vocale (déjà branchée).
 - ✈️ Parcours VIE marketing : vocabulaire pro, e-mails, entretien, pitch.
+- 🧳 Candidater : CV et lettre en anglais corrigés par l'IA (une correction = un appel), export PDF, comparateur de pays (`src/content/countries.ts`, à revérifier chaque trimestre), suivi des candidatures.
 
 ## Rappels quotidiens (V2)
 
