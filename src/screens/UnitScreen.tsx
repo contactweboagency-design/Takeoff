@@ -7,7 +7,7 @@ import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { Stars } from '../components/UnitCard';
 import { isUnlocked, stars } from '../engine/stats';
-import { recordUnitResult, useStore } from '../engine/store';
+import { recordGame, recordUnitResult, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { Results } from './Results';
 import { Session, type SessionResult } from './Session';
@@ -18,6 +18,8 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const [phase, setPhase] = useState<'lesson' | 'practice' | 'results'>(startPractice ? 'practice' : 'lesson');
   const [result, setResult] = useState<SessionResult | null>(null);
   const [run, setRun] = useState(0);
+  // Série 2 : les exercices « Pour aller plus loin »
+  const [extra, setExtra] = useState(false);
 
   if (!unit) return <div className="page"><p>Unité introuvable.</p></div>;
   const unlocked = isUnlocked(state, unit);
@@ -28,18 +30,26 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const nextUnit = track[idx + 1];
   const back = () => nav(isVie ? { name: 'vie' } : lib ? { name: 'track', id: lib.id } : { name: 'grammar' });
   const progress = state.units[unit.id];
+  const extraKey = `serie2:${unit.id}`;
+  const extraBest = state.games?.[extraKey]?.best;
+  const start = (second: boolean) => {
+    setExtra(second);
+    setRun((r) => r + 1);
+    setPhase('practice');
+  };
 
   if (phase === 'practice') {
     return (
       <Session
         key={run}
-        exercises={unit.exercises}
+        exercises={extra && unit.more ? unit.more : unit.exercises}
         mode="unit"
-        title={unit.title}
+        title={extra ? `${unit.title} · série 2` : unit.title}
         onQuit={() => setPhase('lesson')}
         onFinish={(r) => {
           const score = Math.round((r.correct / r.total) * 100);
-          recordUnitResult(unit.id, score);
+          if (extra) recordGame(extraKey, score);
+          else recordUnitResult(unit.id, score);
           setResult(r);
           setPhase('results');
         }}
@@ -53,10 +63,13 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
       <Results
         result={result}
         title={unit.title}
+        heading={extra ? (passed ? 'Série 2 réussie !' : 'Encore un effort !') : undefined}
+        lead={extra ? (passed ? 'Tu maîtrises vraiment cette règle.' : 'Cette série est plus dure. Relis la leçon et retente.') : undefined}
         passMessage={nextUnit ? (isVie || lib ? `${unit.title} est validé. Passe à « ${nextUnit.title} ».` : `${unit.title} est validé. L'unité ${idx + 2} est ouverte.`) : isVie ? 'Tu as terminé le vocabulaire du parcours VIE !' : lib ? `Tu as terminé « ${lib.title} » !` : 'Tu as terminé tout le parcours de grammaire !'}
         actions={[
           ...(passed && nextUnit ? [{ label: 'Unité suivante', primary: true, onClick: () => nav({ name: 'unit', id: nextUnit.id }) }] : []),
-          { label: 'Recommencer', primary: !passed, onClick: () => { setRun((r) => r + 1); setPhase('practice'); } },
+          ...(passed && !extra && unit.more ? [{ label: `Série 2 · ${unit.more.length} exercices de plus`, onClick: () => start(true) }] : []),
+          { label: 'Recommencer', primary: !passed, onClick: () => start(extra) },
           { label: 'Relire la leçon', onClick: () => setPhase('lesson') },
           { label: 'Retour au parcours', onClick: back }
         ]}
@@ -148,8 +161,21 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
         </button>
       )}
 
+      {unit.more && (
+        <button className="card quick" disabled={!unlocked} onClick={() => start(true)}>
+          <span className="tile" style={{ background: 'var(--blue)', color: '#fff' }}>
+            <Icon name="target" size={26} />
+          </span>
+          <span className="grow">
+            <strong>Série 2 : pour aller plus loin</strong>
+            <span className="muted small">{unit.more.length} exercices de plus, un cran au-dessus</span>
+          </span>
+          {extraBest !== undefined ? <span className="tag soft">{extraBest} %</span> : <Icon name="arrow-right" size={22} />}
+        </button>
+      )}
+
       <div className="sticky-cta">
-        <button className="btn signature wide" disabled={!unlocked} onClick={() => setPhase('practice')}>
+        <button className="btn signature wide" disabled={!unlocked} onClick={() => start(false)}>
           Commencer · {unit.exercises.length} exercices
         </button>
       </div>

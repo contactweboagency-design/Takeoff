@@ -4,7 +4,7 @@ import type { Exercise, Level, LessonSection, ModuleId, Unit, Word } from './typ
 // L'identifiant d'un exercice = id de l'unité + position. N'ajoute de
 // nouveaux exercices qu'à la FIN d'une unité pour garder les révisions.
 
-type Draft =
+export type Draft =
   | { type: 'mcq'; prompt: string; options: string[]; answer: number; explain: string }
   | { type: 'fill'; sentence: string; answers: string[]; explain: string; hint?: string }
   | { type: 'translate'; fr: string; answers: string[]; explain: string }

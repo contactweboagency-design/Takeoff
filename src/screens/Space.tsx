@@ -1,6 +1,8 @@
 import { DIALOGUES, DICTATIONS } from '../content/listening';
 import { TRACK_BY_ID, TRACKS, type Track } from '../content/library';
 import { READINGS } from '../content/reading';
+import { PODCASTS } from '../content/podcasts';
+import { SERIAL_READINGS, SERIALS } from '../content/serials';
 import { Icon, type IconName } from '../components/Icon';
 import { ALL_CARDS, dueFlashIds } from '../engine/decks';
 import { dayKey } from '../engine/date';
@@ -46,6 +48,15 @@ const readCount = (s: ProgressState, kind: 'story' | 'web') => {
   return done ? `${done}/${list.length}` : undefined;
 };
 
+const serialCount = (s: ProgressState) => {
+  const done = SERIAL_READINGS.filter((r) => isCompleted(s, r.unit.id)).length;
+  return done ? `${done}/${SERIAL_READINGS.length}` : undefined;
+};
+const podcastCount = (s: ProgressState) => {
+  const done = PODCASTS.filter((p) => s.games?.[`podcast:${p.id}`]).length;
+  return done ? `${done}/${PODCASTS.length}` : undefined;
+};
+
 export const SPACES: Record<SpaceId, SpaceDef> = {
   vocab: {
     title: 'Vocabulaire',
@@ -71,7 +82,10 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
     items: (s) => [
       { key: 'listen', title: 'Dictées et dialogues', subtitle: `${DICTATIONS.length} dictées · ${DIALOGUES.length} mini-dialogues`, icon: 'headphones', color: 'var(--lime)', route: { name: 'listen' } },
       { key: 'stories', title: 'Mini-histoires', subtitle: 'Lire en anglais facile, les mots expliqués au toucher', icon: 'story', color: 'var(--amber)', route: { name: 'stories' }, badge: readCount(s, 'story') },
-      { key: 'web', title: 'Anglais du web', subtitle: 'Posts LinkedIn, pubs, offre VIE, newsletter, article', icon: 'globe', color: 'var(--blue)', route: { name: 'web' }, badge: readCount(s, 'web') }
+      { key: 'serials', title: 'Histoires à épisodes', subtitle: `${SERIALS.length} histoires, ${SERIAL_READINGS.length} épisodes à suivre`, icon: 'book', color: 'var(--lime)', route: { name: 'serials' }, badge: serialCount(s) },
+      { key: 'podcasts', title: 'Podcasts', subtitle: `${PODCASTS.length} émissions du A1 au C1, avec transcription`, icon: 'mic', color: 'var(--amber)', route: { name: 'podcasts' }, badge: podcastCount(s) },
+      { key: 'web', title: 'Anglais du web', subtitle: 'Posts LinkedIn, pubs, offre VIE, newsletter, article', icon: 'globe', color: 'var(--blue)', route: { name: 'web' }, badge: readCount(s, 'web') },
+      { key: 'toeic', title: 'Préparation TOEIC', subtitle: 'Les 7 parties expliquées et 2 examens blancs chronométrés', icon: 'timer', color: 'var(--vermillon)', route: { name: 'toeic' } }
     ]
   },
   abroad: {

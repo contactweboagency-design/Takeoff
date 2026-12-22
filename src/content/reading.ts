@@ -1,48 +1,13 @@
-import { fill, mcq, unit } from './build.js';
-import type { Level, Unit } from './types';
+import { fill, mcq } from './build.js';
+import { reading, type Reading } from './reading-build.js';
+import { SERIAL_READINGS } from './serials.js';
+import type { Unit } from './types';
+
+export type { Gloss, Reading } from './reading-build.js';
 
 // Lecture : mini-histoires en anglais facile et « anglais du web » (posts, pubs, articles, offres).
 // Les mots du glossaire sont soulignés : on les touche pour voir l'explication.
 // Les questions deviennent une unité (id « read-… ») : ajoute les nouvelles questions EN FIN de liste.
-
-export interface Gloss {
-  fr: string;
-  note?: string;
-}
-
-export interface Reading {
-  id: string;
-  kind: 'story' | 'web';
-  level: Level;
-  title: string;
-  subtitle: string;
-  emoji: string;
-  /** Type de texte (pour l'anglais du web) : post LinkedIn, pub, article… */
-  source?: string;
-  paragraphs: string[];
-  /** Clé = mot ou expression tel qu'il apparaît (insensible à la casse). */
-  glossary: Record<string, Gloss>;
-  unit: Unit;
-}
-
-type Draft = ReturnType<typeof mcq>;
-
-function reading(def: Omit<Reading, 'unit'> & { summary: string; questions: Draft[] }): Reading {
-  const { summary, questions, ...rest } = def;
-  return {
-    ...rest,
-    unit: unit({
-      id: `read-${def.id}`,
-      module: 'reading',
-      level: def.level,
-      title: def.title,
-      subtitle: def.subtitle,
-      rule: summary,
-      lesson: [{ text: def.paragraphs.join('\n\n') }],
-      exercises: questions
-    })
-  };
-}
 
 export const STORIES: Reading[] = [
   reading({
@@ -546,6 +511,6 @@ export const WEB_TEXTS: Reading[] = [
   })
 ];
 
-export const READINGS: Reading[] = [...STORIES, ...WEB_TEXTS];
+export const READINGS: Reading[] = [...STORIES, ...WEB_TEXTS, ...SERIAL_READINGS];
 export const READING_BY_ID: Record<string, Reading> = Object.fromEntries(READINGS.map((r) => [r.id, r]));
 export const READING_UNITS: Unit[] = READINGS.map((r) => r.unit);

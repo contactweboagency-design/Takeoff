@@ -97,8 +97,8 @@ describe('progression', () => {
     expect(streak(s, today)).toBe(2);
   });
   it('calcule le niveau du test', () => {
-    expect(placementLevel({ A1: 6, A2: 5, B1: 2, B2: 4 })).toBe('A2');
-    expect(placementLevel({ A1: 3, A2: 6, B1: 6, B2: 6 })).toBeNull();
+    expect(placementLevel({ A1: 6, A2: 5, B1: 2, B2: 4, C1: 0 })).toBe('A2');
+    expect(placementLevel({ A1: 3, A2: 6, B1: 6, B2: 6, C1: 0 })).toBeNull();
   });
   it('débloque les unités selon le test', () => {
     const s = emptyState();

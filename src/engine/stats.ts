@@ -1,4 +1,5 @@
 import { LEVELS, UNIT_BY_ID, UNITS, type Level, type Unit } from '../content/index.js';
+import { CHECKPOINT_PASS, checkpointKey } from '../content/checkpoints.js';
 import { addDays, dayKey } from './date.js';
 import type { ProgressState } from './state';
 
@@ -38,6 +39,7 @@ export function stars(s: ProgressState, unitId: string): number {
 
 /**
  * Une unité est ouverte si : c'est la première, ou l'unité précédente est réussie,
+ * ou le bilan du niveau précédent est réussi (pour la première unité d'un niveau),
  * ou son niveau est inférieur ou égal au niveau obtenu au test, ou elle a déjà été tentée.
  */
 export function isUnlocked(s: ProgressState, unit: Unit): boolean {
@@ -45,6 +47,7 @@ export function isUnlocked(s: ProgressState, unit: Unit): boolean {
   if (idx <= 0) return true;
   if (s.units[unit.id]) return true;
   if (isCompleted(s, UNITS[idx - 1].id)) return true;
+  if (isFirstOfLevel(unit) && checkpointPassed(s, LEVELS[LEVELS.indexOf(unit.level) - 1])) return true;
   const placed = s.placement?.level;
   if (placed) {
     const max = LEVELS.indexOf(placed);
@@ -54,6 +57,8 @@ export function isUnlocked(s: ProgressState, unit: Unit): boolean {
   }
   return false;
 }
+
+export const checkpointPassed = (s: ProgressState, level: Level): boolean => (s.games?.[checkpointKey(level)]?.best ?? 0) >= CHECKPOINT_PASS;
 
 function isFirstOfLevel(unit: Unit): boolean {
   return UNITS.find((u) => u.level === unit.level)?.id === unit.id;

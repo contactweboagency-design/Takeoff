@@ -1,5 +1,5 @@
-export type Level = 'A1' | 'A2' | 'B1' | 'B2';
-export const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2'];
+export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+export const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
 export interface Example {
   en: string;
@@ -80,4 +80,6 @@ export interface Unit {
   rule: string;
   lesson: LessonSection[];
   exercises: Exercise[];
+  /** Série 2 « Pour aller plus loin » (grammaire), voir grammar-extra.ts. */
+  more?: Exercise[];
 }

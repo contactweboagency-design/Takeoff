@@ -3,7 +3,8 @@ import type { Level } from '../content/types';
 import { Icon } from '../components/Icon';
 import { Tabs, useTab } from '../components/Tabs';
 import { UnitCard } from '../components/UnitCard';
-import { isCompleted, isUnlocked, levelProgress, nextUnit, stars } from '../engine/stats';
+import { CHECKPOINT_SIZE, checkpointKey } from '../content/checkpoints';
+import { checkpointPassed, isCompleted, isUnlocked, levelProgress, nextUnit, stars } from '../engine/stats';
 import { useStore } from '../engine/store';
 import type { Nav } from '../App';
 
@@ -11,7 +12,8 @@ export const LEVEL_NAME: Record<Level, string> = {
   A1: 'Les bases',
   A2: 'Se débrouiller',
   B1: 'Être autonome',
-  B2: 'Niveau pro (VIE)'
+  B2: 'Niveau pro (VIE)',
+  C1: "Vers l'aisance"
 };
 
 export function Grammar({ nav }: { nav: Nav }) {
@@ -20,6 +22,7 @@ export function Grammar({ nav }: { nav: Nav }) {
   const [lvl, setLvl] = useTab<Level>('grammar', next?.level ?? state.placement?.level ?? 'A1');
   const units = UNITS.filter((u) => u.level === lvl);
   const done = UNITS.filter((u) => isCompleted(state, u.id)).length;
+  const bilan = state.games?.[checkpointKey(lvl)]?.best;
   return (
     <div className="page">
       <div className="lesson-top">
@@ -34,7 +37,7 @@ export function Grammar({ nav }: { nav: Nav }) {
         <h1>
           Grammaire<span className="hl">.</span>
         </h1>
-        <p className="lead">Le parcours principal, du A1 au B2. Chaque unité s'ouvre quand tu réussis la précédente.</p>
+        <p className="lead">Le parcours principal, du A1 au C1. Chaque unité s'ouvre quand tu réussis la précédente.</p>
       </div>
       <Tabs
         label="Niveau"
@@ -42,7 +45,7 @@ export function Grammar({ nav }: { nav: Nav }) {
         onChange={setLvl}
         tabs={LEVELS.map((l) => {
           const p = levelProgress(state, l);
-          return { id: l, label: l, count: `${p.done}/${p.total}` };
+          return { id: l, label: l, count: l === lvl ? `${p.done}/${p.total}` : undefined };
         })}
       />
       <h2 className="section-title">
@@ -63,6 +66,18 @@ export function Grammar({ nav }: { nav: Nav }) {
           />
         ))}
       </div>
+      <button className="card quick raised" onClick={() => nav({ name: 'checkpoint', id: lvl })}>
+        <span className="tile" style={{ background: checkpointPassed(state, lvl) ? 'var(--lime)' : 'var(--amber)' }}>
+          <Icon name="trophy" size={28} />
+        </span>
+        <span className="grow">
+          <strong>Bilan {lvl}</strong>
+          <span className="muted small">
+            {checkpointPassed(state, lvl) ? 'Réussi, bravo !' : `${CHECKPOINT_SIZE} questions sur tout le niveau`}
+          </span>
+        </span>
+        {bilan !== undefined ? <span className="tag soft">{bilan} %</span> : <Icon name="arrow-right" size={22} />}
+      </button>
       {!state.placement && (
         <button className="link-btn" onClick={() => nav({ name: 'placement' })}>
           Tu as déjà des bases ? Fais le test de niveau pour ouvrir ton niveau d'un coup.

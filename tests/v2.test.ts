@@ -47,7 +47,7 @@ describe('contenu V2', () => {
     expect(VIE_UNITS.length).toBeGreaterThanOrEqual(6);
     for (const u of VIE_UNITS) expect(u.module).toBe('vie');
     for (const u of UNITS) expect(u.module).toBe('grammar');
-    expect(UNITS.length).toBe(36);
+    expect(UNITS.length).toBe(53);
   });
 
   it('scénarios VIE, exercices d’écriture et questions du pitch', () => {

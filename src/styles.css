@@ -466,3 +466,14 @@ button.card { cursor: pointer; font: inherit; color: inherit; }
 .today-item .grow { display: flex; flex-direction: column; min-width: 0; }
 .today-item strong { font-size: 0.95rem; }
 .section-title { font-family: var(--display); font-size: 1.2rem; margin: 6px 0 0; }
+
+/* ---------- Podcasts et TOEIC ---------- */
+.player .grow { flex: 1; }
+.tag.on-dark { background: transparent; border-color: var(--on-dark); color: var(--on-dark); }
+.options.letters { flex-direction: row; }
+.options.letters .option { justify-content: center; padding: 14px 8px; }
+.toeic-scene svg { display: block; width: 100%; border: 2px solid var(--ink); border-radius: 20px; background: var(--card); }
+.reader.toeic-doc { font-size: 1rem; line-height: 1.55; }
+.reader.toeic-doc h3 { margin: 4px 0 10px; }
+.toeic-bar { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 44px; gap: 10px; align-items: center; font-size: 0.875rem; font-weight: 600; }
+details.card summary { cursor: pointer; font-weight: 600; }

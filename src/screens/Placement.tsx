@@ -11,7 +11,7 @@ import { Session } from './Session';
 export function Placement({ nav }: { nav: Nav }) {
   const [phase, setPhase] = useState<'intro' | 'test' | 'done'>('intro');
   const [level, setLevel] = useState<Level | null>(null);
-  const [byLevel, setByLevel] = useState<Record<Level, number>>({ A1: 0, A2: 0, B1: 0, B2: 0 });
+  const [byLevel, setByLevel] = useState<Record<Level, number>>({ A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 });
   const [missed, setMissed] = useState<typeof PLACEMENT>([]);
 
   if (phase === 'test') {
@@ -22,7 +22,7 @@ export function Placement({ nav }: { nav: Nav }) {
         title="Test de niveau"
         onQuit={() => setPhase('intro')}
         onFinish={(r) => {
-          const counts: Record<Level, number> = { A1: 0, A2: 0, B1: 0, B2: 0 };
+          const counts: Record<Level, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
           for (const q of PLACEMENT) if (r.firstTry[q.id]) counts[q.level]++;
           const lvl = placementLevel(counts);
           setByLevel(counts);
@@ -52,7 +52,7 @@ export function Placement({ nav }: { nav: Nav }) {
           {level === 'B2' && 'Très bien ! Révise les points B2 pour être solide en entretien.'}
         </p>
         <div className="card level-bars">
-          {LEVELS.map((l) => (
+          {LEVELS.filter((l) => PLACEMENT.some((q) => q.level === l)).map((l) => (
             <div key={l} className="level-bar">
               <span>{l}</span>
               <div className="bar"><div className="bar-fill" style={{ width: `${(byLevel[l] / 6) * 100}%` }} /></div>
