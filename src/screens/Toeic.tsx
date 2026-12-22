@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { UNIT_BY_ID } from '../content';
 import {
   countQuestions, isListening, LISTENING_SECONDS, listeningBlocks, MOCKS, PART_INFO, PARTS, READING_SECONDS, readingBlocks, scoreExam, toeicLevel, TRAINING,
-  type MockExam, type Part, type ToeicBlock, type ToeicLine
+  type MockExam, type Part, type ToeicBlock
 } from '../content/toeic';
+import { toeicSpoken } from '../content/toeic/build';
 import { SCENES } from '../content/toeic/scenes';
 import { Confetti, CountUp } from '../components/Celebrations';
 import { Icon } from '../components/Icon';
@@ -50,12 +51,6 @@ function saveRun(id: string, r: Run | null) {
 
 // ---------- Support d'un bloc : image, audio, textes ----------
 
-/** Ce que la voix lit : l'audio du bloc, puis les choix quand ils ne sont pas écrits (parties 1 et 2). */
-function spoken(b: ToeicBlock): ToeicLine[] {
-  const choices: ToeicLine[] = b.part <= 2 ? b.questions[0].options.map((o, i) => ({ who: 'B', name: 'ABCD'[i], en: `${'ABCD'[i]}. ${o}` })) : [];
-  return [...(b.lines ?? []), ...choices];
-}
-
 function Audio({ block, voice, once, used, onPlay }: { block: ToeicBlock; voice?: string; once: boolean; used: boolean; onPlay: () => void }) {
   const [playing, setPlaying] = useState(false);
   const stop = useRef<() => void>(() => {});
@@ -64,7 +59,7 @@ function Audio({ block, voice, once, used, onPlay }: { block: ToeicBlock; voice?
   const play = (rate: number) => {
     onPlay();
     setPlaying(true);
-    stop.current = speakLines(spoken(block), { voice, rate, onLine: (i) => { if (i < 0) setPlaying(false); } });
+    stop.current = speakLines(toeicSpoken(block), { voice, rate, onLine: (i) => { if (i < 0) setPlaying(false); } });
   };
   return (
     <section className="card dark">

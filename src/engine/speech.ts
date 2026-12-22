@@ -1,7 +1,8 @@
-// Lecture à voix haute avec la synthèse vocale du navigateur (gratuite, hors ligne
-// sur la plupart des appareils). Base du futur module « Écoute ».
+// Lecture à voix haute. Les phrases fixes de l'app ont un enregistrement en voix naturelle
+// (clips.ts). Le reste (réponses de l'IA, phrases de l'utilisateur) et les pannes de réseau
+// passent par la synthèse vocale du navigateur.
 //
-// Safari iOS (et l'app installée sur l'écran d'accueil) a plusieurs pièges :
+// Pour cette synthèse, Safari iOS (et l'app installée sur l'écran d'accueil) a plusieurs pièges :
 // - cancel() suivi immédiatement de speak() peut avaler la phrase ;
 // - le moteur peut rester « en pause » après un passage en arrière-plan ;
 // - une voix choisie sur un autre appareil (réglage synchronisé) ou une voix
@@ -10,9 +11,12 @@
 // On contourne tout ça ici, avec un repli sur la voix par défaut si rien ne démarre.
 
 import { ACCENT_INFO, resolveAccent, voiceForAccent, type Accent, type AccentChoice } from './accents';
+import { findClip, keepClips, playClip, stopClip } from './clips';
 import { isOnline } from './network';
+import { cleanText, MAIN_VOICE, voiceFor, voiceForLine, type SpokenLine, type VoiceId } from './voiceLines';
 
-export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+const hasSynth = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+export const canSpeak = () => hasSynth() || typeof Audio !== 'undefined';
 
 export const isIOS = () =>
   typeof navigator !== 'undefined' &&
@@ -44,7 +48,7 @@ function pickVoice(preferred?: string): SpeechSynthesisVoice | undefined {
 }
 
 export function englishVoices(): SpeechSynthesisVoice[] {
-  if (!canSpeak()) return [];
+  if (!hasSynth()) return [];
   return englishList();
 }
 
@@ -80,10 +84,49 @@ function makeUtterance(text: string, voice: SpeechSynthesisVoice | undefined, ra
   return u;
 }
 
-export function speak(text: string, opts: { voice?: string; accent?: AccentChoice; rate?: number } = {}) {
-  if (!canSpeak()) return;
+interface SpeakOptions {
+  /** Voix de l'appareil choisie dans le profil (pour ce qui n'est pas enregistré). */
+  voice?: string;
+  accent?: AccentChoice;
+  rate?: number;
+  /** Toujours la voix de l'appareil, même si un enregistrement existe. */
+  device?: boolean;
+}
+
+/** Voix enregistrées à essayer. Sans fichier britannique, on prend la voix principale. */
+function recordedVoices(text: string, asked?: AccentChoice): (VoiceId | null)[] {
+  const v = voiceFor(resolveAccent(asked ?? defaultAccent, text));
+  return v && !asked ? [v, MAIN_VOICE] : [v];
+}
+
+export function speak(text: string, opts: SpeakOptions = {}) {
+  stopSpeech();
+  const url = opts.device ? null : findClip(recordedVoices(text, opts.accent), text);
+  if (url) playClip(url, opts.rate ?? 0.95, () => {}, () => speakWithDevice(text, opts));
+  else speakWithDevice(text, opts);
+}
+
+/** Coupe toute lecture en cours. */
+export function stopSpeech() {
+  stopClip();
+  current = null;
+  if (hasSynth() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    window.speechSynthesis.cancel();
+    cancelledAt = Date.now();
+  }
+}
+
+/** Télécharge à l'avance les phrases d'une leçon. */
+export const prepareSpeech = (texts: string[]) => texts.forEach((t) => keepClips(recordedVoices(t), [t]));
+
+/** cancel() suivi aussitôt de speak() peut avaler la phrase : temps à laisser au moteur. */
+let cancelledAt = 0;
+const settle = () => Math.max(0, cancelledAt + 60 - Date.now());
+
+function speakWithDevice(text: string, opts: SpeakOptions) {
+  if (!hasSynth()) return;
   const synth = window.speechSynthesis;
-  const clean = text.replace(/\*\*/g, '').trim();
+  const clean = cleanText(text);
   if (!clean) return;
   const rate = opts.rate ?? 0.95;
   const { voice, lang } = chooseVoice(clean, opts);
@@ -95,14 +138,13 @@ export function speak(text: string, opts: { voice?: string; accent?: AccentChoic
   };
   current = u;
 
-  const wasBusy = synth.speaking || synth.pending;
-  if (wasBusy) synth.cancel();
   // Le moteur peut être resté en pause (iOS après arrière-plan).
   if (synth.paused) synth.resume();
 
   // Doit rester dans le geste utilisateur : on parle tout de suite si rien n'était en cours,
   // sinon on laisse au moteur le temps de digérer le cancel().
-  if (wasBusy) setTimeout(() => synth.speak(u), 60);
+  const wait = settle();
+  if (wait) setTimeout(() => current === u && synth.speak(u), wait);
   else synth.speak(u);
 
   // Repli : si rien n'a démarré, on réessaie avec la voix par défaut du système.
@@ -129,45 +171,63 @@ function twoVoices(preferred?: string): [SpeechSynthesisVoice | undefined, Speec
  * onLine(i) signale la réplique en cours (-1 à la fin). Renvoie une fonction pour arrêter.
  */
 export function speakLines(
-  lines: { who: 'A' | 'B'; en: string }[],
+  lines: SpokenLine[],
   opts: { voice?: string; rate?: number; accents?: { A: Accent; B: Accent }; onLine?: (i: number) => void } = {}
 ): () => void {
   if (!canSpeak()) return () => {};
+  stopSpeech();
+  const rate = opts.rate ?? 0.95;
+  const byDevice = deviceLines(opts, rate);
+  let stopped = false;
+  let pause: ReturnType<typeof setTimeout> | undefined;
+  const play = (i: number) => {
+    if (stopped) return;
+    if (i >= lines.length) {
+      stopped = true;
+      opts.onLine?.(-1);
+      return;
+    }
+    opts.onLine?.(i);
+    const l = lines[i];
+    const next = () => {
+      pause = setTimeout(() => play(i + 1), 350);
+    };
+    const url = findClip([voiceForLine(l, opts.accents?.[l.who])], l.en);
+    if (url) playClip(url, rate, next, () => !stopped && byDevice(l, next));
+    else byDevice(l, next);
+  };
+  play(0);
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(pause);
+    stopSpeech();
+    opts.onLine?.(-1);
+  };
+}
+
+/** Une réplique par la voix de l'appareil : deux voix différentes s'il en a deux. */
+function deviceLines(opts: { voice?: string; accents?: { A: Accent; B: Accent } }, rate: number) {
+  if (!hasSynth()) return (_: SpokenLine, next: () => void) => next();
   const synth = window.speechSynthesis;
-  const wasBusy = synth.speaking || synth.pending;
-  if (wasBusy) synth.cancel();
-  if (synth.paused) synth.resume();
   const { accents } = opts;
   const first = accents ? chooseVoice('', { accent: accents.A }) : null;
   const second = accents ? chooseVoice('', { accent: accents.B }, first?.voice?.name) : null;
   const [va, vb] = first && second ? [first.voice, second.voice] : twoVoices(opts.voice);
   const langs = { A: first?.lang ?? va?.lang ?? 'en-GB', B: second?.lang ?? vb?.lang ?? 'en-GB' };
-  let stopped = false;
-  const play = (i: number) => {
-    if (stopped) return;
-    if (i >= lines.length) {
-      opts.onLine?.(-1);
-      return;
-    }
-    opts.onLine?.(i);
-    const u = new SpeechSynthesisUtterance(lines[i].en);
-    const v = lines[i].who === 'A' ? va : vb;
-    u.lang = langs[lines[i].who];
-    if (v) u.voice = v;
+  return (l: SpokenLine, next: () => void) => {
+    const v = l.who === 'A' ? va : vb;
+    const u = makeUtterance(cleanText(l.en), v, rate, langs[l.who]);
     // Même voix pour les deux : on change un peu la hauteur pour les distinguer.
-    if (va?.name === vb?.name && langs.A === langs.B && lines[i].who === 'B') u.pitch = 0.8;
-    u.rate = opts.rate ?? 0.95;
-    u.onend = () => setTimeout(() => play(i + 1), 350);
-    u.onerror = () => play(i + 1);
+    if (va?.name === vb?.name && langs.A === langs.B && l.who === 'B') u.pitch = 0.8;
+    u.onend = u.onerror = () => {
+      if (current === u) next();
+    };
     current = u;
-    synth.speak(u);
-  };
-  if (wasBusy) setTimeout(() => play(0), 60);
-  else play(0);
-  return () => {
-    stopped = true;
-    synth.cancel();
-    opts.onLine?.(-1);
+    if (synth.paused) synth.resume();
+    const wait = settle();
+    if (wait) setTimeout(() => current === u && synth.speak(u), wait);
+    else synth.speak(u);
   };
 }
 
@@ -176,7 +236,7 @@ export function speakLines(
  * hors geste, que si une première lecture a été lancée ainsi.
  */
 export function unlockSpeech() {
-  if (!canSpeak()) return;
+  if (!hasSynth()) return;
   const u = new SpeechSynthesisUtterance(' ');
   u.volume = 0;
   current = u;
@@ -195,8 +255,9 @@ export interface Speech {
  * aussi l'état du moteur, pour qu'un appel ne reste jamais bloqué sur « elle parle ».
  */
 export function say(text: string, opts: { voice?: string; accent?: AccentChoice; rate?: number } = {}): Speech {
-  const clean = text.replace(/\*\*/g, '').trim();
-  if (!canSpeak() || !clean) return { done: Promise.resolve(), stop: () => {} };
+  const clean = cleanText(text);
+  stopClip();
+  if (!hasSynth() || !clean) return { done: Promise.resolve(), stop: () => {} };
   const synth = window.speechSynthesis;
   const rate = opts.rate ?? 0.95;
   const { voice, lang } = chooseVoice(clean, opts);

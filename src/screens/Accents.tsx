@@ -5,7 +5,7 @@ import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { Tabs, useTab } from '../components/Tabs';
 import { ACCENT_INFO, ACCENTS, hasAccent, type Accent } from '../engine/accents';
-import { englishVoices, isIOS, speak } from '../engine/speech';
+import { englishVoices, isIOS, speak, stopSpeech } from '../engine/speech';
 import { recordPractice } from '../engine/store';
 import type { Nav } from '../App';
 import { saveBest } from './Listen';
@@ -114,7 +114,7 @@ export function GuessAccent({ nav }: { nav: Nav }) {
   const [picked, setPicked] = useState<Accent | null>(null);
   const [score, setScore] = useState(0);
   const back = () => {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     nav({ name: 'listen' });
   };
 
@@ -130,6 +130,7 @@ export function GuessAccent({ nav }: { nav: Nav }) {
     );
   }
 
+  // Toujours la voix de l'appareil : seuls deux accents sont enregistrés, la qualité du son donnerait la réponse.
   const item = rounds[pos];
   if (!item) {
     const pct = Math.round((score / rounds.length) * 100);
@@ -161,7 +162,7 @@ export function GuessAccent({ nav }: { nav: Nav }) {
     setPicked(null);
     setPos(pos + 1);
     const n = rounds[pos + 1];
-    if (n) speak(n.line.en, { accent: n.accent });
+    if (n) speak(n.line.en, { accent: n.accent, device: true });
   };
 
   return (
@@ -177,7 +178,7 @@ export function GuessAccent({ nav }: { nav: Nav }) {
       </header>
       <main className="session-body">
         <p className="ex-prompt">D'où vient cette voix ?</p>
-        <button className="btn ink big-listen" onClick={() => speak(item.line.en, { accent: item.accent })}>
+        <button className="btn ink big-listen" onClick={() => speak(item.line.en, { accent: item.accent, device: true })}>
           <Icon name="speaker" size={24} /> Écouter
         </button>
         <div className="options">

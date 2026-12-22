@@ -17,6 +17,7 @@ import { AskButton, exerciseContext, exerciseHint } from '../components/Teacher'
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
+import { looksFrench } from '../engine/voiceLines';
 import { getSnapshot, overrideAsCorrect, recordAnswer, recordPractice } from '../engine/store';
 
 /**
@@ -233,7 +234,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
                   <Icon name="check" size={30} /> {overridden ? 'OK, on la compte juste.' : praise}
                 </p>
                 <p className="fb-answer">
-                  <span className="grow">{answerText}</span> <SpeakButton text={answerText} />
+                  <span className="grow">{answerText}</span> {!looksFrench(answerText) && <SpeakButton text={answerText} />}
                 </p>
                 <details className="fb-why">
                   <summary>Pourquoi ?</summary>
@@ -252,7 +253,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
                   <span className="grow">
                     Bonne réponse : <b>{answerText}</b>
                   </span>
-                  <SpeakButton text={answerText} />
+                  {!looksFrench(answerText) && <SpeakButton text={answerText} />}
                 </p>
                 <div className="fb-box">
                   <span className="fb-label">

@@ -24,7 +24,7 @@ function OfflineCard({ hasLocalVoice }: { hasLocalVoice: boolean }) {
       </div>
       <p className="small muted">Sans réseau, tu gardes les leçons, les révisions, les cartes, l'écoute, les jeux et tes statistiques. Ta progression s'envoie toute seule au retour du réseau.</p>
       <p className="small muted">Il faut internet pour ce que l'IA corrige : conversations, appels, oral, écriture, CV et questions au prof.</p>
-      {!hasLocalVoice && <p className="small">Cet appareil n'a pas de voix anglaise installée : l'écoute ne marchera pas hors ligne. Ajoute une voix anglaise dans les réglages de l'appareil.</p>}
+      {!hasLocalVoice && <p className="small">Cet appareil n'a pas de voix anglaise installée : sans réseau, seules les phrases déjà écoutées ont le son.</p>}
     </section>
   );
 }
@@ -76,7 +76,7 @@ export function SettingsPanel({ onReplayTutorial }: { onReplayTutorial: () => vo
               value={state.settings.accent ?? ''}
               onChange={(e) => {
                 const accent = (e.target.value || undefined) as AccentChoice | undefined;
-                updateSettings({ accent, voice: undefined });
+                updateSettings({ accent });
                 speak('Hello! Welcome to Takeoff.', { accent });
               }}
             >
@@ -91,13 +91,16 @@ export function SettingsPanel({ onReplayTutorial }: { onReplayTutorial: () => vo
         {state.settings.tts && voices.length > 0 && (
           <label className="setting">
             <Icon name="headphones" size={22} />
-            <span className="grow">Voix anglaise</span>
+            <span className="grow">
+              Voix de l'IA
+              <span className="small muted" style={{ display: 'block' }}>Pour ses réponses en direct. Tout le reste est lu par une voix enregistrée.</span>
+            </span>
             <select
               value={state.settings.voice ?? ''}
               onChange={(e) => {
                 const voice = e.target.value || undefined;
-                updateSettings({ voice, accent: undefined });
-                speak('Hello! Welcome to Takeoff.', { voice });
+                updateSettings({ voice });
+                speak('Hello! Welcome to Takeoff.', { voice, device: true });
               }}
             >
               <option value="">Automatique</option>

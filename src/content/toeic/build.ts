@@ -44,6 +44,12 @@ export interface ToeicBlock {
   questions: ToeicQuestion[];
 }
 
+/** Ce que la voix lit : l'audio du bloc, puis les choix quand ils ne sont pas écrits (parties 1 et 2). */
+export function toeicSpoken(b: ToeicBlock): ToeicLine[] {
+  const choices: ToeicLine[] = b.part <= 2 ? b.questions[0].options.map((o, i) => ({ who: 'B', name: 'ABCD'[i], en: `${'ABCD'[i]}. ${o}` })) : [];
+  return [...(b.lines ?? []), ...choices];
+}
+
 type Q = Omit<ToeicQuestion, 'id'>;
 type BlockDraft = Omit<ToeicBlock, 'id' | 'questions'> & { questions: Q[] };
 
