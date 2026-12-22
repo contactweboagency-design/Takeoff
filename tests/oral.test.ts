@@ -130,7 +130,7 @@ describe('fournisseur compatible OpenAI (Groq)', () => {
       const body = url.endsWith('/audio/transcriptions') ? { text: ' Hello there ' } : { choices: [{ message: { content: '{"ok":true}' } }] };
       return new Response(JSON.stringify(body), { status: 200 });
     }) as unknown as typeof fetch;
-    const p = openAiCompatible({ name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1/', apiKey: 'k', sttModel: 'whisper-large-v3-turbo', chatModel: 'llama-3.3-70b-versatile', fetchImpl });
+    const p = openAiCompatible({ name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1/', apiKey: 'k', sttModel: 'whisper-large-v3-turbo', chatModel: 'openai/gpt-oss-120b', fetchImpl });
     expect(await p.transcribe(new Uint8Array(10), 'audio/mp4')).toBe('Hello there');
     const form = seen[0].init.body as FormData;
     expect(seen[0].url).toBe('https://api.groq.com/openai/v1/audio/transcriptions');

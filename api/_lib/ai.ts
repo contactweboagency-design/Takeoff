@@ -6,7 +6,8 @@
  * Variables d'environnement :
  *   GROQ_API_KEY        clé Groq (obligatoire avec le fournisseur par défaut)
  *   AI_STT_MODEL        modèle de transcription (défaut : whisper-large-v3-turbo)
- *   AI_CHAT_MODEL       modèle de langage (défaut : llama-3.3-70b-versatile)
+ *   AI_CHAT_MODEL       modèle de langage (défaut : openai/gpt-oss-120b ; llama-3.3-70b-versatile
+ *                       n'est plus disponible en offre gratuite depuis août 2026 et renvoie 404)
  * Pour passer à un autre service compatible OpenAI (OpenAI, Mistral, OpenRouter…) :
  *   AI_BASE_URL         ex. https://api.openai.com/v1
  *   AI_API_KEY          la clé de ce service
@@ -64,6 +65,7 @@ export function openAiCompatible(cfg: { name: string; baseUrl: string; apiKey: s
       console.error(`${cfg.name} ${res.status}: ${text.slice(0, 500)}`);
       if (res.status === 429) throw new AiError(429, "Limite gratuite de l'IA atteinte pour le moment. Réessaie dans une minute.");
       if (res.status === 401 || res.status === 403) throw new AiError(500, `Clé ${cfg.name} refusée : vérifie la variable GROQ_API_KEY sur Vercel.`);
+      if (res.status === 404) throw new AiError(502, `${cfg.name} ne connaît pas le modèle demandé (404) : il a peut-être été retiré. Vérifie AI_CHAT_MODEL / AI_STT_MODEL sur Vercel.`);
       throw new AiError(502, `${cfg.name} a renvoyé une erreur (${res.status}).`);
     }
     try {
@@ -87,6 +89,9 @@ export function openAiCompatible(cfg: { name: string; baseUrl: string; apiKey: s
       return String(data?.text ?? '').trim();
     },
     async chat(messages, opts = {}) {
+      // Les modèles « gpt-oss » raisonnent avant de répondre : ce raisonnement compte dans
+      // max_tokens. On le garde court et on laisse de la marge pour la réponse elle-même.
+      const reasoning = /gpt-oss/i.test(cfg.chatModel);
       const data = await send('/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -94,7 +99,8 @@ export function openAiCompatible(cfg: { name: string; baseUrl: string; apiKey: s
           model: cfg.chatModel,
           messages,
           temperature: opts.temperature ?? 0.3,
-          max_tokens: opts.maxTokens ?? 900,
+          max_tokens: (opts.maxTokens ?? 900) + (reasoning ? 1500 : 0),
+          ...(reasoning ? { reasoning_effort: 'low', include_reasoning: false } : {}),
           ...(opts.json ? { response_format: { type: 'json_object' } } : {})
         })
       });
@@ -122,7 +128,7 @@ export function getAi(env: Record<string, string | undefined> = process.env): Ai
     baseUrl: custom ? env.AI_BASE_URL! : 'https://api.groq.com/openai/v1',
     apiKey,
     sttModel: env.AI_STT_MODEL || 'whisper-large-v3-turbo',
-    chatModel: env.AI_CHAT_MODEL || 'llama-3.3-70b-versatile'
+    chatModel: env.AI_CHAT_MODEL || 'openai/gpt-oss-120b'
   });
 }
 
