@@ -147,7 +147,7 @@ describe('exercices sur mesure', () => {
       results: [
         { n: 1, ok: true, solutions: ['we have a new client since 2021'] },
         { n: 2, ok: true, solutions: ["i'm on vacation", "I'm on holiday."] },
-        { n: 3, ok: true, solutions: ["i've lived here since 2021", 'i live here since 2021'] },
+        { n: 3, ok: true, solutions: { mcq: [], translate: ["i've lived here since 2021", 'i live here since 2021'] } },
         { n: 4, ok: true, solutions: ['Do'] }
       ]
     });

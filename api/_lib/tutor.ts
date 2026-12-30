@@ -215,10 +215,10 @@ const CHECK_SYSTEM = `You are a meticulous native English teacher checking exerc
 For each exercise return:
 - "sentence": the complete English sentence with the best answer in it (for "translate": your own best translation).
 - "ok": true only if a careful native speaker would really say that exact sentence, and the exercise has a clear answer. false for literal translations from French ("We have this client since 2021", "Do you like a coffee?" for an offer, "I do a campaign"), odd word choices, wrong tense for the time word, or absurd sentences.
-- "solutions":
-  - "mcq": the exact text of EVERY option that makes a correct sentence (there may be several, or none).
-  - "fill": every correct way to fill the blank, using the hint in brackets if there is one (max 6, contracted and full forms).
-  - "translate": copy exactly, from "proposals", only the English translations that are fully correct and natural for the French sentence, then add up to 4 other correct translations a learner could write (British and American words, contracted and full forms).
+- "solutions": ONE flat list of strings, whose content depends on the exercise type:
+  - for "mcq": the exact text of EVERY option that makes a correct sentence (there may be several, or none).
+  - for "fill": every correct way to fill the blank, using the hint in brackets if there is one (max 6, contracted and full forms).
+  - for "translate": copy exactly, from "proposals", only the English translations that are fully correct and natural for the French sentence, then add up to 3 variants with the SAME tense and structure (British or American word, contracted or full form).
 Answer ONLY with JSON: {"results":[{"n":1,"sentence":"","ok":true,"solutions":[""]}]}`;
 
 /** Les pièges du français que l'IA laisse parfois passer, dans la phrase complète. */
@@ -244,9 +244,11 @@ export function checkPrompt(exercises: Exercise[]): ChatMessage[] {
 export function confirmedExercises(exercises: Exercise[], raw: unknown): Exercise[] {
   const results = (raw as { results?: unknown } | null)?.results;
   const found = new Map<number, string[]>();
+  // L'IA range parfois ses réponses par type : {"mcq":["…"],"fill":[]}.
+  const flat = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.values(v).flat() : v);
   const wrong = (text: string) => TRAPS.some((t) => t.test(text.replace(/’/g, "'")));
   for (const r of Array.isArray(results) ? results : []) {
-    if (r && typeof r === 'object' && (r as any).ok !== false) found.set(Number((r as any).n), list((r as any).solutions, 8, 200));
+    if (r && typeof r === 'object' && (r as any).ok !== false) found.set(Number((r as any).n), list(flat((r as any).solutions), 8, 200));
   }
   return exercises.flatMap((e, i): Exercise[] => {
     const ok = found.get(i + 1);
@@ -271,7 +273,6 @@ export async function verifiedExercises(ai: AiProvider, raw: unknown, unitId: st
   const failed = new AiError(502, "L'IA a raté ses exercices cette fois-ci. Réessaie.");
   if (drafts.length < MIN_COUNT) throw failed;
   const check = await ai.chat(checkPrompt(drafts), { json: true, temperature: 0, maxTokens: 1800, careful: true });
-  console.log('verif', drafts.length, JSON.stringify(drafts.map((e: any) => [e.prompt ?? e.sentence ?? e.fr, e.options?.[e.answer] ?? e.answers])), check);
   const good = confirmedExercises(drafts, parseModelJson(check)).slice(0, PRACTICE_COUNT);
   if (good.length < MIN_COUNT) throw failed;
   return good.map((e, i) => ({ ...e, id: `ai:${unitId}#${i + 1}` }));
