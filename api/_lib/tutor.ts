@@ -122,7 +122,8 @@ Règles :
   * "fill" : {"type":"fill","sentence":"phrase avec exactement un ___","answers":["réponse", "variante acceptée"],"hint":"indice court (verbe à conjuguer…)","explain":"…"} — la réponse fait 1 à 3 mots.
   * "translate" : {"type":"translate","fr":"phrase française courte","answers":["traduction anglaise en minuscules", "autres traductions correctes en minuscules"],"explain":"…"} — donne 2 à 5 traductions correctes possibles (contractions incluses).
 - "explain" : en français, tutoiement, 1-2 phrases : la règle et POURQUOI c'est cette réponse. Mets les mots clés en **gras**. Appuie-toi sur la règle donnée et n'emploie un terme de grammaire que si tu en es sûr.
-- Chaque phrase doit contenir l'indice qui impose la réponse (yesterday, since 2021, right now, yet…) : une autre forme ne doit pas être possible. "yet", "already", "since" et "for" (depuis) demandent le present perfect : « She hasn't replied yet », jamais « She doesn't reply yet ».
+- Chaque phrase doit contenir l'indice qui impose la réponse (yesterday, since 2021, right now, yet…) : une autre forme ne doit pas être possible. "yet", "already", "since" et "for" (depuis) demandent le present perfect : « She hasn't replied yet », jamais « She doesn't reply yet » ; « We've had this client since 2021 », jamais « We have this client since 2021 ».
+- Travaille SEULEMENT les règles données : pas d'autre temps ni d'autre structure que Luc n'a pas encore vus. Des phrases que dirait vraiment un anglophone (« Would you like a coffee? », « launch a campaign »), pas du mot à mot depuis le français.
 - Vérifie chaque réponse deux fois : une seule réponse juste par QCM, anglais irréprochable.
 Réponds UNIQUEMENT avec un objet JSON : {"exercises":[…]}`;
 
@@ -210,12 +211,24 @@ export async function generatePractice(ai: AiProvider, focus: PracticeFocus, lev
 
 // ---------- Vérification : une deuxième lecture refait les exercices sans voir les réponses ----------
 
-const CHECK_SYSTEM = `You are a meticulous native English teacher checking exercises written by someone else. You are not told the author's answers. Work out each exercise yourself, paying attention to time words (yet, since, yesterday, now), subject agreement and natural usage.
-For each exercise return "solutions":
-- "mcq": the exact text of EVERY option that makes a correct sentence (there may be several, or none).
-- "fill": every correct way to fill the blank, using the hint in brackets if there is one (max 6, contracted and full forms). If the sentence itself is wrong or absurd, return [].
-- "translate": copy exactly, from "proposals", only the English translations that are fully correct and natural for the French sentence. If none, return [].
-Answer ONLY with JSON: {"results":[{"n":1,"solutions":[""]}]}`;
+const CHECK_SYSTEM = `You are a meticulous native English teacher checking exercises written by someone else for a French beginner. The author often makes mistakes, and you are not told their answers. Be severe: when in doubt, reject. Work out each exercise yourself, paying attention to time words (yet, since, yesterday, now), subject agreement and natural usage.
+For each exercise return:
+- "sentence": the complete English sentence with the best answer in it (for "translate": your own best translation).
+- "ok": true only if a careful native speaker would really say that exact sentence, and the exercise has a clear answer. false for literal translations from French ("We have this client since 2021", "Do you like a coffee?" for an offer, "I do a campaign"), odd word choices, wrong tense for the time word, or absurd sentences.
+- "solutions": ONE flat list of strings, whose content depends on the exercise type:
+  - for "mcq": the exact text of EVERY option that makes a correct sentence (there may be several, or none).
+  - for "fill": every correct way to fill the blank, using the hint in brackets if there is one (max 6, contracted and full forms).
+  - for "translate": copy exactly, from "proposals", only the English translations that are fully correct and natural for the French sentence, then add up to 3 variants with the SAME tense and structure (British or American word, contracted or full form).
+Answer ONLY with JSON: {"results":[{"n":1,"sentence":"","ok":true,"solutions":[""]}]}`;
+
+/** Les pièges du français que l'IA laisse parfois passer, dans la phrase complète. */
+const TRAPS = [
+  /\b(?:have|has)(?: not)? (?:a|an|the|this|that|my|your|his|her|our|their|\d+|two|three)\b.*\b(?:since|yet)\b/i,
+  /\b(?:am|is|are|do|does|don't|doesn't|live|lives|work|works)\b(?!.*\b(?:have|has|haven't|hasn't|been)\b).*\bsince (?:\d{4}|january|last|yesterday|monday)\b/i,
+  /\b(?:do|does|don't|doesn't|did|didn't)\b(?!.*\b(?:have|has)\b).*\byet\b/i,
+  /^do you like (?:a|an|some) /i,
+  /\bi (?:have|am having) \d+ years\b/i
+];
 
 export function checkPrompt(exercises: Exercise[]): ChatMessage[] {
   const items = exercises.map((e, i) =>
@@ -231,17 +244,24 @@ export function checkPrompt(exercises: Exercise[]): ChatMessage[] {
 export function confirmedExercises(exercises: Exercise[], raw: unknown): Exercise[] {
   const results = (raw as { results?: unknown } | null)?.results;
   const found = new Map<number, string[]>();
+  // L'IA range parfois ses réponses par type : {"mcq":["…"],"fill":[]}.
+  const flat = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.values(v).flat() : v);
+  const wrong = (text: string) => TRAPS.some((t) => t.test(text.replace(/’/g, "'")));
   for (const r of Array.isArray(results) ? results : []) {
-    if (r && typeof r === 'object') found.set(Number((r as any).n), list((r as any).solutions, 8, 200));
+    if (r && typeof r === 'object' && (r as any).ok !== false) found.set(Number((r as any).n), list(flat((r as any).solutions), 8, 200));
   }
   return exercises.flatMap((e, i): Exercise[] => {
     const ok = found.get(i + 1);
     if (!ok?.length) return [];
-    if (e.type === 'mcq') return ok.length === 1 && isAccepted(ok[0], [e.options[e.answer]]) ? [e] : [];
+    if (e.type === 'mcq') return ok.length === 1 && isAccepted(ok[0], [e.options[e.answer]]) && !wrong(e.prompt.replace('___', e.options[e.answer])) ? [e] : [];
     if (e.type === 'fill' || e.type === 'translate') {
       // La première réponse est celle qu'on affiche et qu'on explique : elle doit être confirmée.
-      const answers = e.answers.filter((a) => isAccepted(a, ok));
-      return answers[0] === e.answers[0] ? [{ ...e, answers }] : [];
+      const whole = (a: string) => (e.type === 'fill' ? e.sentence.replace('___', a) : a);
+      if (!isAccepted(e.answers[0], ok) || wrong(whole(e.answers[0]))) return [];
+      const others = [...e.answers.filter((a) => isAccepted(a, ok)), ...ok.map((a) => (e.type === 'translate' ? a.toLowerCase().replace(/[.!?]+$/, '') : a))];
+      const answers: string[] = [];
+      for (const a of others) if (!isAccepted(a, answers) && !wrong(whole(a))) answers.push(a);
+      return [{ ...e, answers: answers.slice(0, 10) }];
     }
     return [];
   });
