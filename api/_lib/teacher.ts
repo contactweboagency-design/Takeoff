@@ -1,26 +1,14 @@
 import { CEFR, OPEN_PROMPT_BY_ID, SKILL_LABEL, SKILLS, type Cefr, type OpenPrompt } from '../../src/content/level-test.js';
 import type { Exercise } from '../../src/content/types.js';
-import type { CoachError, ErrorKind, SkillAssessment, TeacherAnswer, Turn } from '../../src/engine/coach.js';
+import type { SkillAssessment, TeacherAnswer, Turn } from '../../src/engine/coach.js';
 import type { AiProvider, ChatMessage } from './ai.js';
 import { AiError, parseModelJson } from './ai.js';
 import { cleanHistory, levelLabel } from './coach.js';
-import { cleanExercises, PRACTICE_SYSTEM } from './tutor.js';
+import { cleanErrors, REAL_ERRORS } from './errors.js';
+import { PRACTICE_SYSTEM, verifiedExercises } from './tutor.js';
 
-const KINDS: ErrorKind[] = ['grammaire', 'vocabulaire', 'ordre', 'oubli', 'prononciation'];
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-
-function cleanErrors(v: unknown, max: number): CoachError[] {
-  if (!Array.isArray(v)) return [];
-  return v
-    .map((e) => {
-      const r = obj(e);
-      const kind = KINDS.includes(r.kind as ErrorKind) ? (r.kind as ErrorKind) : undefined;
-      return { said: str(r.said, 200), better: str(r.better, 200), why: str(r.why, 500), ...(kind ? { kind } : {}) };
-    })
-    .filter((e) => e.better && e.why)
-    .slice(0, max);
-}
 
 // ---------- Prof IA : « pourquoi on dit ça ? » ----------
 
@@ -95,7 +83,8 @@ Règles :
 - Pour l'ORAL, tu reçois une transcription automatique : ignore la ponctuation et les majuscules, et ne juge pas l'accent (tu ne l'entends pas).
 - "solid" : true si le niveau est bien installé, false s'il est tout juste atteint.
 - "note" : 2 phrases en français (tutoiement) : ce qui va, et LA chose à travailler pour passer au niveau suivant.
-- "errors" : ses 5 erreurs les plus utiles à corriger au maximum : "said" (ses mots exacts), "better" (anglais naturel), "why" (la règle, simplement, en français), "kind" (grammaire|vocabulaire|ordre|oubli). Pas d'erreur inventée.
+- "errors" : ses 5 erreurs les plus utiles à corriger au maximum : "said" (ses mots exacts), "better" (anglais naturel), "why" (la règle, simplement, en français), "kind" (grammaire|vocabulaire|ordre|oubli).
+${REAL_ERRORS}
 Réponds UNIQUEMENT avec un objet JSON : {"level":"A0|A1|A2|B1|B2|C1","solid":false,"note":"","errors":[{"said":"","better":"","why":"","kind":""}]}`;
 
 export function cleanOpenAnswers(raw: unknown): { prompt: OpenPrompt; text: string }[] {
@@ -106,10 +95,10 @@ export function cleanOpenAnswers(raw: unknown): { prompt: OpenPrompt; text: stri
     .filter((a) => a.prompt && a.text);
 }
 
-export function cleanAssessment(raw: unknown): SkillAssessment {
+export function cleanAssessment(raw: unknown, source?: string): SkillAssessment {
   const r = obj(raw);
   if (r.level !== 'A0' && !CEFR.includes(r.level as Cefr)) throw new AiError(502, "L'IA n'a pas réussi à évaluer ta réponse. Réessaie.");
-  return { level: r.level === 'A0' ? null : (r.level as Cefr), solid: r.solid === true, note: str(r.note, 600), errors: cleanErrors(r.errors, 5) };
+  return { level: r.level === 'A0' ? null : (r.level as Cefr), solid: r.solid === true, note: str(r.note, 600), errors: cleanErrors(r.errors, 5, { source }) };
 }
 
 export async function assess(ai: AiProvider, rawAnswers: unknown): Promise<SkillAssessment> {
@@ -124,7 +113,7 @@ export async function assess(ai: AiProvider, rawAnswers: unknown): Promise<Skill
     ],
     { json: true, temperature: 0.1, maxTokens: 1200 }
   );
-  return cleanAssessment(parseModelJson(raw));
+  return cleanAssessment(parseModelJson(raw), answers.map((a) => a.text).join(' '));
 }
 
 // ---------- Nouveaux exercices à partir du carnet d'erreurs ----------
@@ -138,9 +127,7 @@ export async function practiceFromMistakes(ai: AiProvider, rawMistakes: unknown,
       { role: 'system', content: PRACTICE_SYSTEM },
       { role: 'user', content: `Niveau de Luc : ${levelLabel(level)}.\nVoici ses erreurs récentes, à l'oral et à l'écrit. Trouve la règle derrière chacune et fais-la travailler :\n${list}` }
     ],
-    { json: true, temperature: 0.7, maxTokens: 2600 }
+    { json: true, temperature: 0.5, maxTokens: 3000 }
   );
-  const exercises = cleanExercises(parseModelJson(raw), 'carnet');
-  if (exercises.length < 4) throw new AiError(502, "L'IA a raté ses exercices cette fois-ci. Réessaie.");
-  return exercises;
+  return verifiedExercises(ai, parseModelJson(raw), 'carnet');
 }

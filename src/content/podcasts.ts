@@ -82,6 +82,89 @@ export const PODCASTS: Podcast[] = [
     ]
   },
   {
+    id: 'pod-family', level: 'A1', emoji: '👨‍👩‍👧', title: "My family", subtitle: "Kate et Omar parlent de leurs familles",
+    words: [
+      { en: "a big family", fr: "une grande famille" },
+      { en: "together", fr: "ensemble" },
+      { en: "to miss someone", fr: "manquer à quelqu'un", note: "L'ordre est inversé : I **miss** my sister = ma sœur me manque." }
+    ],
+    lines: [
+      kate("Hello! Today, we talk about family. Omar, do you have a big family?", "Bonjour ! Aujourd'hui, on parle de la famille. Omar, tu as une grande famille ?"),
+      omar("Yes, very big! I have three sisters and one brother.", "Oui, très grande ! J'ai trois sœurs et un frère."),
+      kate("Wow! And you live with them?", "Waouh ! Et tu vis avec eux ?"),
+      omar("No, I live alone. My parents live near Manchester.", "Non, je vis seul. Mes parents habitent près de Manchester."),
+      kate("Do you see them often?", "Tu les vois souvent ?"),
+      omar("Every month. We eat together on Sundays. And you?", "Tous les mois. On mange ensemble le dimanche. Et toi ?"),
+      kate("My family is small. It's my mother, my sister and me.", "Ma famille est petite. C'est ma mère, ma sœur et moi."),
+      omar("Where does your sister live?", "Où habite ta sœur ?"),
+      kate("She lives in Australia. She is a nurse there.", "Elle habite en Australie. Elle est infirmière là-bas."),
+      omar("That is very far!", "C'est très loin !"),
+      kate("Yes. I miss her, but we talk by video every week.", "Oui. Elle me manque, mais on se parle en vidéo toutes les semaines."),
+      omar("That is nice. Say hello to her from me!", "C'est sympa. Dis-lui bonjour de ma part !")
+    ],
+    questions: [
+      q("Combien de sœurs a Omar ?", ["Une", "Deux", "Trois"], 2, "« I have **three sisters** and one brother »."),
+      q("Quand mange-t-il avec sa famille ?", ["Le samedi", "Le dimanche", "Tous les soirs"], 1, "« We eat together on **Sundays** »."),
+      q("Où habite la sœur de Kate ?", ["En Australie", "À Manchester", "En Autriche"], 0, "« She lives in **Australia** ». L'Autriche se dit Austria."),
+      q("Comment se parlent les deux sœurs ?", ["Par courrier", "En vidéo", "Elles ne se parlent pas"], 1, "« we talk **by video** every week ».")
+    ]
+  },
+  {
+    id: 'pod-dinner', level: 'A1', emoji: '🍝', title: "What's for dinner?", subtitle: "Kate a faim et son frigo est vide",
+    words: [
+      { en: "the fridge", fr: "le frigo" },
+      { en: "empty", fr: "vide" },
+      { en: "to cook", fr: "cuisiner" }
+    ],
+    lines: [
+      omar("Kate, it is seven o'clock. What do you want for dinner?", "Kate, il est sept heures. Qu'est-ce que tu veux pour le dîner ?"),
+      kate("I'm very hungry! But my fridge is empty.", "J'ai très faim ! Mais mon frigo est vide."),
+      omar("Empty? What is in it?", "Vide ? Qu'est-ce qu'il y a dedans ?"),
+      kate("One egg, some cheese and a lemon.", "Un œuf, un peu de fromage et un citron."),
+      omar("You can make an omelette!", "Tu peux faire une omelette !"),
+      kate("With one egg? It's very small, Omar.", "Avec un œuf ? C'est très petit, Omar."),
+      omar("OK. Do you like pasta? I have pasta and tomatoes at home.", "D'accord. Tu aimes les pâtes ? J'ai des pâtes et des tomates à la maison."),
+      kate("I love pasta! Can you cook?", "J'adore les pâtes ! Tu sais cuisiner ?"),
+      omar("Yes, I cook every evening. Come to my flat at eight.", "Oui, je cuisine tous les soirs. Viens chez moi à huit heures."),
+      kate("Great! I can bring something. What do you need?", "Super ! Je peux apporter quelque chose. De quoi tu as besoin ?"),
+      omar("Bring your cheese. And leave the lemon at home!", "Apporte ton fromage. Et laisse le citron chez toi !")
+    ],
+    questions: [
+      q("Qu'y a-t-il dans le frigo de Kate ?", ["Un œuf, du fromage et un citron", "Des pâtes et des tomates", "Rien du tout"], 0, "« **One egg, some cheese and a lemon** »."),
+      q("Que vont-ils manger ?", ["Une omelette", "Des pâtes", "Un gâteau au citron"], 1, "Omar propose des **pasta** et Kate répond « I love pasta! »."),
+      q("À quelle heure Kate va-t-elle chez Omar ?", ["À 7 h", "À 8 h", "À 9 h"], 1, "« Come to my flat **at eight** ». Sept heures, c'est l'heure du début de la discussion."),
+      q("Que doit-elle apporter ?", ["Le citron", "Le fromage", "Un œuf"], 1, "« Bring your **cheese**. And **leave** the lemon at home! » : leave = laisser.")
+    ]
+  },
+  {
+    id: 'pod-flat', level: 'A1', emoji: '🔑', title: "My new flat", subtitle: "Omar fait visiter son appartement",
+    words: [
+      { en: "upstairs", fr: "à l'étage, au-dessus" },
+      { en: "noisy", fr: "bruyant" },
+      { en: "the rent", fr: "le loyer" }
+    ],
+    lines: [
+      kate("Omar, you have a new flat! Tell us about it.", "Omar, tu as un nouvel appartement ! Raconte-nous."),
+      omar("Yes! It is small, but I love it. There is a kitchen, a bathroom and one bedroom.", "Oui ! Il est petit, mais je l'adore. Il y a une cuisine, une salle de bains et une chambre."),
+      kate("Is there a living room?", "Il y a un salon ?"),
+      omar("No, there isn't. My sofa is in the kitchen!", "Non. Mon canapé est dans la cuisine !"),
+      kate("In the kitchen? That is funny.", "Dans la cuisine ? C'est drôle."),
+      omar("It is practical. I cook and I watch TV.", "C'est pratique. Je cuisine et je regarde la télé."),
+      kate("And where is it?", "Et il est où ?"),
+      omar("It is next to a park, ten minutes from the office.", "Il est à côté d'un parc, à dix minutes du bureau."),
+      kate("Perfect! Is it quiet?", "Parfait ! C'est calme ?"),
+      omar("No. My neighbour upstairs plays the drums.", "Non. Mon voisin du dessus joue de la batterie."),
+      kate("Oh no! Every day?", "Oh non ! Tous les jours ?"),
+      omar("Only on Saturdays. On Saturdays, I go to the park!", "Seulement le samedi. Le samedi, je vais au parc !")
+    ],
+    questions: [
+      q("Combien de chambres y a-t-il ?", ["Une", "Deux", "Trois"], 0, "« **one bedroom** » : bedroom = chambre."),
+      q("Où est le canapé ?", ["Dans le salon", "Dans la cuisine", "Dans la chambre"], 1, "« My sofa is in the **kitchen**! »"),
+      q("L'appartement est à côté :", ["d'un parc", "du bureau", "d'une gare"], 0, "« **next to a park**, ten minutes from the office »."),
+      q("Quel est le problème ?", ["Le loyer est trop cher", "Le voisin fait du bruit", "Il fait froid"], 1, "« My **neighbour** upstairs plays the **drums** » : the drums = la batterie.")
+    ]
+  },
+  {
     id: 'pod-flat', level: 'A2', emoji: '🏠', title: 'Living with strangers', subtitle: 'La colocation, version Dublin',
     words: [
       { en: 'to share a flat', fr: 'partager un appartement' },

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PODCAST_BY_ID, PODCASTS } from '../content/podcasts';
 import { Icon } from '../components/Icon';
+import { mixOptions } from '../components/ExerciseView';
 import { QuestionCard } from '../components/QuestionCard';
 import { WordList } from '../components/WordList';
 import { canSpeak, speakLines } from '../engine/speech';
@@ -53,6 +54,7 @@ export function PodcastScreen({ id, nav }: { id: string; nav: Nav }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(0.85);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const orders = useMemo(() => (p ? p.questions.map((q) => mixOptions(q.options)) : []), [p]);
   const [checked, setChecked] = useState(false);
   const [open, setOpen] = useState(false);
   const [fr, setFr] = useState(false);
@@ -153,7 +155,7 @@ export function PodcastScreen({ id, nav }: { id: string; nav: Nav }) {
       <section className="stack">
         <h3 className="section-title">As-tu compris ?</h3>
         {p.questions.map((q, i) => (
-          <QuestionCard key={i} {...q} selected={answers[i]} revealed={checked} onSelect={(o) => setAnswers((a) => ({ ...a, [i]: o }))} />
+          <QuestionCard key={i} {...q} order={orders[i]} selected={answers[i]} revealed={checked} onSelect={(o) => setAnswers((a) => ({ ...a, [i]: o }))} />
         ))}
         {checked ? (
           <section className="card success">

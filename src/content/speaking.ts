@@ -47,6 +47,39 @@ export const SPEAKING_SETS: SpeakingSet[] = [
     { mode: 'translate', fr: "J'aime la photo et les voyages.", en: 'I like photography and travelling.', accept: ['I like photography and traveling.', 'I love photography and travelling.', 'I love photography and traveling.', 'I like photography and travel.'] },
     { mode: 'translate', fr: 'Je veux travailler à l’étranger.', en: 'I want to work abroad.', accept: ['I would like to work abroad.', "I'd like to work abroad."] }
   ]),
+  set('a1-famille', 'A1', 'Ma famille et moi', 'Parler de ses proches, avec be et have', [
+    { mode: 'read', en: 'This is my family.', hint: '« th » de « this » : langue entre les dents.' },
+    { mode: 'read', en: 'I have one brother and one sister.', hint: 'Souffle bien le « h » de « have ».' },
+    { mode: 'read', en: 'My mother is a teacher.' },
+    { mode: 'translate', fr: "J'ai deux frères.", en: 'I have two brothers.', accept: ["I've got two brothers."], hint: 'Avoir = have. Pluriel : un « s » à brother.' },
+    { mode: 'translate', fr: 'Ma sœur habite à Paris.', en: 'My sister lives in Paris.', hint: 'She → le verbe prend un « s ».' },
+    { mode: 'translate', fr: "Mon père a cinquante ans.", en: 'My father is fifty years old.', accept: ['My father is fifty.', 'My dad is fifty years old.', 'My dad is fifty.', 'My father is 50 years old.', 'My father is 50.'], hint: 'En anglais, on « est » son âge.' }
+  ]),
+  set('a1-cafe', 'A1', 'Au café', 'Commander, demander le prix, remercier', [
+    { mode: 'read', en: 'Can I have a coffee, please?' },
+    { mode: 'read', en: 'How much is it?' },
+    { mode: 'read', en: 'Thank you very much. Have a nice day!', hint: '« th » de « thank » : souffle, langue entre les dents.' },
+    { mode: 'translate', fr: "Je voudrais un thé, s'il vous plaît.", en: 'I would like a tea, please.', accept: ["I'd like a tea, please.", "I'd like tea, please.", 'I would like tea, please.', 'Can I have a tea, please?', 'Could I have a tea, please?'], hint: 'Je voudrais = I would like.' },
+    { mode: 'translate', fr: "J'ai faim.", en: 'I am hungry.', accept: ["I'm hungry."], hint: 'Avoir faim → verbe « be ».' },
+    { mode: 'translate', fr: 'Est-ce que je peux payer par carte ?', en: 'Can I pay by card?', accept: ['Could I pay by card?', 'Can I pay with a card?', 'Can I pay with my card?'], hint: 'Par carte = by card.' }
+  ]),
+  set('a1-journee', 'A1', "Ma journée et l'heure", 'Dire ce que tu fais et à quelle heure', [
+    { mode: 'read', en: 'I get up at seven in the morning.' },
+    { mode: 'read', en: 'I go to work by bus.' },
+    { mode: 'read', en: 'What time is it? It is half past ten.', hint: 'Souffle le « h » de « half » ; le « l » est muet.' },
+    { mode: 'translate', fr: 'Je commence à neuf heures.', en: 'I start at nine.', accept: ["I start at nine o'clock.", 'I begin at nine.', "I begin at nine o'clock.", 'I start at 9.'], hint: 'Devant une heure → « at ».' },
+    { mode: 'translate', fr: 'Je travaille le lundi.', en: 'I work on Mondays.', accept: ['I work on Monday.', 'I work Mondays.'], hint: 'Devant un jour → « on ».' },
+    { mode: 'translate', fr: "Je n'aime pas le café.", en: "I don't like coffee.", accept: ['I do not like coffee.'], hint: 'Négation : don’t + verbe.' },
+    { mode: 'translate', fr: 'Il fait froid aujourd’hui.', en: 'It is cold today.', accept: ["It's cold today.", "Today it's cold.", 'Today, it is cold.'], hint: 'La météo → « It is… ».' }
+  ]),
+  set('a1-aide', 'A1', "Demander de l'aide", 'Les phrases qui te sauvent partout', [
+    { mode: 'read', en: 'Excuse me, where is the station?' },
+    { mode: 'read', en: "Sorry, I don't understand." },
+    { mode: 'read', en: 'Can you repeat that, please?' },
+    { mode: 'translate', fr: "Vous pouvez m'aider ?", en: 'Can you help me?', accept: ['Could you help me?', 'Can you help me, please?', 'Could you help me, please?'], hint: 'Pouvoir = can. Pas de « to » après.' },
+    { mode: 'translate', fr: 'Je parle un peu anglais.', en: 'I speak a little English.', accept: ['I speak a bit of English.', 'I can speak a little English.'], hint: 'Un peu = a little.' },
+    { mode: 'translate', fr: "Où sont les toilettes, s'il vous plaît ?", en: 'Where are the toilets, please?', accept: ['Where is the toilet, please?', 'Where is the bathroom, please?', 'Where is the restroom, please?'] }
+  ]),
   set('au-quotidien', 'A2', 'Mon quotidien', 'Présent simple, habitudes, fréquence', [
     { mode: 'read', en: 'I usually get up at seven o’clock.' },
     { mode: 'read', en: 'She works from home on Mondays.', hint: 'N’oublie pas le « s » de « works ».' },

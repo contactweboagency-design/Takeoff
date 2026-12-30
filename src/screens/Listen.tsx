@@ -3,7 +3,9 @@ import { DIALOGUE_BY_ID, DIALOGUES, DICTATION_BY_ID, DICTATIONS } from '../conte
 import { LEVELS } from '../content/types';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
-import { isAccepted, normalize } from '../engine/check';
+import { mixOptions } from '../components/ExerciseView';
+import { gradeAnswer, normalize } from '../engine/check';
+import { isKnownWord } from '../engine/lexicon';
 import { canSpeak, speak, speakLines, stopSpeech } from '../engine/speech';
 import { AskButton } from '../components/Teacher';
 import { logActivity, recordPractice, useStore } from '../engine/store';
@@ -199,9 +201,10 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
     );
   }
 
+  const grade = gradeAnswer(text, [item.en, ...(item.accept ?? [])], isKnownWord);
   const check = () => {
     if (checked !== null || !text.trim()) return;
-    const ok = isAccepted(text, [item.en, ...(item.accept ?? [])]);
+    const ok = grade !== 'wrong';
     setChecked(ok);
     recordPractice(ok, ok ? XP_ITEM : 0);
     if (ok) setScore((s) => s + 1);
@@ -300,6 +303,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
                     ))}
               </span>
             </p>
+            {checked && grade === 'spelling' && <p className="small">Attention à l'orthographe : tu as écrit « {text} ».</p>}
             <p className="small muted">{item.fr}</p>
             {!checked && <p className="small">Les mots soulignés sont ceux que tu as ratés ou mal écrits. Réécoute en lisant la phrase.</p>}
             <AskButton context={{ title: item.en, text: `Dictée. Phrase lue : ${item.en} (${item.fr})\nCe que Luc a écrit : ${text || '(rien)'}` }} />
@@ -330,6 +334,8 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
 
   useEffect(() => () => stopRef.current(), []);
   const score = useMemo(() => (d ? d.questions.filter((q, i) => answers[i] === q.answer).length : 0), [answers, d]);
+
+  const orders = useMemo(() => (d ? d.questions.map((q) => mixOptions(q.options)) : []), [d]);
 
   if (!d) return <div className="page"><p>Dialogue introuvable.</p></div>;
 
@@ -388,12 +394,13 @@ export function DialogueScreen({ id, nav }: { id: string; nav: Nav }) {
           <div key={qi} className="card">
             <strong>{q.prompt}</strong>
             <div className="options">
-              {q.options.map((o, oi) => {
+              {orders[qi].map((oi, pos) => {
+                const o = q.options[oi];
                 const sel = answers[qi] === oi;
                 const cls = `option ${sel ? 'selected' : ''} ${submitted && oi === q.answer ? 'correct' : ''} ${submitted && sel && oi !== q.answer ? 'wrong' : ''}`;
                 return (
                   <button key={oi} type="button" className={cls} disabled={submitted} onClick={() => setAnswers((a) => ({ ...a, [qi]: oi }))}>
-                    <span className="kbd">{oi + 1}</span>
+                    <span className="kbd">{pos + 1}</span>
                     <span className="grow">{o}</span>
                     {submitted && oi === q.answer && <Icon name="check" />}
                   </button>

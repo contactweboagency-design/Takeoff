@@ -26,6 +26,8 @@ export interface ChatOptions {
   maxTokens?: number;
   /** Réponse courte et rapide (appel vocal) : petit modèle d'abord, ce qui ménage aussi le quota du grand. */
   fast?: boolean;
+  /** Vérification : le modèle prend plus de temps pour raisonner. */
+  careful?: boolean;
 }
 
 export interface AiProvider {
@@ -126,8 +128,8 @@ export function openAiCompatible(cfg: { name: string; baseUrl: string; apiKey: s
             model,
             messages,
             temperature: opts.temperature ?? 0.3,
-            max_tokens: (opts.maxTokens ?? 900) + (reasoning ? (opts.fast ? 700 : 1500) : 0),
-            ...(reasoning ? { reasoning_effort: 'low', include_reasoning: false } : {}),
+            max_tokens: (opts.maxTokens ?? 900) + (reasoning ? (opts.fast ? 700 : opts.careful ? 2500 : 1500) : 0),
+            ...(reasoning ? { reasoning_effort: opts.careful ? 'medium' : 'low', include_reasoning: false } : {}),
             ...(opts.json ? { response_format: { type: 'json_object' } } : {})
           })
         });

@@ -50,6 +50,118 @@ export const STORIES: Reading[] = [
   }),
 
   reading({
+    id: 'story-breakfast',
+    kind: 'story',
+    level: 'A1',
+    emoji: '🍳',
+    title: 'Le petit-déjeuner anglais',
+    subtitle: 'Un samedi matin avec Aoife',
+    summary: "Samedi matin, Luc a faim. Aoife l'emmène dans un café. L'assiette est énorme !",
+    paragraphs: [
+      "It is Saturday morning. It is nine o'clock. Luc is in the kitchen. He is hungry, but there is no bread and no milk.",
+      "\"Come with me,\" says Aoife. \"There is a café next to the park.\" They put on their coats. It is cold, but it is sunny.",
+      "In the café, Luc looks at the menu. \"What is a full breakfast?\" he asks. \"It is big!\" says Aoife. \"Eggs, sausages, beans, tomatoes and toast.\"",
+      "Luc is surprised. \"Beans? In the morning?\" He tries one. Then he eats everything. \"It is very good,\" he says. \"But now I need to sleep!\""
+    ],
+    glossary: {
+      hungry: { fr: 'qui a faim', note: "On dit « he **is** hungry » : avoir faim se dit avec **be**." },
+      'there is no': { fr: "il n'y a pas de", note: "there is **no** milk = il n'y a pas de lait." },
+      'next to': { fr: 'à côté de' },
+      'put on': { fr: 'mettent, enfilent', note: "**to put on** a coat = mettre un manteau." },
+      sunny: { fr: 'ensoleillé' },
+      sausages: { fr: 'des saucisses' },
+      beans: { fr: 'des haricots', note: "Ici, des haricots blancs à la sauce tomate : **baked beans**." },
+      toast: { fr: 'du pain grillé' },
+      surprised: { fr: 'surpris' },
+      tries: { fr: 'goûte, essaie', note: "**to try** → he tr**ies** : le y devient ies." },
+      everything: { fr: 'tout' },
+      'i need to': { fr: "j'ai besoin de" }
+    },
+    questions: [
+      mcq('Quel jour sommes-nous ?', ['Vendredi', 'Samedi', 'Dimanche'], 1, "« It is **Saturday** morning. »"),
+      mcq('Pourquoi Luc ne mange-t-il pas à la maison ?', ["Il n'y a ni pain ni lait.", 'Il est en retard.', "Il n'a pas faim."], 0, "« there is **no bread and no milk** »."),
+      mcq('Où est le café ?', ['À côté du parc', 'En face de la gare', 'Dans le parc'], 0, "« a café **next to the park** »."),
+      mcq("Qu'est-ce qui surprend Luc ?", ['Les œufs', 'Les haricots le matin', 'Le prix'], 1, "« **Beans**? In the morning? »"),
+      fill('Luc ___ hungry. (avoir faim)', 'is', "Avoir faim → **be** hungry : he **is** hungry.")
+    ]
+  }),
+
+  reading({
+    id: 'story-lost-phone',
+    kind: 'story',
+    level: 'A1',
+    emoji: '📱',
+    title: 'Où est mon téléphone ?',
+    subtitle: 'Luc cherche partout, et il est en retard',
+    summary: "Luc est en retard et ne trouve plus son téléphone. Aoife l'appelle, et le téléphone sonne… dans le frigo.",
+    paragraphs: [
+      "It is Monday morning. Luc has a meeting at nine. It is half past eight, and he can't find his phone.",
+      "He looks on the table. He looks under the bed. He looks in his bag. There are two keys, a book and an apple, but there is no phone.",
+      "\"What's your number?\" asks Aoife. \"I can call you.\" She calls. They listen. They hear music, but where is it?",
+      "The music is in the kitchen. Luc opens the fridge. His phone is next to the milk! \"I was very tired last night,\" he says.",
+      "Aoife laughs. \"Good morning, Luc. Now run! Your bus is here.\""
+    ],
+    glossary: {
+      meeting: { fr: 'réunion' },
+      'half past eight': { fr: 'huit heures et demie' },
+      "can't find": { fr: 'ne trouve pas', note: "**can't** + verbe : he can't find = il n'arrive pas à trouver." },
+      'looks under': { fr: 'regarde sous', note: "look **on** = sur, **under** = sous, **in** = dans." },
+      keys: { fr: 'clés' },
+      hear: { fr: 'entendent', note: "**listen** = écouter (exprès), **hear** = entendre." },
+      fridge: { fr: 'frigo' },
+      'next to': { fr: 'à côté de' },
+      'last night': { fr: 'hier soir' },
+      laughs: { fr: 'rit' },
+      run: { fr: 'cours !' }
+    },
+    questions: [
+      mcq('À quelle heure est la réunion ?', ['8 h 30', '9 h', '9 h 30'], 1, "« Luc has a meeting **at nine** ». 8 h 30 (half past eight), c'est l'heure qu'il est."),
+      mcq("Qu'y a-t-il dans son sac ?", ['Son téléphone', 'Deux clés, un livre et une pomme', 'Du lait'], 1, "« There are **two keys, a book and an apple** »."),
+      mcq('Que fait Aoife pour aider Luc ?', ['Elle appelle son numéro.', 'Elle cherche sous le lit.', 'Elle lui prête son téléphone.'], 0, "« I can **call** you. »"),
+      mcq('Où est le téléphone ?', ['Dans la chambre', 'Dans le sac', 'Dans le frigo'], 2, "« Luc opens the **fridge**. His phone is next to the milk! »"),
+      fill("Luc ___ find his phone. (ne peut pas)", ["can't", 'cannot'], "Ne pas pouvoir → **can't** + verbe sans to.")
+    ]
+  }),
+
+  reading({
+    id: 'story-new-friend',
+    kind: 'story',
+    level: 'A1',
+    emoji: '⚽',
+    title: 'Un nouvel ami',
+    subtitle: 'Au parc, un dimanche après-midi',
+    summary: "Au parc, Luc rencontre Ben, qui a besoin d'un joueur. Luc ne joue pas bien au football, mais il se fait un ami.",
+    paragraphs: [
+      "It is Sunday afternoon. Luc is in the park. He is reading a book, but he is a little sad. He doesn't have many friends in Dublin.",
+      "A ball stops next to his foot. \"Sorry!\" says a tall man. \"Do you play football? We need one more player.\"",
+      "\"I'm not very good,\" says Luc. \"No problem,\" says the man. \"We are bad too! My name is Ben.\"",
+      "They play for an hour. Luc's team loses, but everybody is happy. After the game, they drink orange juice on the grass.",
+      "\"We play every Sunday at three,\" says Ben. \"Do you want to come next week?\" Luc smiles. \"Yes, please!\""
+    ],
+    glossary: {
+      'a little sad': { fr: 'un peu triste' },
+      many: { fr: 'beaucoup de', note: "**many** + choses qu'on compte : many friends." },
+      ball: { fr: 'ballon' },
+      foot: { fr: 'pied', note: "Pluriel irrégulier : one foot, two **feet**." },
+      tall: { fr: 'grand', note: "**tall** pour la taille d'une personne, **big** pour une chose." },
+      'one more player': { fr: 'un joueur de plus' },
+      too: { fr: 'aussi', note: "**too** se met à la fin de la phrase." },
+      loses: { fr: 'perd', note: "**to lose** = perdre. Le contraire : to win." },
+      everybody: { fr: 'tout le monde', note: "Singulier en anglais : everybody **is** happy." },
+      grass: { fr: 'herbe' },
+      'next week': { fr: 'la semaine prochaine' },
+      smiles: { fr: 'sourit' }
+    },
+    questions: [
+      mcq('Pourquoi Luc est-il un peu triste ?', ["Il a peu d'amis à Dublin.", 'Il a perdu son livre.', 'Il pleut.'], 0, "« He **doesn't have many friends** in Dublin »."),
+      mcq('Que veut Ben ?', ['Un joueur de plus', 'Un verre de jus', 'Son livre'], 0, "« We need **one more player** »."),
+      mcq("L'équipe de Luc :", ['gagne', 'perd', 'ne joue pas'], 1, "« Luc's team **loses** » : to lose = perdre."),
+      mcq('Quand jouent-ils ?', ['Tous les dimanches à 15 h', 'Tous les samedis à 15 h', 'Tous les dimanches à 13 h'], 0, "« every **Sunday** at **three** »."),
+      fill('We play ___ Sunday at three. (chaque)', 'every', "Chaque, tous les → **every** + singulier : every Sunday.")
+    ]
+  }),
+
+  reading({
     id: 'story-first-day',
     kind: 'story',
     level: 'A2',
@@ -252,6 +364,8 @@ export const STORIES: Reading[] = [
     ]
   })
 ];
+// Du plus facile au plus dur, quel que soit l'ordre d'écriture.
+STORIES.sort((a, b) => a.level.localeCompare(b.level));
 
 export const WEB_TEXTS: Reading[] = [
   reading({

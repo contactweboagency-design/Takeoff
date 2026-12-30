@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Exercise } from '../content/types';
-import { isAccepted, orderTokens, shuffle, shuffledTokens } from '../engine/check';
+import { gradeAnswer, isAccepted, orderTokens, shuffle, shuffledTokens } from '../engine/check';
+import { isKnownWord } from '../engine/lexicon';
 import { Icon } from './Icon';
 import { Rich } from './Rich';
 
@@ -26,13 +27,18 @@ export function useOrderBank(ex: Exercise): string[] {
   return useMemo(() => (ex.type === 'order' ? shuffledTokens(ex.answer) : []), [ex]);
 }
 
+/** Mélange les options ; « Les deux sont possibles » et « Aucun » restent à la fin. */
+export function mixOptions(options: string[]): number[] {
+  const last = (i: number) => /^(les deux|aucune?)\b/i.test(options[i]);
+  const idx = shuffle(options.map((_, i) => i));
+  return [...idx.filter((i) => !last(i)), ...idx.filter(last)];
+}
+
 /** Ordre d'affichage des options d'un QCM (mélangées une fois). */
 export function useMcqOrder(ex: Exercise): number[] {
   return useMemo(() => {
     if (ex.type !== 'mcq') return [];
-    const idx = ex.options.map((_, i) => i);
-    // On ne mélange pas les options du type « Correct / Incorrect » ou les phrases à comparer longues
-    return ex.options.some((o) => o.length > 28) ? idx : shuffle(idx);
+    return mixOptions(ex.options);
   }, [ex]);
 }
 
@@ -41,13 +47,16 @@ export function evaluate(ex: Exercise, a: Answer, bank: string[]): boolean {
     case 'mcq':
       return a.kind === 'choice' && a.index === ex.answer;
     case 'fill':
-      return a.kind === 'text' && isAccepted(a.text, ex.answers);
     case 'translate':
-      return a.kind === 'text' && isAccepted(a.text, ex.answers);
+      return a.kind === 'text' && gradeAnswer(a.text, ex.answers, isKnownWord) !== 'wrong';
     case 'order':
       return a.kind === 'order' && isAccepted(a.picked.map((i) => bank[i]).join(' '), [ex.answer]);
   }
 }
+
+/** Réponse tapée juste, mais avec une faute d'orthographe à signaler. */
+export const hasSlip = (ex: Exercise, a: Answer): boolean =>
+  (ex.type === 'fill' || ex.type === 'translate') && a.kind === 'text' && gradeAnswer(a.text, ex.answers, isKnownWord) === 'spelling';
 
 export function correctAnswerText(ex: Exercise): string {
   switch (ex.type) {

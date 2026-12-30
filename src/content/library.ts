@@ -1,3 +1,4 @@
+import { BASIC_UNITS } from './basics.js';
 import { CULTURE_UNITS, SITUATION_UNITS } from './life.js';
 import { IDIOM_UNITS, OFFICE_UNITS, PHRASAL_UNITS, SURVIVAL_UNITS } from './phrases.js';
 import type { Unit } from './types';
@@ -17,6 +18,7 @@ export interface Track {
 }
 
 export const TRACKS: Track[] = [
+  { id: 'basics', group: 'vocab', title: 'Mots de base', subtitle: 'Chiffres, jours, heure, famille, nourriture, maison, météo', icon: 'star', color: 'var(--vermillon)', units: BASIC_UNITS },
   { id: 'themes', group: 'vocab', title: 'Mots par thème', subtitle: 'Travail, voyage, logement, banque, santé, sorties', icon: 'book', color: 'var(--lime)', units: THEME_UNITS },
   { id: 'false-friends', group: 'vocab', title: 'Faux amis', subtitle: 'Actually, eventually, library, sensible…', icon: 'warning', color: 'var(--amber)', units: FALSE_FRIEND_UNITS },
   { id: 'linking', group: 'vocab', title: 'Mots de liaison', subtitle: 'However, therefore, although…', icon: 'link', color: 'var(--blue)', units: LINKING_UNITS },

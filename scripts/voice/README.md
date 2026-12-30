@@ -10,7 +10,7 @@ Il faut `ffmpeg` et, une seule fois, le modèle (environ 300 Mo, dans un dossier
 
 ```bash
 mkdir -p .voice-tools && cd .voice-tools && npm init -y
-npm i --ignore-scripts kokoro-js@1.2.1 expo-kokoro@1.1.9 onnxruntime-node@1.31.1 --legacy-peer-deps
+npm i --ignore-scripts kokoro-js@1.2.1 expo-kokoro@1.1.9 onnxruntime-node@1.21.0 --legacy-peer-deps
 cd .. && node scripts/voice/record.mjs
 ```
 

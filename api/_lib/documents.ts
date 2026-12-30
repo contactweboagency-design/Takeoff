@@ -1,10 +1,10 @@
 import { COUNTRY_BY_ID } from '../../src/content/countries.js';
 import { DOC_FIELDS, MAX_OFFER, type DocKind } from '../../src/content/documents.js';
-import type { CoachError, DocumentFeedback } from '../../src/engine/coach.js';
+import type { DocumentFeedback } from '../../src/engine/coach.js';
 import type { AiProvider, ChatMessage } from './ai.js';
 import { AiError, parseModelJson } from './ai.js';
 import { levelLabel } from './coach.js';
-import { cleanError } from './tutor.js';
+import { cleanErrors, REAL_ERRORS } from './errors.js';
 
 /** Correction du CV et de la lettre : UN seul appel IA par correction (l'offre gratuite est limitée). */
 export interface DocumentInput {
@@ -39,6 +39,7 @@ Il écrit en anglais, ou en français quand il ne sait pas dire : dans ce cas, t
 - "score" 0-100 : qualité de l'anglais ET efficacité pour un recruteur.
 - "summary" : 2 phrases, ce qui marche et la priorité à corriger.
 - "errors" : ses vraies erreurs d'anglais (8 maximum, les plus importantes d'abord), avec "said" (extrait exact), "better", "why" (la règle, simplement, en français), "kind" (grammaire|vocabulaire|ordre|oubli). Un passage écrit en français n'est pas une erreur.
+${REAL_ERRORS}
 - "advice" : 2 à 4 conseils concrets en français sur le fond et sur les codes du pays visé (pas de photo ni d'âge, verbes d'action, résultats chiffrés, longueur).
 - "keywords" : si une offre est donnée, 0 à 6 mots importants de l'offre, en anglais, absents du document. Sinon [].
 - "improved" : le document réécrit en anglais naturel et professionnel, avec EXACTEMENT les mêmes clés que les rubriques reçues. Garde les retours à la ligne et les tirets.
@@ -71,7 +72,7 @@ export function cleanDocumentFeedback(raw: unknown, input: DocumentInput): Docum
   return {
     score: Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0,
     summary: text(r.summary, 800),
-    errors: Array.isArray(r.errors) ? r.errors.map(cleanError).filter((e): e is CoachError => !!e).slice(0, 8) : [],
+    errors: cleanErrors(r.errors, 8, { source: Object.values(input.fields).join(' ') }),
     advice: strings(r.advice, 4, 400),
     keywords: input.offer ? strings(r.keywords, 6, 60) : [],
     improved

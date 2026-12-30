@@ -8,7 +8,7 @@ import { setAiForTests, type AiProvider, type ChatMessage } from '../api/_lib/ai
 import { signToken } from '../api/_lib/auth';
 import { memoryDb, setDbForTests, type Db } from '../api/_lib/db';
 import { cleanSubscription, isDue, localParts, reminderFor, runReminders } from '../api/_lib/reminders';
-import { cleanExercises, cleanFocus } from '../api/_lib/tutor';
+import { checkPrompt, cleanExercises, cleanFocus, confirmedExercises } from '../api/_lib/tutor';
 import { UNITS, VIE_UNITS } from '../src/content';
 import { SCENARIOS } from '../src/content/conversations';
 import { DIALOGUES, DICTATIONS } from '../src/content/listening';
@@ -110,10 +110,37 @@ describe('exercices sur mesure', () => {
     expect(ex[2].type === 'translate' && ex[2].answers).toEqual(['i have finished', "i've finished"]);
   });
 
+  it('écarte les exercices dont la réponse n’est pas confirmée', () => {
+    const base = { explain: 'Une explication assez longue.' };
+    const ex = [
+      { ...base, id: 'a', type: 'fill' as const, sentence: 'She ___ to the client email yet. (not / reply)', answers: ["doesn't reply"] },
+      { ...base, id: 'b', type: 'fill' as const, sentence: 'He ___ yet. (not / reply)', answers: ["hasn't replied", 'did not replied'] },
+      { ...base, id: 'c', type: 'mcq' as const, prompt: 'I ___ in Paris.', options: ['live', 'lived', 'living'], answer: 0 },
+      { ...base, id: 'd', type: 'mcq' as const, prompt: 'She ___ tea.', options: ['like', 'likes'], answer: 1 },
+      { ...base, id: 'e', type: 'translate' as const, fr: "J'ai faim.", answers: ["i'm hungry", 'i have hungry'] },
+      { ...base, id: 'f', type: 'mcq' as const, prompt: 'Oubliée ___', options: ['x', 'y'], answer: 0 }
+    ];
+    const results = [
+      { n: 1, solutions: ["hasn't replied", 'has not replied'] },
+      { n: 2, solutions: ['has not replied'] },
+      { n: 3, solutions: ['live', 'lived'] },
+      { n: 4, solutions: ['likes'] },
+      { n: 5, solutions: ["I'm hungry"] }
+    ];
+    const good = confirmedExercises(ex, { results });
+    expect(good.map((e) => e.id)).toEqual(['b', 'd', 'e']);
+    expect(good[0]).toMatchObject({ answers: ["hasn't replied"] });
+    expect(good[2]).toMatchObject({ answers: ["i'm hungry"] });
+    expect(confirmedExercises(ex, {})).toEqual([]);
+    const sent = checkPrompt(ex)[1].content;
+    expect(sent).not.toContain("doesn't reply");
+    expect(sent).not.toContain('explain');
+  });
+
   it('API : génère une série', async () => {
     const headers = { authorization: `Bearer ${await signToken('u1', 'luc@example.com')}` };
     const many = Array.from({ length: 8 }, (_, i) => ({ type: 'mcq', prompt: `Q${i} ___`, options: ['a', 'b', 'c'], answer: i % 3, explain: 'Une explication assez longue.' }));
-    const { ai, calls } = fakeAi({ exercises: many });
+    const { ai, calls } = fakeAi({ exercises: many, results: many.map((e, i) => ({ n: i + 1, solutions: [e.options[e.answer]] })) });
     setAiForTests(ai);
     expect((await call(practice, { method: 'POST', body: { unitIds: ['to-be'] } })).status).toBe(401);
     const r = await call(practice, { method: 'POST', headers, body: { unitIds: ['to-be'], exerciseIds: ['to-be#1'], level: 'A1' } });

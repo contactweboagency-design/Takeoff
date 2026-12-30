@@ -2,28 +2,19 @@ import { EXERCISE_BY_ID, UNIT_BY_ID } from '../../src/content/index.js';
 import type { Exercise, Unit } from '../../src/content/types.js';
 import type { WritingTask } from '../../src/content/writing.js';
 import { PITCH_QUESTIONS } from '../../src/content/writing.js';
-import type { CoachError, ErrorKind, PitchResult, WritingFeedback } from '../../src/engine/coach.js';
+import type { PitchResult, WritingFeedback } from '../../src/engine/coach.js';
 import type { AiProvider, ChatMessage } from './ai.js';
 import { AiError, parseModelJson } from './ai.js';
 import { levelLabel } from './coach.js';
+import { cleanErrors, REAL_ERRORS } from './errors.js';
+import { isAccepted } from '../../src/engine/check.js';
 
-const KINDS: ErrorKind[] = ['grammaire', 'vocabulaire', 'ordre', 'oubli', 'prononciation'];
 const str = (v: unknown, max = 600) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const clampScore = (v: unknown) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
 };
 const list = (v: unknown, max: number, len = 300) => (Array.isArray(v) ? v.map((x) => str(x, len)).filter(Boolean).slice(0, max) : []);
-
-export function cleanError(e: unknown): CoachError | null {
-  if (!e || typeof e !== 'object') return null;
-  const r = e as Record<string, unknown>;
-  const better = str(r.better, 300);
-  const why = str(r.why, 500);
-  if (!better || !why) return null;
-  const kind = KINDS.includes(r.kind as ErrorKind) ? (r.kind as ErrorKind) : undefined;
-  return { said: str(r.said, 300), better, why, ...(kind ? { kind } : {}) };
-}
 
 // ---------- Écriture ----------
 
@@ -33,11 +24,12 @@ const WRITING_SYSTEM = `Tu es le coach d'anglais de Luc, étudiant français en 
 Corrige-le comme un bon professeur, bienveillant mais exigeant, en tutoyant Luc et en écrivant les explications EN FRANÇAIS simple :
 - "score" 0-100 : justesse de la langue ET respect de la consigne, pour son niveau.
 - "summary" : 2-3 phrases sur le texte (ce qui marche, ce qui manque).
-- "errors" : ses vraies erreurs (8 maximum, de la plus importante à la moins importante) avec "said" (extrait exact de son texte), "better" (la correction en anglais naturel), "why" (la règle expliquée simplement en français), "kind" (grammaire|vocabulaire|ordre|oubli). Ne relève pas les choix de style acceptables. Pas d'erreur inventée.
+- "errors" : ses vraies erreurs (8 maximum, de la plus importante à la moins importante) avec "said" (extrait exact de son texte), "better" (la correction en anglais naturel), "why" (la règle expliquée simplement en français), "kind" (grammaire|vocabulaire|ordre|oubli). Ne relève pas les choix de style acceptables.
 - "tone" : une remarque en français sur le ton (formel / trop familier / trop français) et la structure attendue pour ce type de texte.
 - "improved" : SON texte réécrit en anglais naturel et professionnel, en gardant ses idées et sa structure (ne rajoute pas d'informations inventées, garde les retours à la ligne).
 - "tips" : 1 à 3 conseils concrets en français pour la prochaine fois.
 - "encouragement" : une phrase courte et sincère en français.
+${REAL_ERRORS}
 Si le texte n'est pas en anglais ou n'a rien à voir avec la consigne, dis-le dans "summary" avec un score bas.
 Réponds UNIQUEMENT avec un objet JSON : {"score":0,"summary":"","errors":[{"said":"","better":"","why":"","kind":""}],"tone":"","improved":"","tips":[""],"encouragement":""}`;
 
@@ -51,12 +43,12 @@ export function writingPrompt(task: WritingTask, text: string, level: unknown): 
   ];
 }
 
-export function cleanWritingFeedback(raw: unknown): WritingFeedback {
+export function cleanWritingFeedback(raw: unknown, source?: string): WritingFeedback {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   return {
     score: clampScore(r.score),
     summary: str(r.summary, 800),
-    errors: Array.isArray(r.errors) ? r.errors.map(cleanError).filter((x): x is CoachError => !!x).slice(0, 8) : [],
+    errors: cleanErrors(r.errors, 8, { source }),
     tone: str(r.tone, 600),
     improved: str(r.improved, 4000),
     tips: list(r.tips, 3, 400),
@@ -66,7 +58,7 @@ export function cleanWritingFeedback(raw: unknown): WritingFeedback {
 
 export async function correctWriting(ai: AiProvider, task: WritingTask, text: string, level: unknown) {
   const raw = await ai.chat(writingPrompt(task, text, level), { json: true, temperature: 0.2, maxTokens: 2200 });
-  return cleanWritingFeedback(parseModelJson(raw));
+  return cleanWritingFeedback(parseModelJson(raw), text);
 }
 
 // ---------- Pitch ----------
@@ -118,15 +110,19 @@ export async function writePitch(ai: AiProvider, answers: Record<string, string>
 // ---------- Exercices sur mesure (points faibles) ----------
 
 export const PRACTICE_COUNT = 8;
+/** On en demande un peu plus : la vérification en écarte. */
+const DRAFT_COUNT = 10;
+const MIN_COUNT = 4;
 
 export const PRACTICE_SYSTEM = `Tu es professeur d'anglais pour Luc, un étudiant français (marketing digital, prépare un VIE). Tu crées des EXERCICES DE GRAMMAIRE NOUVEAUX qui ciblent ses points faibles. Contextes à privilégier : vie de bureau, marketing, réseaux sociaux, voyage, entretien d'embauche.
 Règles :
-- Exactement ${PRACTICE_COUNT} exercices, variés, de difficulté adaptée à son niveau, qui travaillent les règles données. Ne recopie pas les phrases de ses erreurs : crée des phrases nouvelles sur les mêmes règles.
+- Exactement ${DRAFT_COUNT} exercices, variés, de difficulté adaptée à son niveau, qui travaillent les règles données. Ne recopie pas les phrases de ses erreurs : crée des phrases nouvelles sur les mêmes règles.
 - Mélange les types :
   * "mcq" : {"type":"mcq","prompt":"phrase avec ___ ou question","options":["…","…","…"],"answer":index de la bonne option (0, 1 ou 2),"explain":"…"} — 3 options, une seule correcte, toutes différentes.
   * "fill" : {"type":"fill","sentence":"phrase avec exactement un ___","answers":["réponse", "variante acceptée"],"hint":"indice court (verbe à conjuguer…)","explain":"…"} — la réponse fait 1 à 3 mots.
   * "translate" : {"type":"translate","fr":"phrase française courte","answers":["traduction anglaise en minuscules", "autres traductions correctes en minuscules"],"explain":"…"} — donne 2 à 5 traductions correctes possibles (contractions incluses).
-- "explain" : en français, tutoiement, 1-2 phrases : la règle et POURQUOI c'est cette réponse. Mets les mots clés en **gras**.
+- "explain" : en français, tutoiement, 1-2 phrases : la règle et POURQUOI c'est cette réponse. Mets les mots clés en **gras**. Appuie-toi sur la règle donnée et n'emploie un terme de grammaire que si tu en es sûr.
+- Chaque phrase doit contenir l'indice qui impose la réponse (yesterday, since 2021, right now, yet…) : une autre forme ne doit pas être possible. "yet", "already", "since" et "for" (depuis) demandent le present perfect : « She hasn't replied yet », jamais « She doesn't reply yet ».
 - Vérifie chaque réponse deux fois : une seule réponse juste par QCM, anglais irréprochable.
 Réponds UNIQUEMENT avec un objet JSON : {"exercises":[…]}`;
 
@@ -201,15 +197,63 @@ export function cleanExercises(raw: unknown, unitId: string): Exercise[] {
       if (!fr || !answers.length) continue;
       out.push({ id, type: 'translate', fr, answers, explain });
     }
-    if (out.length >= PRACTICE_COUNT) break;
+    if (out.length >= DRAFT_COUNT) break;
   }
   return out;
 }
 
 export async function generatePractice(ai: AiProvider, focus: PracticeFocus, level: unknown): Promise<Exercise[]> {
   if (!focus.units.length) throw new AiError(400, 'Choisis au moins une règle à travailler.');
-  const raw = await ai.chat(practicePrompt(focus, level), { json: true, temperature: 0.7, maxTokens: 2600 });
-  const exercises = cleanExercises(parseModelJson(raw), focus.units[0].id);
-  if (exercises.length < 4) throw new AiError(502, "L'IA a raté ses exercices cette fois-ci. Réessaie.");
-  return exercises;
+  const raw = await ai.chat(practicePrompt(focus, level), { json: true, temperature: 0.5, maxTokens: 3000 });
+  return verifiedExercises(ai, parseModelJson(raw), focus.units[0].id);
+}
+
+// ---------- Vérification : une deuxième lecture refait les exercices sans voir les réponses ----------
+
+const CHECK_SYSTEM = `You are a meticulous native English teacher checking exercises written by someone else. You are not told the author's answers. Work out each exercise yourself, paying attention to time words (yet, since, yesterday, now), subject agreement and natural usage.
+For each exercise return "solutions":
+- "mcq": the exact text of EVERY option that makes a correct sentence (there may be several, or none).
+- "fill": every correct way to fill the blank, using the hint in brackets if there is one (max 6, contracted and full forms). If the sentence itself is wrong or absurd, return [].
+- "translate": copy exactly, from "proposals", only the English translations that are fully correct and natural for the French sentence. If none, return [].
+Answer ONLY with JSON: {"results":[{"n":1,"solutions":[""]}]}`;
+
+export function checkPrompt(exercises: Exercise[]): ChatMessage[] {
+  const items = exercises.map((e, i) =>
+    e.type === 'mcq' ? { n: i + 1, type: e.type, prompt: e.prompt, options: e.options }
+    : e.type === 'fill' ? { n: i + 1, type: e.type, sentence: e.sentence }
+    : e.type === 'translate' ? { n: i + 1, type: e.type, fr: e.fr, proposals: e.answers }
+    : { n: i + 1, type: e.type }
+  );
+  return [{ role: 'system', content: CHECK_SYSTEM }, { role: 'user', content: JSON.stringify(items) }];
+}
+
+/** Garde les exercices dont la réponse est confirmée ; retire les variantes qui ne le sont pas. */
+export function confirmedExercises(exercises: Exercise[], raw: unknown): Exercise[] {
+  const results = (raw as { results?: unknown } | null)?.results;
+  const found = new Map<number, string[]>();
+  for (const r of Array.isArray(results) ? results : []) {
+    if (r && typeof r === 'object') found.set(Number((r as any).n), list((r as any).solutions, 8, 200));
+  }
+  return exercises.flatMap((e, i): Exercise[] => {
+    const ok = found.get(i + 1);
+    if (!ok?.length) return [];
+    if (e.type === 'mcq') return ok.length === 1 && isAccepted(ok[0], [e.options[e.answer]]) ? [e] : [];
+    if (e.type === 'fill' || e.type === 'translate') {
+      // La première réponse est celle qu'on affiche et qu'on explique : elle doit être confirmée.
+      const answers = e.answers.filter((a) => isAccepted(a, ok));
+      return answers[0] === e.answers[0] ? [{ ...e, answers }] : [];
+    }
+    return [];
+  });
+}
+
+/** Exercices bien formés ET vérifiés. Sans vérification possible, on préfère une erreur claire. */
+export async function verifiedExercises(ai: AiProvider, raw: unknown, unitId: string): Promise<Exercise[]> {
+  const drafts = cleanExercises(raw, unitId);
+  const failed = new AiError(502, "L'IA a raté ses exercices cette fois-ci. Réessaie.");
+  if (drafts.length < MIN_COUNT) throw failed;
+  const check = await ai.chat(checkPrompt(drafts), { json: true, temperature: 0, maxTokens: 1800, careful: true });
+  const good = confirmedExercises(drafts, parseModelJson(check)).slice(0, PRACTICE_COUNT);
+  if (good.length < MIN_COUNT) throw failed;
+  return good.map((e, i) => ({ ...e, id: `ai:${unitId}#${i + 1}` }));
 }

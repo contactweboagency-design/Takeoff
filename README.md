@@ -42,7 +42,10 @@ Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
 - **Pratique réelle** : prononciation (jeu d'écoute hors ligne + séries orales notées par l'IA), mini-histoires avec mots expliqués au toucher, situations du quotidien (+ jeux de rôle IA resto, médecin, banque), culture pro par pays.
 - **Jeux** : défi du jour (15 questions en 5 min, mêmes questions sur tous les appareils), mots associés contre la montre, anglais du web (posts LinkedIn, pubs, offre VIE, newsletter, article).
 
-Contenu : `src/content/vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
+- **Mots de base** (`basics.ts`) : 12 unités A1 (nombres, jours, heure, famille, repas, maison…), à faire en premier.
+- Le défi du jour ne demande que des choses vues, ou des QCM des toutes premières leçons (`STARTERS` dans `decks.ts`) tant que le test de niveau n'est pas fait.
+
+Contenu : `src/content/basics.ts`, `vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
 
 ## Mon prof : niveau, programme, carnet, questions
 
@@ -75,6 +78,13 @@ Pour qu'une nouvelle activité coche le programme : `logActivity('type:id')` (vo
 - API : fonctions serverless Vercel (`/api`), JWT + mots de passe hachés (bcrypt).
 - Base : Postgres **Neon** (offre gratuite). Les tables se créent toutes seules au premier appel.
 - Synchro : la sauvegarde est un document JSON fusionné côté serveur (meilleur score, carte de révision la plus récente…), donc un appareil n'efface jamais la progression d'un autre.
+
+## Comment les réponses sont jugées
+
+- **Réponse écrite** (`gradeAnswer` dans `src/engine/check.ts`) : une apostrophe oubliée ou une lettre de travers dans un mot long est acceptée, avec un rappel de la bonne orthographe. Une faute de grammaire (« she work ») reste fausse, comme un mot qui existe déjà (`lexicon.ts`).
+- **QCM** : les réponses sont toujours mélangées, « Les deux… » reste à la fin.
+- **Exercices de l'IA** (`api/_lib/tutor.ts`) : l'IA en écrit 10, puis les refait sans voir ses réponses. On ne garde que ceux où les deux réponses concordent (deux appels à l'IA par série).
+- **Corrections de l'IA** (`api/_lib/errors.ts`) : on retire les synonymes (« Hello » / « Hi »), les doublons et les phrases que l'élève n'a pas dites.
 
 ## Mise en ligne (une seule fois)
 
