@@ -132,6 +132,28 @@ describe('exercices sur mesure', () => {
     expect(good[0]).toMatchObject({ answers: ["hasn't replied"] });
     expect(good[2]).toMatchObject({ answers: ["i'm hungry"] });
     expect(confirmedExercises(ex, {})).toEqual([]);
+    expect(confirmedExercises([ex[3]], { results: [{ n: 1, ok: false, solutions: ['likes'] }] })).toEqual([]);
+  });
+
+  it('écarte les traductions mot à mot et ajoute les autres bonnes réponses', () => {
+    const base = { type: 'translate' as const, explain: 'Une explication assez longue.' };
+    const ex = [
+      { ...base, id: 'a', fr: 'Nous avons un nouveau client depuis 2021.', answers: ['we have a new client since 2021'] },
+      { ...base, id: 'b', fr: 'Je suis en vacances.', answers: ["i'm on vacation"] },
+      { ...base, id: 'c', fr: 'Je vis ici depuis 2021.', answers: ["i've lived here since 2021"] },
+      { id: 'd', type: 'mcq' as const, prompt: '___ you like a coffee?', options: ['Do', 'Does'], answer: 0, explain: base.explain }
+    ];
+    const good = confirmedExercises(ex, {
+      results: [
+        { n: 1, ok: true, solutions: ['we have a new client since 2021'] },
+        { n: 2, ok: true, solutions: ["i'm on vacation", "I'm on holiday."] },
+        { n: 3, ok: true, solutions: ["i've lived here since 2021", 'i live here since 2021'] },
+        { n: 4, ok: true, solutions: ['Do'] }
+      ]
+    });
+    expect(good.map((e) => e.id)).toEqual(['b', 'c']);
+    expect(good[0]).toMatchObject({ answers: ["i'm on vacation", "i'm on holiday"] });
+    expect(good[1]).toMatchObject({ answers: ["i've lived here since 2021"] });
     const sent = checkPrompt(ex)[1].content;
     expect(sent).not.toContain("doesn't reply");
     expect(sent).not.toContain('explain');
