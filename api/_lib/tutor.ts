@@ -271,6 +271,7 @@ export async function verifiedExercises(ai: AiProvider, raw: unknown, unitId: st
   const failed = new AiError(502, "L'IA a raté ses exercices cette fois-ci. Réessaie.");
   if (drafts.length < MIN_COUNT) throw failed;
   const check = await ai.chat(checkPrompt(drafts), { json: true, temperature: 0, maxTokens: 1800, careful: true });
+  console.log('verif', drafts.length, JSON.stringify(drafts.map((e: any) => [e.prompt ?? e.sentence ?? e.fr, e.options?.[e.answer] ?? e.answers])), check);
   const good = confirmedExercises(drafts, parseModelJson(check)).slice(0, PRACTICE_COUNT);
   if (good.length < MIN_COUNT) throw failed;
   return good.map((e, i) => ({ ...e, id: `ai:${unitId}#${i + 1}` }));
