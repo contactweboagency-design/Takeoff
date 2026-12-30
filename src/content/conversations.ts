@@ -179,6 +179,59 @@ export const SCENARIOS: Scenario[] = [
     openingFr: "Bonjour ! Asseyez-vous. Que puis-je faire pour vous aujourd'hui ?",
     ideas: ['Dire que tu veux ouvrir un compte', 'Expliquer que tu viens d’arriver pour le travail', 'Demander s’il y a des frais']
   },
+  // Débutants : une seule tâche simple par scène
+  {
+    id: 'commander-cafe',
+    who: 'Lucy',
+    accent: 'gb',
+    group: 'daily',
+    title: 'Commander un café',
+    subtitle: 'Au comptoir : ta boisson, un gâteau, le prix',
+    minLevel: 'A1',
+    role: 'You are Lucy, a kind barista in a small café in Bristol. The learner is a complete beginner. Take his order step by step: drink, small or large, something to eat, for here or to take away, then say the price. Use very short sentences (under 10 words) and only basic words. If he is stuck, offer two choices.',
+    opening: 'Hello! What would you like to drink?',
+    openingFr: "Bonjour ! Qu'est-ce que vous voulez boire ?",
+    ideas: ['Commander : « Can I have a coffee, please? »', 'Choisir : « Small, please. »', 'Demander le prix : « How much is it? »']
+  },
+  {
+    id: 'demander-chemin',
+    who: 'Peter',
+    accent: 'gb',
+    group: 'daily',
+    title: 'Demander son chemin',
+    subtitle: 'Dans la rue, tu cherches la gare',
+    minLevel: 'A1',
+    role: 'You are Peter, a friendly man walking in a small English town. The learner is a complete beginner who is lost and looks for a place (the station, or another place he names). Give very simple directions, one step at a time (go straight on, turn left, it is next to…). Use very short sentences (under 10 words). Check that he understands and repeat if he asks.',
+    opening: 'Hello! Are you OK? Are you lost?',
+    openingFr: 'Bonjour ! Ça va ? Vous êtes perdu ?',
+    ideas: ['Demander : « Where is the station, please? »', 'Faire répéter : « Can you repeat, please? »', 'Demander : « Is it far? »']
+  },
+  {
+    id: 'parler-famille',
+    who: 'Amy',
+    accent: 'us',
+    group: 'daily',
+    title: 'Parler de ta famille',
+    subtitle: 'Une colocataire te pose des questions faciles',
+    minLevel: 'A1',
+    role: "You are Amy, the learner's friendly American flatmate. He is a complete beginner. Ask very easy questions about his family, one at a time: brothers or sisters, their names, their age, their job, where they live. Share one tiny fact about your own family each time. Use very short sentences (under 10 words) and only basic words.",
+    opening: 'Hi! Tell me about your family. Do you have brothers or sisters?',
+    openingFr: 'Salut ! Parle-moi de ta famille. Tu as des frères ou des sœurs ?',
+    ideas: ['Compter : « I have one sister. »', "L'âge : « She is twenty. »", 'Lui demander : « And you? »']
+  },
+  {
+    id: 'acheter-vetement',
+    who: 'Sophie',
+    accent: 'gb',
+    group: 'daily',
+    title: 'Acheter un vêtement',
+    subtitle: 'La couleur, la taille, le prix',
+    minLevel: 'A1',
+    role: 'You are Sophie, a helpful shop assistant in a clothes shop in Leeds. The learner is a complete beginner who wants to buy something to wear. Ask one easy question at a time: what he is looking for, the colour, the size (small, medium, large). Say the price when he asks and ask if he pays by card or cash. Use very short sentences (under 10 words) and only basic words.',
+    opening: 'Hello! Can I help you?',
+    openingFr: 'Bonjour ! Je peux vous aider ?',
+    ideas: ['Dire ce que tu cherches : « I want a black jumper. »', 'Ta taille : « Medium, please. »', 'Payer : « Can I pay by card? »']
+  },
   // Ajoutés avec l'appel vocal : situations de travail, imprévus, discussions libres par accent
   {
     id: 'standup',

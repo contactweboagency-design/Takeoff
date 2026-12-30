@@ -58,6 +58,62 @@ export const DICTATIONS: DictationSet[] = [
     ]
   },
   {
+    id: 'dictee-a1-heure',
+    level: 'A1',
+    title: "Les chiffres et l'heure",
+    subtitle: 'Nombres, prix, horaires',
+    items: [
+      { en: 'I have two brothers.', fr: "J'ai deux frères.", accept: ['I have 2 brothers.'], tip: 'Pluriel : écoute le « s » à la fin.' },
+      { en: 'It costs fifteen pounds.', fr: 'Ça coûte quinze livres.', accept: ['It costs 15 pounds.', 'It costs £15.'] },
+      { en: 'The train is at half past six.', fr: 'Le train est à six heures et demie.', accept: ['The train is at half past 6.'] },
+      { en: 'My birthday is in June.', fr: 'Mon anniversaire est en juin.' },
+      { en: 'See you on Thursday!', fr: 'À jeudi !', tip: 'Thursday = jeudi, Tuesday = mardi.' },
+      { en: 'I am thirty years old.', fr: "J'ai trente ans.", accept: ["I'm thirty years old.", 'I am 30 years old.', "I'm 30 years old."] }
+    ]
+  },
+  {
+    id: 'dictee-a1-maison',
+    level: 'A1',
+    title: 'La famille et la maison',
+    subtitle: 'Parler de ses proches et de chez soi',
+    items: [
+      { en: 'This is my sister.', fr: 'Voici ma sœur.' },
+      { en: 'Her husband is a doctor.', fr: 'Son mari est médecin.', tip: 'Devant un métier, il y a toujours « a » ou « an ».' },
+      { en: 'My flat is very small.', fr: 'Mon appartement est très petit.' },
+      { en: 'There are two bedrooms.', fr: 'Il y a deux chambres.', accept: ['There are 2 bedrooms.'], tip: '« There are » : deux mots, au pluriel.' },
+      { en: 'Where are my keys?', fr: 'Où sont mes clés ?' },
+      { en: 'I live with a friend.', fr: "J'habite avec un ami." }
+    ]
+  },
+  {
+    id: 'dictee-a1-repas',
+    level: 'A1',
+    title: 'Manger et boire',
+    subtitle: 'Au café, à la maison',
+    items: [
+      { en: 'Can I have a coffee, please?', fr: "Je peux avoir un café, s'il vous plaît ?", accept: ['Can I have a coffee please?'] },
+      { en: "I'm hungry.", fr: "J'ai faim.", accept: ['I am hungry.'] },
+      { en: "She doesn't eat meat.", fr: 'Elle ne mange pas de viande.', accept: ['She does not eat meat.'] },
+      { en: 'We have lunch at one.', fr: 'On déjeune à une heure.', accept: ['We have lunch at 1.'] },
+      { en: 'Do you like tea?', fr: 'Tu aimes le thé ?' },
+      { en: 'I would like some water, please.', fr: "Je voudrais de l'eau, s'il vous plaît.", accept: ["I'd like some water, please."] }
+    ]
+  },
+  {
+    id: 'dictee-a1-journee',
+    level: 'A1',
+    title: 'Ma journée',
+    subtitle: 'Les verbes de tous les jours',
+    items: [
+      { en: 'I get up at seven.', fr: 'Je me lève à sept heures.', accept: ['I get up at 7.'] },
+      { en: 'He goes to work by bus.', fr: 'Il va au travail en bus.', tip: 'Avec « he », go devient « goes ».' },
+      { en: 'I listen to music in the evening.', fr: "J'écoute de la musique le soir." },
+      { en: "It's raining today.", fr: "Il pleut aujourd'hui.", accept: ['It is raining today.'] },
+      { en: 'Are you tired?', fr: 'Tu es fatigué ?' },
+      { en: "I don't understand.", fr: 'Je ne comprends pas.', accept: ['I do not understand.'] }
+    ]
+  },
+  {
     id: 'dictee-a2',
     level: 'A2',
     title: 'Au travail',
@@ -117,6 +173,89 @@ export const DIALOGUES: Dialogue[] = [
       { prompt: 'Qui est Luc pour Emma ?', options: ['Son manager', 'Le nouveau stagiaire', 'Un client'], answer: 1, explain: "Emma dit « You must be the new **intern** » : intern = stagiaire." },
       { prompt: 'Dans quelle équipe travaille Luc ?', options: ['Design', 'Réseaux sociaux', 'Ventes'], answer: 1, explain: "Luc répond « The **social media** team »." },
       { prompt: 'À quelle heure déjeunent-ils ?', options: ['À midi', 'À une heure', 'À neuf heures'], answer: 1, explain: "« We have lunch **at one** » : à une heure. « at nine » est l'heure où Luc commence." }
+    ]
+  },
+  {
+    id: 'dial-coffee-shop',
+    level: 'A1',
+    title: "Commander un café",
+    subtitle: "Au comptoir, à emporter",
+    lines: [
+      { who: 'A', name: 'Sarah', en: "Hello! What would you like?", fr: "Bonjour ! Qu'est-ce que vous désirez ?" },
+      { who: 'B', name: 'Luc', en: "Hello. Can I have a coffee, please?", fr: "Bonjour. Je peux avoir un café, s'il vous plaît ?" },
+      { who: 'A', name: 'Sarah', en: "Small or large?", fr: "Petit ou grand ?" },
+      { who: 'B', name: 'Luc', en: "Small, please. And a piece of apple cake.", fr: "Petit, s'il vous plaît. Et une part de gâteau aux pommes." },
+      { who: 'A', name: 'Sarah', en: "For here or to take away?", fr: "Sur place ou à emporter ?" },
+      { who: 'B', name: 'Luc', en: "To take away. How much is it?", fr: "À emporter. Ça fait combien ?" },
+      { who: 'A', name: 'Sarah', en: "It's six pounds fifty, please.", fr: "Six livres cinquante, s'il vous plaît." },
+      { who: 'B', name: 'Luc', en: "Here you are. Thank you!", fr: "Voilà. Merci !" }
+    ],
+    questions: [
+      { prompt: "Quelle taille de café prend Luc ?", options: ["Un petit", "Un grand", "Il ne prend pas de café"], answer: 0, explain: "« Small or large? – **Small**, please. » small = petit." },
+      { prompt: "Où va-t-il manger ?", options: ["Dans le café", "Ailleurs, il emporte tout", "On ne sait pas"], answer: 1, explain: "« To **take away** » = à emporter. Sur place se dit « for here »." },
+      { prompt: "Combien paie-t-il ?", options: ["5,60 £", "6,15 £", "6,50 £"], answer: 2, explain: "« six pounds **fifty** » = 6,50 £. fifty = 50, fifteen = 15." }
+    ]
+  },
+  {
+    id: 'dial-directions',
+    level: 'A1',
+    title: "Où est la gare ?",
+    subtitle: "Demander son chemin dans la rue",
+    lines: [
+      { who: 'B', name: 'Omar', en: "Excuse me, where is the station, please?", fr: "Excusez-moi, où est la gare, s'il vous plaît ?" },
+      { who: 'A', name: 'Kate', en: "The train station? Go straight on, then turn left at the bank.", fr: "La gare ? Allez tout droit, puis tournez à gauche à la banque." },
+      { who: 'B', name: 'Omar', en: "Sorry, can you repeat that, please?", fr: "Pardon, vous pouvez répéter, s'il vous plaît ?" },
+      { who: 'A', name: 'Kate', en: "Of course. Go straight on. Then turn left at the bank.", fr: "Bien sûr. Allez tout droit. Puis tournez à gauche à la banque." },
+      { who: 'B', name: 'Omar', en: "Thank you. Is it far?", fr: "Merci. C'est loin ?" },
+      { who: 'A', name: 'Kate', en: "No, it's five minutes on foot. The station is next to the park.", fr: "Non, c'est à cinq minutes à pied. La gare est à côté du parc." },
+      { who: 'B', name: 'Omar', en: "Great. Have a nice day!", fr: "Super. Bonne journée !" }
+    ],
+    questions: [
+      { prompt: "Où faut-il tourner à gauche ?", options: ["À la banque", "Au parc", "À la gare"], answer: 0, explain: "« turn **left** at the **bank** »." },
+      { prompt: "C'est à combien de temps à pied ?", options: ["5 minutes", "15 minutes", "50 minutes"], answer: 0, explain: "« it's **five** minutes **on foot** » : on foot = à pied." },
+      { prompt: "La gare est :", options: ["derrière la banque", "à côté du parc", "en face du café"], answer: 1, explain: "« **next to** the park » = à côté du parc." }
+    ]
+  },
+  {
+    id: 'dial-family-photo',
+    level: 'A1',
+    title: "Une photo de famille",
+    subtitle: "Emma montre une photo à un collègue",
+    lines: [
+      { who: 'B', name: 'Luc', en: "Is this your family?", fr: "C'est ta famille ?" },
+      { who: 'A', name: 'Emma', en: "Yes! This is my mother, and this is my father.", fr: "Oui ! Voici ma mère, et voici mon père." },
+      { who: 'B', name: 'Luc', en: "And who is this?", fr: "Et ça, c'est qui ?" },
+      { who: 'A', name: 'Emma', en: "That's my brother, Jack. He's twenty-eight. He lives in Canada.", fr: "C'est mon frère, Jack. Il a vingt-huit ans. Il habite au Canada." },
+      { who: 'B', name: 'Luc', en: "Is he married?", fr: "Il est marié ?" },
+      { who: 'A', name: 'Emma', en: "Yes, and he has two children. What about you? Do you have any brothers or sisters?", fr: "Oui, et il a deux enfants. Et toi ? Tu as des frères et sœurs ?" },
+      { who: 'B', name: 'Luc', en: "I have one sister. She's a student.", fr: "J'ai une sœur. Elle est étudiante." }
+    ],
+    questions: [
+      { prompt: "Qui est Jack ?", options: ["Le père d'Emma", "Le frère d'Emma", "Le mari d'Emma"], answer: 1, explain: "« That's my **brother**, Jack »." },
+      { prompt: "Combien Jack a-t-il d’enfants ?", options: ["Un", "Deux", "Aucun"], answer: 1, explain: "« he has **two children** ». Un enfant = one child, deux enfants = two children." },
+      { prompt: "Que fait la sœur de Luc ?", options: ["Elle est étudiante", "Elle est professeure", "Elle travaille au Canada"], answer: 0, explain: "« She's a **student** »." }
+    ]
+  },
+  {
+    id: 'dial-clothes-shop',
+    level: 'A1',
+    title: "Acheter un pull",
+    subtitle: "Dans un magasin de vêtements",
+    lines: [
+      { who: 'A', name: 'Priya', en: "Hi! Can I help you?", fr: "Bonjour ! Je peux vous aider ?" },
+      { who: 'B', name: 'Mark', en: "Yes, please. I'm looking for a blue jumper.", fr: "Oui, merci. Je cherche un pull bleu." },
+      { who: 'A', name: 'Priya', en: "What size are you?", fr: "Vous faites quelle taille ?" },
+      { who: 'B', name: 'Mark', en: "I'm a medium.", fr: "Je fais du M." },
+      { who: 'A', name: 'Priya', en: "Sorry, we don't have blue in medium. We have grey or green.", fr: "Désolée, on n'a pas de bleu en M. On a du gris ou du vert." },
+      { who: 'B', name: 'Mark', en: "I like the green one. How much is it?", fr: "J'aime bien le vert. Il coûte combien ?" },
+      { who: 'A', name: 'Priya', en: "It's thirty pounds.", fr: "Trente livres." },
+      { who: 'B', name: 'Mark', en: "OK, I'll take it. Can I pay by card?", fr: "D'accord, je le prends. Je peux payer par carte ?" },
+      { who: 'A', name: 'Priya', en: "Yes, of course.", fr: "Oui, bien sûr." }
+    ],
+    questions: [
+      { prompt: "Quelle couleur prend Mark à la fin ?", options: ["Bleu", "Gris", "Vert"], answer: 2, explain: "Il voulait du bleu, mais il choisit « the **green** one » : le vert." },
+      { prompt: "Combien coûte le pull ?", options: ["13 £", "30 £", "33 £"], answer: 1, explain: "« **thirty** pounds » = 30. 13 se dit thirteen." },
+      { prompt: "Comment veut-il payer ?", options: ["En espèces", "Par carte", "Par téléphone"], answer: 1, explain: "« Can I pay **by card**? » = par carte." }
     ]
   },
   {

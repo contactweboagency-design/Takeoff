@@ -206,7 +206,7 @@ describe('route du prof', () => {
   });
   it('crée des exercices depuis le carnet', async () => {
     const ex = { type: 'fill', sentence: 'I ___ with you.', answers: ['agree'], explain: 'agree est un verbe, pas un adjectif.' };
-    const r = await call({ action: 'mistakes', mistakes: [{ said: 'I am agree', better: 'I agree', why: 'verbe' }] }, { exercises: [ex, ex, ex, ex] });
+    const r = await call({ action: 'mistakes', mistakes: [{ said: 'I am agree', better: 'I agree', why: 'verbe' }] }, { exercises: [ex, ex, ex, ex], results: [1, 2, 3, 4].map((n) => ({ n, solutions: ['agree'] })) });
     expect(r.body.exercises).toHaveLength(4);
     expect((await call({ action: 'mistakes', mistakes: [] }, {})).status).toBe(400);
   });

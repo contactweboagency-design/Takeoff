@@ -15,8 +15,8 @@ import { coerceState, emptyState, mergeStates } from '../src/engine/state';
 import { tokenize } from '../src/screens/Reader';
 
 describe('bibliothèque', () => {
-  it('a 9 parcours, toutes les unités rangées et ouvertes à la révision', () => {
-    expect(TRACKS).toHaveLength(9);
+  it('a 10 parcours, toutes les unités rangées et ouvertes à la révision', () => {
+    expect(TRACKS).toHaveLength(10);
     for (const u of LIBRARY_UNITS) {
       expect(u.module).toBe('library');
       expect(ALL_UNITS).toContain(u);
@@ -137,6 +137,21 @@ describe('défi du jour', () => {
     expect(new Set(d1).size).toBe(DAILY_SIZE);
     expect(dailyExercises(s, '2026-12-20').map((e) => e.id)).toEqual(d1);
     expect(dailyExercises(s, '2026-12-21').map((e) => e.id)).not.toEqual(d1);
+  });
+
+  it('débutant complet : seulement des QCM des premières leçons, puis seulement du déjà-vu', () => {
+    const s = emptyState();
+    const units = new Set<string>();
+    for (const day of ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']) for (const e of dailyExercises(s, day)) {
+      const u = EXERCISE_BY_ID[e.id].unit;
+      units.add(u.id);
+      expect(e.type).toBe('mcq');
+      expect(u.level).toBe('A1');
+    }
+    expect(units.size).toBeLessThanOrEqual(5);
+    const seen = ['voc-food', 'voc-days'];
+    for (const id of seen) s.units[id] = { best: 90, attempts: 1, completedAt: 1, updatedAt: 1 } as never;
+    for (const e of dailyExercises(s, '2026-12-30')) expect(seen).toContain(EXERCISE_BY_ID[e.id].unit.id);
   });
 
   it('pioche dans les erreurs à revoir', () => {

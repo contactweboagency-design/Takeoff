@@ -7,6 +7,7 @@ import {
   evaluate,
   ExerciseView,
   hasAnswer,
+  hasSlip,
   TYPE_LABEL,
   useMcqOrder,
   useOrderBank,
@@ -169,6 +170,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
   const progress = Math.round((Math.min(pos, queue.length) / queue.length) * 100);
   const typed = ex.type === 'fill' || ex.type === 'translate';
   const answerText = correctAnswerText(ex);
+  const slip = result === true && !overridden && hasSlip(ex, answer);
 
   return (
     <div className="session">
@@ -231,8 +233,9 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
             {result ? (
               <>
                 <p className="fb-title">
-                  <Icon name="check" size={30} /> {overridden ? 'OK, on la compte juste.' : praise}
+                  <Icon name="check" size={30} /> {overridden ? 'OK, on la compte juste.' : slip ? "C'est bon !" : praise}
                 </p>
+                {slip && <p className="small">Attention à l'orthographe : tu as écrit « {lastGiven} ». Voici la bonne écriture :</p>}
                 <p className="fb-answer">
                   <span className="grow">{answerText}</span> {!looksFrench(answerText) && <SpeakButton text={answerText} />}
                 </p>

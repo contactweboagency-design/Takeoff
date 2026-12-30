@@ -41,11 +41,11 @@ export function quizResult(scores: BlockScores, now = Date.now()): SkillResult {
 
 export const pointsToLevel = (p: number): Cefr | null => CEFR[Math.min(5, Math.floor(p + 0.0001)) - 1] ?? null;
 
-/** On commence près du niveau connu : le test est plus court les mois suivants. */
+/** Sans niveau connu, on part des questions A1. Ensuite, près du dernier résultat : le test est plus court. */
 export function startLevel(s: ProgressState, skill: QuizSkill): Cefr {
   const known = skillLevels(s)[skill];
   if (known) return known.level ?? 'A1';
-  return s.placement?.level ?? 'A2';
+  return s.placement?.level ?? 'A1';
 }
 
 const sorted = (s: ProgressState): Assessment[] => Object.values(s.assessments ?? {}).sort((a, b) => a.startedAt - b.startedAt || (a.id < b.id ? -1 : 1));

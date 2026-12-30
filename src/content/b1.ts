@@ -149,7 +149,7 @@ export const B1 = [
       }
     ],
     exercises: [
-      mcq('If it ___ tomorrow, we will cancel the shooting.', ['will rain', 'rains', 'rain'], 1, "Après **if**, présent simple (it → rains). Jamais will après if."),
+      mcq('If it ___ tomorrow, we will cancel the shoot.', ['will rain', 'rains', 'rain'], 1, "Après **if**, présent simple (it → rains). Jamais will après if."),
       mcq('If you study, you ___ the exam.', ['pass', 'will pass', 'passed'], 1, "Proposition principale → **will** + verbe."),
       mcq("I'll call you when I ___ at the airport.", ['will arrive', 'arrive', 'arrived'], 1, "Après **when** (futur), présent : when I arrive."),
       fill("If she ___ (send) the file, I'll check it.", 'sends', "Après if → présent ; she → send**s**."),

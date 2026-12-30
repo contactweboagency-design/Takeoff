@@ -94,7 +94,7 @@ export const WRITING_TASKS: WritingTask[] = [
       { en: "Here's what I learned:", fr: "Voici ce que j'ai appris :" },
       { en: 'What about you?', fr: 'Et vous ?' }
     ],
-    model: "3 weeks, 1 small budget, 120,000 views. 🚀\n\nI'm proud to share the results of our latest campaign for a local bakery in Strasbourg. I had the chance to manage the whole project: the concept, the shooting and the posting plan.\n\nOur reels reached 120,000 people and the shop's Instagram gained 1,500 followers.\n\nHere's what I learned: authentic stories work better than perfect visuals.\n\nA huge thank you to my team at the agency!\n\nWhat about you? What's the best low-budget campaign you've seen?"
+    model: "3 weeks, 1 small budget, 120,000 views. 🚀\n\nI'm proud to share the results of our latest campaign for a local bakery in Strasbourg. I had the chance to manage the whole project: the concept, the photo shoot and the posting plan.\n\nOur reels reached 120,000 people and the shop's Instagram gained 1,500 followers.\n\nHere's what I learned: authentic stories work better than perfect visuals.\n\nA huge thank you to my team at the agency!\n\nWhat about you? What's the best low-budget campaign you've seen?"
   },
   {
     id: 'linkedin-post-vie',

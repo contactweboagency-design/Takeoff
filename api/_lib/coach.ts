@@ -1,30 +1,18 @@
 import type { Level } from '../../src/content/types.js';
 import type { Scenario } from '../../src/content/conversations.js';
 import type { SpeakingItem } from '../../src/content/speaking.js';
-import type { CallReply, CoachError, ConversationReply, Debrief, ErrorKind, SpeakingFeedback, Turn } from '../../src/engine/coach.js';
+import type { CallReply, ConversationReply, Debrief, SpeakingFeedback, Turn } from '../../src/engine/coach.js';
 import type { AiProvider, ChatMessage } from './ai.js';
 import { parseModelJson } from './ai.js';
+import { cleanErrors, REAL_ERRORS } from './errors.js';
 
 const LEVEL_FR: Record<Level, string> = { A1: 'débutant (A1)', A2: 'élémentaire (A2)', B1: 'intermédiaire (B1)', B2: 'avancé (B2)', C1: 'autonome (C1)' };
-const KINDS: ErrorKind[] = ['grammaire', 'vocabulaire', 'ordre', 'oubli', 'prononciation'];
 
 const str = (v: unknown, max = 600) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const clampScore = (v: unknown) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
 };
-
-function cleanError(e: unknown): CoachError | null {
-  if (!e || typeof e !== 'object') return null;
-  const r = e as Record<string, unknown>;
-  const said = str(r.said, 200);
-  const better = str(r.better, 200);
-  const why = str(r.why, 500);
-  if (!better || !why) return null;
-  const kind = KINDS.includes(r.kind as ErrorKind) ? (r.kind as ErrorKind) : undefined;
-  return { said, better, why, ...(kind ? { kind } : {}) };
-}
-const cleanErrors = (v: unknown, max = 6) => (Array.isArray(v) ? v.map(cleanError).filter((x): x is CoachError => !!x).slice(0, max) : []);
 
 export function levelLabel(level: unknown): string {
   return LEVEL_FR[level as Level] ?? 'débutant à élémentaire (A1-A2)';
@@ -39,12 +27,14 @@ Règles :
 - Ignore la ponctuation, les majuscules, les contractions (I'm = I am) et les nombres écrits en chiffres ou en lettres.
 - Accepte toute formulation anglaise correcte et naturelle qui garde le sens, même différente de la phrase attendue.
 - Si un mot transcrit ressemble à un mot attendu par le son (ex. "sheep" au lieu de "ship", "tree" au lieu de "three"), c'est sûrement un souci de PRONONCIATION : type "prononciation", et explique comment le prononcer avec des repères français.
-- Ne relève que les vraies erreurs (6 maximum), de la plus importante à la moins importante. Pas d'erreur inventée.
+- Ne relève que les vraies erreurs (6 maximum), de la plus importante à la moins importante.
+- Si l'exercice est de LIRE et qu'il a dit un autre mot, correct lui aussi, ne le compte pas comme une faute : signale-le seulement dans "tip".
 - "said" et "better" sont des extraits courts en anglais ; "why" est en français.
 - Le score (0-100) reflète la justesse et la compréhension : 100 = parfait, 80-99 = petites erreurs, moins de 60 = phrase incompréhensible ou très fausse.
 - verdict : "parfait" (aucune erreur), "presque" (petites erreurs), "a_revoir" (erreurs importantes ou rien à voir).
 - "corrected" : la meilleure version anglaise de ce qu'il voulait dire (la phrase attendue si elle convient).
 - "tip" : un conseil concret en français pour progresser sur cette phrase. "encouragement" : une phrase courte et sincère en français, tutoiement.
+${REAL_ERRORS}
 Réponds UNIQUEMENT avec un objet JSON :
 {"score":0,"verdict":"parfait|presque|a_revoir","corrected":"","errors":[{"said":"","better":"","why":"","kind":"grammaire|vocabulaire|ordre|oubli|prononciation"}],"tip":"","encouragement":""}`;
 
@@ -74,11 +64,14 @@ export function nothingHeard(expected: string): SpeakingFeedback {
   };
 }
 
-export function cleanSpeakingFeedback(raw: unknown, expected: string): SpeakingFeedback {
+export function cleanSpeakingFeedback(raw: unknown, expected: string, transcript?: string): SpeakingFeedback {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  const errors = cleanErrors(r.errors);
+  const errors = cleanErrors(r.errors, 6, { source: transcript, saidMax: 200 });
+  // Toutes ses « erreurs » étaient fausses : la phrase était donc bonne.
+  const cleared = !errors.length && Array.isArray(r.errors) && r.errors.length > 0 && clampScore(r.score) >= 60;
   let score = clampScore(r.score);
   let verdict: SpeakingFeedback['verdict'] = r.verdict === 'parfait' || r.verdict === 'presque' || r.verdict === 'a_revoir' ? r.verdict : score >= 95 ? 'parfait' : score >= 70 ? 'presque' : 'a_revoir';
+  if (cleared) verdict = 'parfait';
   if (verdict === 'parfait' && errors.length) verdict = 'presque';
   if (verdict === 'parfait') score = Math.max(score, 95);
   return {
@@ -93,7 +86,7 @@ export function cleanSpeakingFeedback(raw: unknown, expected: string): SpeakingF
 
 export async function correctSpeaking(ai: AiProvider, item: Pick<SpeakingItem, 'mode' | 'en' | 'fr' | 'accept'>, transcript: string, level: unknown) {
   const raw = await ai.chat(speakingPrompt(item, transcript, level), { json: true, temperature: 0.2 });
-  return cleanSpeakingFeedback(parseModelJson(raw), item.en);
+  return cleanSpeakingFeedback(parseModelJson(raw), item.en, transcript);
 }
 
 // ---------- Conversation ----------
@@ -102,7 +95,7 @@ function conversationSystem(s: Scenario, level: unknown): string {
   return `${s.role}
 The learner is Luc, a French master's student in digital marketing and communication. His English level is ${levelLabel(level)}: adapt to it. Use short, simple, natural sentences (max 2-3 sentences, under 45 words), common words, and end with ONE question so he has to answer. Stay in character, never switch to French in "reply". If his answer is unclear, kindly ask him to rephrase.
 His messages are automatic speech transcriptions: ignore punctuation and small transcription glitches.
-After each of his messages, decide if there is ONE important error worth correcting (grammar, wrong word, French structure). If yes, give it in "feedback" with "said" (his words), "better" (natural English) and "why" (a short explanation IN FRENCH, tutoiement). If his sentence is fine or the error is tiny, "feedback" is null.
+After each of his messages, decide if there is ONE important error worth correcting (grammar, wrong word, French structure). If yes, give it in "feedback" with "said" (his words), "better" (natural English) and "why" (a short explanation IN FRENCH, tutoiement). If his sentence is fine or the error is tiny, "feedback" is null. NEVER correct something that is already correct English: a synonym, a more elegant wording, UK/US variants or a fact about him are not errors. When in doubt, "feedback" is null.
 "reply_fr" is the French translation of your reply.
 Answer ONLY with JSON: {"reply":"","reply_fr":"","feedback":null}`;
 }
@@ -111,15 +104,15 @@ export function conversationPrompt(s: Scenario, history: Turn[], level: unknown)
   return [{ role: 'system', content: conversationSystem(s, level) }, { role: 'assistant', content: s.opening }, ...history];
 }
 
-export function cleanReply(raw: unknown): Omit<ConversationReply, 'transcript'> {
+export function cleanReply(raw: unknown, source?: string): Omit<ConversationReply, 'transcript'> {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const reply = str(r.reply, 600);
-  return { reply: reply || 'Sorry, could you say that again?', replyFr: str(r.reply_fr ?? r.replyFr, 700), feedback: cleanError(r.feedback) };
+  return { reply: reply || 'Sorry, could you say that again?', replyFr: str(r.reply_fr ?? r.replyFr, 700), feedback: cleanErrors([r.feedback], 1, { source, saidMax: 200 })[0] ?? null };
 }
 
 export async function converse(ai: AiProvider, s: Scenario, history: Turn[], level: unknown) {
   const raw = await ai.chat(conversationPrompt(s, history, level), { json: true, temperature: 0.6, maxTokens: 500 });
-  return cleanReply(parseModelJson(raw));
+  return cleanReply(parseModelJson(raw), history.filter((t) => t.role === 'user').at(-1)?.content);
 }
 
 // ---------- Appel vocal ----------
@@ -154,9 +147,10 @@ Fais-lui un DÉBRIEF EN FRANÇAIS, bienveillant mais honnête, avec tutoiement :
 - "score" 0-100 : capacité à se faire comprendre et justesse, pour son niveau.
 - "summary" : 2-3 phrases sur comment ça s'est passé.
 - "strengths" : 1 à 3 points forts concrets.
-- "errors" : ses erreurs les plus importantes (5 maximum), avec "said" (ses mots exacts), "better" (anglais naturel), "why" (la règle expliquée simplement en français), "kind" (grammaire|vocabulaire|ordre|oubli|prononciation). Privilégie les erreurs qui reviennent.
+- "errors" : ses erreurs les plus importantes (5 maximum), avec "said" (ses mots exacts), "better" (anglais naturel), "why" (la règle expliquée simplement en français), "kind" (grammaire|vocabulaire|ordre|oubli|prononciation). Privilégie les erreurs qui reviennent. Ne relève que ce que LUC a dit, jamais une réplique de l'IA.
 - "vocab" : 3 à 6 expressions anglaises utiles pour cette situation, avec traduction française.
 - "next" : un conseil concret pour la prochaine fois.
+${REAL_ERRORS}
 Réponds UNIQUEMENT avec un objet JSON : {"score":0,"summary":"","strengths":[""],"errors":[{"said":"","better":"","why":"","kind":""}],"vocab":[{"en":"","fr":""}],"next":""}`;
 
 export function debriefPrompt(s: Scenario, history: Turn[], level: unknown): ChatMessage[] {
@@ -167,7 +161,7 @@ export function debriefPrompt(s: Scenario, history: Turn[], level: unknown): Cha
   ];
 }
 
-export function cleanDebrief(raw: unknown): Debrief {
+export function cleanDebrief(raw: unknown, source?: string): Debrief {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const list = (v: unknown, max: number) => (Array.isArray(v) ? v.map((x) => str(x, 300)).filter(Boolean).slice(0, max) : []);
   const vocab = Array.isArray(r.vocab)
@@ -176,12 +170,12 @@ export function cleanDebrief(raw: unknown): Debrief {
         .filter((v): v is { en: string; fr: string } => !!v && !!v.en)
         .slice(0, 8)
     : [];
-  return { score: clampScore(r.score), summary: str(r.summary, 800), strengths: list(r.strengths, 4), errors: cleanErrors(r.errors, 6), vocab, next: str(r.next, 400) };
+  return { score: clampScore(r.score), summary: str(r.summary, 800), strengths: list(r.strengths, 4), errors: cleanErrors(r.errors, 6, { source, saidMax: 200 }), vocab, next: str(r.next, 400) };
 }
 
 export async function debrief(ai: AiProvider, s: Scenario, history: Turn[], level: unknown) {
   const raw = await ai.chat(debriefPrompt(s, history, level), { json: true, temperature: 0.2, maxTokens: 1400 });
-  return cleanDebrief(parseModelJson(raw));
+  return cleanDebrief(parseModelJson(raw), history.filter((t) => t.role === 'user').map((t) => t.content).join(' '));
 }
 
 /** Historique reçu de l'app : on garde seulement des tours valides et bornés. */

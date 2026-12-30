@@ -5,7 +5,8 @@ import { MicButton } from '../components/MicButton';
 import { SpeakButton } from '../components/SpeakButton';
 import { AskButton } from '../components/Teacher';
 import { api } from '../engine/api';
-import { isAccepted } from '../engine/check';
+import { gradeAnswer, normalize } from '../engine/check';
+import { isKnownWord } from '../engine/lexicon';
 import { canRecord, useRecorder } from '../engine/recorder';
 import { getSnapshot, logActivity, reviewMistake, useStore } from '../engine/store';
 import { dueMistakes, type MistakeEntry } from '../engine/teacher-state';
@@ -93,7 +94,10 @@ export function Drill({ nav }: { nav: Nav }) {
   }
 
   const check = () => {
-    if (text.trim() && result === null) setResult(isAccepted(text, [m.better]));
+    if (!text.trim() || result !== null) return;
+    // Retaper sa faute ne compte jamais comme une simple coquille.
+    const grade = gradeAnswer(text, [m.better], isKnownWord);
+    setResult(grade === 'exact' || (grade === 'spelling' && normalize(text) !== normalize(m.said)));
   };
 
   return (
