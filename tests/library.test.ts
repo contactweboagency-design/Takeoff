@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { findItem } from '../api/speaking';
 import { ALL_UNITS, EXERCISE_BY_ID, trackOf, UNIT_BY_ID, UNITS } from '../src/content';
 import { unitWords } from '../src/content/build';
+import { CORE_UNITS } from '../src/content/core';
 import { SCENARIO_BY_ID } from '../src/content/conversations';
 import { BEFORE } from '../src/content/before';
 import { LIBRARY_UNITS, TRACKS, trackOfUnit } from '../src/content/library';
@@ -16,8 +17,8 @@ import { coerceState, emptyState, mergeStates } from '../src/engine/state';
 import { tokenize } from '../src/screens/Reader';
 
 describe('bibliothèque', () => {
-  it('a 11 parcours, toutes les unités rangées et ouvertes à la révision', () => {
-    expect(TRACKS).toHaveLength(11);
+  it('a 12 parcours, toutes les unités rangées et ouvertes à la révision', () => {
+    expect(TRACKS).toHaveLength(12);
     for (const u of LIBRARY_UNITS) {
       expect(u.module).toBe('library');
       expect(ALL_UNITS).toContain(u);
@@ -85,6 +86,23 @@ describe('prononciation', () => {
     }
     const item = PRON_SETS[0].items[0];
     expect(findItem(item.id)?.en).toBe(item.en);
+  });
+});
+
+describe('les mots les plus utiles', () => {
+  it('dix mots par unité, avec un exemple qui contient le mot, sans répéter un autre parcours', () => {
+    const bare = (en: string) => en.toLowerCase().replace(/^(an?|the) /, '');
+    const mine = new Set(CORE_UNITS.map((u) => u.id));
+    const others = new Set(DECKS.filter((d) => d.group !== 'Mots à connaître avant la grammaire' && !mine.has(d.id)).flatMap((d) => d.cards.map((c) => bare(c.word.en))));
+    const all = CORE_UNITS.flatMap(unitWords);
+    expect(new Set(all.map((w) => bare(w.en))).size).toBe(all.length);
+    expect(all.filter((w) => others.has(bare(w.en))).map((w) => w.en)).toEqual([]);
+    for (const u of CORE_UNITS) {
+      const words = unitWords(u);
+      expect(words).toHaveLength(10);
+      expect(new Set(words.map((w) => w.fr)).size, u.id).toBe(10);
+      for (const w of words) expect(w.ex!.toLowerCase(), w.en).toContain(bare(w.en).replace(/^to (?=.)/, ''));
+    }
   });
 });
 

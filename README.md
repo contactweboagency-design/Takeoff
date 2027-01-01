@@ -47,6 +47,7 @@ Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
 - **Mots des leçons dans les cartes** : une leçon terminée ajoute ses mots aux cartes mémoire (10 par jour à partir du lendemain). Dans une leçon, une histoire ou un podcast, **Garder ce mot** en ajoute un à la main (`KEEPABLE` dans `decks.ts`, `off` = mot retiré).
 - **Écouter et dire** (`sound.ts`) : chaque leçon reçoit 2 phrases à comprendre, 1 dictée et 1 phrase à répéter, tirées au hasard de ses exemples et de ses mots. Rien à écrire à la main, mais les nouvelles phrases doivent être enregistrées (`scripts/voice`, vérifié par les tests). La phrase à répéter ne compte pas dans la note et coûte une seule transcription.
 - **Mots de base** (`basics.ts`) : 12 unités A1 (nombres, jours, heure, famille, repas, maison…), à faire ensuite.
+- **Les mots les plus utiles** (`core.ts`) : les mots fréquents absents des autres parcours, par unités de 10. Objectif : 1 000 mots en tout. Un mot déjà en carte ailleurs n'est pas répété (vérifié par les tests).
 - Le défi du jour ne demande que des choses vues, ou des QCM des toutes premières leçons (`STARTERS` dans `decks.ts`) tant que le test de niveau n'est pas fait.
 
 Contenu : `src/content/basics.ts`, `vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
