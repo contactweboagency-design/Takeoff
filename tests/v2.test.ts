@@ -7,7 +7,7 @@ import writing from '../api/writing';
 import { setAiForTests, type AiProvider, type ChatMessage } from '../api/_lib/ai';
 import { signToken } from '../api/_lib/auth';
 import { memoryDb, setDbForTests, type Db } from '../api/_lib/db';
-import { cleanSubscription, isDue, localParts, reminderFor, runReminders } from '../api/_lib/reminders';
+import { cleanSubscription, dueStage, localParts, reminderFor, runReminders } from '../api/_lib/reminders';
 import { checkPrompt, cleanExercises, cleanFocus, confirmedExercises } from '../api/_lib/tutor';
 import { UNITS, VIE_UNITS } from '../src/content';
 import { SCENARIOS } from '../src/content/conversations';
@@ -248,25 +248,55 @@ describe('rappels quotidiens', () => {
 
   it('heure locale selon le fuseau', () => {
     const now = new Date('2026-12-20T18:30:00Z');
-    expect(localParts(now, 'Europe/Paris')).toEqual({ day: '2026-12-20', hour: 19 });
-    expect(localParts(now, 'Australia/Sydney')).toEqual({ day: '2026-12-21', hour: 5 });
+    expect(localParts(now, 'Europe/Paris')).toEqual({ day: '2026-12-20', hour: 19, midnight: Date.parse('2026-12-20T23:00:00Z') });
+    expect(localParts(now, 'Australia/Sydney')).toMatchObject({ day: '2026-12-21', hour: 5 });
   });
 
   it('message selon la série, rien si déjà pratiqué', () => {
     const s = emptyState();
-    expect(reminderFor(s, '2026-12-20')?.body).toContain('5 minutes');
+    expect(reminderFor(s, '2026-12-20')?.title).toContain('5 minutes');
     s.xp[addDays('2026-12-20', -1)] = 20;
     s.xp[addDays('2026-12-20', -2)] = 20;
-    expect(reminderFor(s, '2026-12-20')?.title).toContain('2 jours');
+    expect(reminderFor(s, '2026-12-20')?.title).toContain('3 jours'); // palier à portée
     s.xp['2026-12-20'] = 10;
     expect(reminderFor(s, '2026-12-20')).toBeNull();
   });
 
-  it('un seul rappel par jour, à partir de l’heure choisie', () => {
-    const row = { endpoint: 'e', user_id: 'u', sub, hour: 19, tz: 'Europe/Paris', last_sent: null };
-    expect(isDue(row, new Date('2026-12-20T17:00:00Z')).due).toBe(false); // 18 h
-    expect(isDue(row, new Date('2026-12-20T18:10:00Z')).due).toBe(true); // 19 h
-    expect(isDue({ ...row, last_sent: '2026-12-20' }, new Date('2026-12-20T20:00:00Z')).due).toBe(false);
+  it('étapes de la journée : heure choisie, 21 h, 22 h, une fois chacune', () => {
+    const row = { endpoint: 'e', user_id: 'u', sub, hour: 19, tz: 'Europe/Paris', last_sent: null as string | null };
+    const at = (h: string, r = row) => dueStage(r, new Date(`2026-12-20T${h}:10:00Z`)).stage;
+    expect([at('17'), at('18'), at('20'), at('21')]).toEqual([0, 1, 2, 3]);
+    const sent = (last_sent: string) => ({ ...row, last_sent });
+    expect(at('19', sent('2026-12-20'))).toBe(0); // ancien format
+    expect(at('20', sent('2026-12-20#1'))).toBe(2);
+    expect(at('20', sent('2026-12-20#2'))).toBe(0);
+    expect(at('18', sent('2026-12-19#3'))).toBe(1);
+    expect(at('21', { ...row, alerts: false, last_sent: '2026-12-20#1' } as typeof row)).toBe(0);
+    expect(at('20', { ...row, hour: 22 })).toBe(0);
+  });
+
+  it('série en danger le soir : temps restant exact, rien sans série ni après la leçon', async () => {
+    const user = await db.createUser('luc@example.com', 'x');
+    await db.savePushSub({ endpoint: sub.endpoint, user_id: user.id, sub, hour: 19, tz: 'Europe/Paris', last_sent: '2026-12-20#1' });
+    const sent: { p: any; ttl?: number }[] = [];
+    const sender = async (_s: unknown, p: string, ttl?: number) => void sent.push({ p: JSON.parse(p), ttl });
+    await runReminders(db, sender, new Date('2026-12-20T20:10:00Z'));
+    expect(sent).toHaveLength(0);
+
+    const s = emptyState();
+    for (let i = 1; i <= 18; i++) s.xp[addDays('2026-12-20', -i)] = 20;
+    await db.saveProgress(user.id, s);
+    await runReminders(db, sender, new Date('2026-12-20T21:40:44Z'));
+    expect(sent[0].p.body).toContain('18 jours');
+    expect(sent[0].p.body).toContain('1 h 19');
+    expect(sent[0].p.template).toContain('{reste}');
+    expect(sent[0].p.deadline).toBe(Date.parse('2026-12-20T23:00:00Z'));
+    expect(sent[0].ttl).toBe(79 * 60 + 16);
+
+    s.xp['2026-12-21'] = 10;
+    await db.saveProgress(user.id, s);
+    await runReminders(db, sender, new Date('2026-12-21T21:10:00Z'));
+    expect(sent).toHaveLength(1);
   });
 
   it('valide l’abonnement du navigateur', () => {
@@ -286,7 +316,7 @@ describe('rappels quotidiens', () => {
     const at19 = new Date('2026-12-20T18:10:00Z');
     expect(await runReminders(db, sender, at19)).toMatchObject({ sent: 1 });
     expect(await runReminders(db, sender, new Date('2026-12-20T19:10:00Z'))).toMatchObject({ sent: 0 });
-    expect(JSON.parse(sent[0]).title).toContain('Takeoff');
+    expect(JSON.parse(sent[0]).body).toContain('leçon');
 
     // Le lendemain, il a déjà pratiqué : pas de rappel
     const s = emptyState();

@@ -9,6 +9,7 @@ const HOURS = [7, 8, 9, 12, 13, 17, 18, 19, 20, 21, 22];
 export function Reminders() {
   const { auth } = useStore();
   const [hour, setHour] = useState(() => reminderPref().hour);
+  const [alerts, setAlerts] = useState(() => reminderPref().alerts !== false);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -31,12 +32,12 @@ export function Reminders() {
     }
   };
 
-  const enable = (h = hour) =>
+  const enable = (h = hour, evening = alerts) =>
     run(async () => {
       if (!auth) throw new Error('Connecte-toi d’abord : le serveur doit savoir si tu as déjà pratiqué aujourd’hui.');
-      await enablePush(auth.token, h);
+      await enablePush(auth.token, h, evening);
       setOn(true);
-    }, `C'est noté : un rappel vers ${h} h, seulement si tu n'as pas encore pratiqué.`);
+    }, `C'est noté : un rappel entre ${h} h et ${h + 1} h${evening ? ', puis une alerte le soir si ta série est en danger' : ''}. Rien si tu as déjà pratiqué.`);
 
   return (
     <section className="card settings">
@@ -84,6 +85,28 @@ export function Reminders() {
           <Icon name="bulb" size={22} />
           <span className="grow small">{supportMessage(support)}</span>
         </div>
+      )}
+
+      {on && (
+        <label className="setting">
+          <Icon name="timer" size={22} />
+          <span className="grow">
+            Alerte « série en danger »
+            <span className="small muted" style={{ display: 'block' }}>
+              Le soir, avec le temps qu'il te reste
+            </span>
+          </span>
+          <input
+            className="toggle"
+            type="checkbox"
+            checked={alerts}
+            disabled={busy}
+            onChange={(e) => {
+              setAlerts(e.target.checked);
+              void enable(hour, e.target.checked);
+            }}
+          />
+        </label>
       )}
 
       {on && auth && (

@@ -30,7 +30,7 @@ function OfflineCard({ hasLocalVoice }: { hasLocalVoice: boolean }) {
 }
 
 /** Onglet « Réglages » du profil. */
-export function SettingsPanel({ onReplayTutorial }: { onReplayTutorial: () => void }) {
+export function SettingsPanel({ onReplayTutorial, onWidget }: { onReplayTutorial: () => void; onWidget: () => void }) {
   const { state } = useStore();
   const [voices, setVoices] = useState(englishVoices());
   useEffect(() => {
@@ -119,6 +119,14 @@ export function SettingsPanel({ onReplayTutorial }: { onReplayTutorial: () => vo
 
       <h3 className="section-title">Rappels quotidiens</h3>
       <Reminders />
+      <button className="card quick" onClick={onWidget}>
+        <span className="tile"><Icon name="phone" size={26} /></span>
+        <span className="grow">
+          <strong>Widget iPhone</strong>
+          <span className="muted small">Ta série et le compte à rebours sur ton écran d'accueil</span>
+        </span>
+        <Icon name="arrow-right" size={22} />
+      </button>
 
       <h3 className="section-title">Sans internet</h3>
       <OfflineCard hasLocalVoice={voices.length === 0 || voices.some((v) => v.localService)} />

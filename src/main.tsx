@@ -10,11 +10,16 @@ import '@fontsource/instrument-sans/700.css';
 import './styles.css';
 import './comfort.css';
 import { keepStorage } from './engine/network';
+import { clearReminders } from './engine/reminders';
 import { initTheme } from './engine/theme';
 
 initTheme();
 keepStorage();
 registerSW({ immediate: true });
+void clearReminders();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void clearReminders();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

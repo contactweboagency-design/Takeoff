@@ -129,9 +129,17 @@ Notifications Web Push, gratuites. Variables Vercel à ajouter (puis Redeploy) :
 
 - `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` : une paire de clés (`npx web-push generate-vapid-keys`).
 - `VAPID_SUBJECT` (facultatif) : `mailto:…` ou l'adresse du site.
-- `CRON_SECRET` (facultatif) : protège `/api/push?cron=1`. Si tu le mets, ajoute le même secret dans GitHub (Settings → Secrets → Actions → `CRON_SECRET`).
+- `CRON_SECRET` (facultatif) : protège `/api/push?cron=1`. Vercel l'envoie tout seul à ses crons.
 
-Envoi : Vercel Cron passe une fois par jour (18 h UTC) ; le workflow GitHub `Rappels quotidiens` passe toutes les heures pour respecter l'heure choisie. Un appareil reçoit au plus un rappel par jour, et seulement si rien n'a été fait ce jour-là. Sur iPhone : iOS 16.4+ et app installée sur l'écran d'accueil. Sinon, le bouton « Ajouter un rappel au calendrier » (fichier .ics) marche partout.
+Envoi (`api/_lib/reminders.ts`) : le plan gratuit de Vercel limite chaque cron à un passage par jour, à l'heure près. `vercel.json` en déclare donc 24, un par heure. Au plus trois messages par jour, et rien dès qu'une leçon est faite : le rappel à l'heure choisie, « série en danger » à partir de 21 h, « Last call! » à partir de 22 h (les deux derniers seulement avec une série en cours, et désactivables). Le temps restant est recalculé par `public/push-sw.js` à l'affichage. Sur iPhone : iOS 16.4+ et app installée sur l'écran d'accueil ; iOS n'affiche ni image ni bouton dans une notification web. Sinon, le rappel du calendrier (fichier .ics) marche partout.
+
+## Widget iPhone
+
+Une app web ne peut fournir ni widget ni « activité en direct » sur iPhone. Le widget passe par l'app gratuite [Scriptable](https://apps.apple.com/app/id1405459188) : Profil → Réglages → Widget iPhone donne un script à y coller.
+
+- `src/widget/scriptable.js` ne fait que dessiner. Textes, couleurs et images viennent de `src/engine/widget.ts` par `/api/widget` : on peut les changer sans refaire l'installation.
+- Le script contient une clé qui permet seulement de lire la série (secret dérivé de `JWT_SECRET`). Changer `JWT_SECRET` oblige à recopier le script.
+- Images par humeur : `MOOD_IMAGE`, fichiers dans `public/widget/` (aussi utilisées comme icône des notifications hors iPhone).
 
 ## Appel vocal et accents
 

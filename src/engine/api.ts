@@ -77,7 +77,8 @@ export const api = {
     call<{ transcript: string }>('/api/practice', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'transcribe' }) }),
   assess: (token: string, b: { answers: { promptId: string; text: string }[] }) =>
     call<{ assessment: SkillAssessment }>('/api/practice', { method: 'POST', token, body: JSON.stringify({ ...b, action: 'assess' }) }),
+  widgetKey: (token: string) => call<{ key: string }>('/api/widget', { method: 'POST', token }),
   pushConfig: () => call<{ publicKey: string | null }>('/api/push'),
-  push: (token: string, b: { action: 'subscribe' | 'unsubscribe' | 'test'; subscription?: unknown; endpoint?: string; hour?: number; tz?: string }) =>
+  push: (token: string, b: { action: 'subscribe' | 'unsubscribe' | 'test'; subscription?: unknown; endpoint?: string; hour?: number; tz?: string; alerts?: boolean }) =>
     call<{ ok: boolean; sent?: number }>('/api/push', { method: 'POST', token, body: JSON.stringify(b) })
 };

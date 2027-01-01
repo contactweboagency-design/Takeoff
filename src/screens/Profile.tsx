@@ -40,7 +40,7 @@ export function Profile({ nav, onReplayTutorial }: { nav: Nav; onReplayTutorial:
         ]}
       />
       {tab === 'me' && <MeTab nav={nav} onAccount={() => setTab('account')} />}
-      {tab === 'settings' && <SettingsPanel onReplayTutorial={onReplayTutorial} />}
+      {tab === 'settings' && <SettingsPanel onReplayTutorial={onReplayTutorial} onWidget={() => nav({ name: 'widget' })} />}
       {tab === 'account' && <AccountPanel />}
     </div>
   );
