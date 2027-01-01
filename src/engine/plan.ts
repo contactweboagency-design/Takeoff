@@ -118,6 +118,7 @@ export function kindOfKey(key: string): TaskKind | null {
     case 'podcast':
       return 'listening';
     case 'bilan':
+    case 'valise':
       return 'grammar';
     case 'toeic':
       return /^part[1-4]$/.test(id) ? 'listening' : 'reading';

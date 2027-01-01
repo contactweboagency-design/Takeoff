@@ -8,7 +8,7 @@ import { levelName } from '../engine/stats';
 import { saveProfile, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
-const COLOR_NAME: Record<ProfileColor, string> = { vermillon: 'Vermillon', amber: 'Ambre', lime: 'Citron vert', blue: 'Bleu', night: 'Nuit' };
+const COLOR_NAME: Record<ProfileColor, string> = { vermillon: 'Framboise', amber: 'Jaune soleil', lime: 'Menthe', blue: 'Bleu', night: 'Nuit' };
 const ICON_NAME: Record<AvatarIcon, string> = {
   plane: 'Avion', globe: 'Globe', flame: 'Flamme', bolt: 'Éclair', star: 'Étoile', trophy: 'Trophée',
   headphones: 'Casque', mic: 'Micro', chat: 'Bulle', book: 'Livre', game: 'Manette'
@@ -41,7 +41,7 @@ export function ProfileEdit({ nav }: { nav: Nav }) {
         </button>
       </div>
       <h1>
-        Mon profil<span className="hl">.</span>
+        Mon profil
       </h1>
       <ProfileHero profile={draft} level={levelName(state)} placeholder="Ton prénom" />
 

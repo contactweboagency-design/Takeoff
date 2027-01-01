@@ -24,7 +24,7 @@ export function Podcasts({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Podcasts<span className="hl">.</span>
+          Podcasts
         </h1>
         <p className="lead">Kate, Omar et leurs invités, du A1 au C1. Écoute, réponds, puis lis la transcription.</p>
       </div>

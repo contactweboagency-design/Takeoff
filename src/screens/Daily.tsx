@@ -64,7 +64,7 @@ export function Daily({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Défi du jour<span className="hl">.</span>
+          Défi du jour
         </h1>
         <p className="lead">
           {DAILY_SIZE} questions mélangées en 5 minutes : grammaire, vocabulaire, phrases clés. On pioche surtout dans ce que tu as déjà vu, et dans tes erreurs à revoir.

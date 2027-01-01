@@ -1,166 +1,106 @@
-import { UNITS, VIE_UNITS } from '../content';
-import { TRACKS } from '../content/library';
-import { Icon, type IconName } from '../components/Icon';
-import { Logo } from '../components/Logo';
-import { dueFlashIds } from '../engine/decks';
-import { dayKey } from '../engine/date';
-import { dueCards } from '../engine/srs';
-import { useOnline } from '../engine/network';
-import { isDone, NEEDS_AI } from '../engine/plan';
-import { dueMistakes } from '../engine/teacher-state';
-import { isCompleted, streak, todayXp, totalXp } from '../engine/stats';
-import { greeting, profileOf } from '../engine/profile';
+import { UNIT_BY_ID } from '../content';
+import { Avatar } from '../components/Avatar';
+import { Bagou, Obj, Sky } from '../components/Bagou';
+import type { BagouMood } from '../art/bagou';
+import { profileOf } from '../engine/profile';
+import { todayXp } from '../engine/stats';
+import { currentSuitcase, isNapping, nextItem, type SuitcaseView } from '../engine/suitcase';
 import { useStore } from '../engine/store';
-import type { Nav, Route } from '../App';
-import { TASK_ICON, taskRoute, useDayPlan } from './Coach';
+import type { Nav } from '../App';
 
-interface SpaceTile {
-  title: string;
-  hint: string;
-  icon: IconName;
-  color: string;
-  route: Route;
-}
+/** Durée d'une leçon : la lire, puis environ une demi-minute par exercice. */
+const minutes = (unitId: string) => Math.round(UNIT_BY_ID[unitId].exercises.length * 0.5) + 2;
 
-const dark = (c: string) => c === 'var(--blue)' || c === 'var(--vermillon)';
-
-export function Home({ nav }: { nav: Nav }) {
-  const { state } = useStore();
-  const { name } = profileOf(state);
-  const plan = useDayPlan();
-  const today = dayKey();
-  const planDone = plan?.tasks.filter((t) => isDone(state, t, today)).length ?? 0;
-  const online = useOnline();
-  const todo = plan?.tasks.filter((t) => !isDone(state, t, today)) ?? [];
-  // Hors ligne, on propose d'abord ce qui marche sans l'IA.
-  const task = online ? todo[0] : (todo.find((t) => !NEEDS_AI.includes(t.kind)) ?? todo[0]);
-  const dueBook = dueMistakes(state.mistakes).length;
-  const due = dueCards(state.srs).length;
-  const dueFlash = dueFlashIds(state.flash).length;
-  const xpToday = todayXp(state);
-  const goal = state.settings.dailyGoal;
-  const challenge = state.daily?.[dayKey()];
-  const doneIn = (ids: string[]) => ids.filter((id) => isCompleted(state, id)).length;
-  const libDone = (group: string) => {
-    const units = TRACKS.filter((t) => t.group === group).flatMap((t) => t.units);
-    return `${doneIn(units.map((u) => u.id))}/${units.length} leçons`;
-  };
-
-  const spaces: SpaceTile[] = [
-    { title: 'Grammaire', hint: `${doneIn(UNITS.map((u) => u.id))}/${UNITS.length} unités`, icon: 'learn', color: 'var(--vermillon)', route: { name: 'grammar' } },
-    { title: 'Vocabulaire', hint: dueFlash ? `${dueFlash} cartes à revoir` : libDone('vocab'), icon: 'book', color: 'var(--lime)', route: { name: 'space', id: 'vocab' } },
-    { title: 'Phrases clés', hint: libDone('phrases'), icon: 'chat', color: 'var(--amber)', route: { name: 'space', id: 'phrases' } },
-    { title: 'Lire et écouter', hint: 'Histoires, podcasts, TOEIC', icon: 'headphones', color: 'var(--blue)', route: { name: 'space', id: 'read' } },
-    { title: "Vie à l'étranger", hint: 'Situations, culture pro', icon: 'globe', color: 'var(--lime)', route: { name: 'space', id: 'abroad' } },
-    { title: 'Parcours VIE', hint: `${doneIn(VIE_UNITS.map((u) => u.id))}/${VIE_UNITS.length} · pitch, entretiens`, icon: 'plane', color: 'var(--vermillon)', route: { name: 'vie' } },
-    { title: 'Jeux et défis', hint: 'Défi du jour, mots associés', icon: 'game', color: 'var(--amber)', route: { name: 'space', id: 'games' } },
-    { title: 'Mon prof', hint: dueBook ? `${dueBook} faute${dueBook > 1 ? 's' : ''} à retravailler` : 'Programme, niveau, carnet', icon: 'target', color: 'var(--blue)', route: { name: 'coach', id: 'plan' } }
-  ];
-
+/** Les objets de la valise, en petit : ceux qui sont dedans, et la silhouette de ceux qui manquent. */
+export function Slots({ view }: { view: SuitcaseView }) {
+  const next = nextItem(view);
+  const n = view.items.length;
   return (
-    <div className="page">
-      <header className="home-head">
-        <Logo size={30} />
-        <div className="pills">
-          <button className={`pill-stat ${xpToday > 0 ? 'lit' : ''}`} title="Jours de suite" aria-label={`${streak(state)} jours de suite, voir mes statistiques`} onClick={() => nav({ name: 'stats' })}>
-            <Icon name="flame" size={22} /> {streak(state)}
-          </button>
-          <button className="pill-stat" title={`${xpToday}/${goal} XP aujourd'hui`} aria-label={`${totalXp(state)} XP, voir mes statistiques`} onClick={() => nav({ name: 'stats' })}>
-            <Icon name="bolt" size={22} /> {totalXp(state)}
-          </button>
-        </div>
-      </header>
-
-      <h2 style={{ marginTop: 4 }}>{greeting(name)}</h2>
-      {!name && (
-        <button className="link-btn ink" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => nav({ name: 'me' })}>
-          Ajoute ton prénom et ta photo
-        </button>
-      )}
-
-      {!state.placement && !state.assessments ? (
-        <section className="card dark">
-          <span className="tag" style={{ alignSelf: 'flex-start' }}>20 minutes, en plusieurs fois</span>
-          <h2>Trouve ton niveau</h2>
-          <p className="muted">Une note de A1 à C1 en grammaire, vocabulaire, lecture, écoute, écriture et oral. Ton programme se règle dessus.</p>
-          <button className="btn signature wide" onClick={() => nav({ name: 'placement' })}>
-            Faire le test de niveau
-          </button>
-          <button className="link-btn" style={{ color: 'var(--on-dark)' }} onClick={() => nav({ name: 'unit', id: UNITS[0].id })}>
-            Commencer au tout début
-          </button>
-        </section>
-      ) : (
-        plan && (
-          <section className="card dark">
-            <span className="tag" style={{ alignSelf: 'flex-start' }}>{task ? `Ton programme · ${plan.minutes} min` : 'Programme terminé'}</span>
-            {task ? (
-              <>
-                <h2>{task.title}</h2>
-                <p className="muted">{TASK_ICON[task.kind].label} · {task.minutes} min · {task.why}</p>
-              </>
-            ) : (
-              <>
-                <h2>C'est fait pour aujourd'hui !</h2>
-                <p className="muted">Reviens demain, ou continue avec l'espace de ton choix.</p>
-              </>
-            )}
-            <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <div className="bar" role="img" aria-label={`${planDone} activités faites sur ${plan.tasks.length}`}>
-                <div className="bar-fill" style={{ width: `${Math.round((planDone / Math.max(1, plan.tasks.length)) * 100)}%` }} />
-              </div>
-              <span className="eyebrow" style={{ color: 'var(--on-dark)' }}>{planDone}/{plan.tasks.length}</span>
-            </div>
-            {task && (
-              <button className="btn signature wide" onClick={() => nav(taskRoute(task))}>{planDone ? 'Continuer' : 'Commencer'}</button>
-            )}
-            <button className="link-btn" style={{ color: 'var(--on-dark)' }} onClick={() => nav({ name: 'coach', id: 'plan' })}>Voir et régler mon programme</button>
-          </section>
-        )
-      )}
-
-      <h3 className="section-title">Aujourd'hui</h3>
-      <div className="today">
-        <button className={`today-item ${challenge ? '' : 'hot'}`} onClick={() => nav({ name: 'daily' })}>
-          <Icon name={challenge ? 'check' : 'timer'} size={26} />
-          <span className="grow">
-            <strong>Défi du jour</strong>
-            <span className="small muted">{challenge ? `${challenge.score}/${challenge.total}` : '5 min'}</span>
-          </span>
-        </button>
-        <button className={`today-item ${due ? 'hot' : ''}`} onClick={() => nav({ name: 'review' })}>
-          <Icon name="review" size={26} />
-          <span className="grow">
-            <strong>Erreurs</strong>
-            <span className="small muted">{due ? `${due} à revoir` : 'À jour'}</span>
-          </span>
-        </button>
-        <button className={`today-item ${dueFlash ? 'hot' : ''}`} onClick={() => nav(dueFlash ? { name: 'deck', id: 'due' } : { name: 'cards' })}>
-          <Icon name="cards" size={26} />
-          <span className="grow">
-            <strong>Cartes</strong>
-            <span className="small muted">{dueFlash ? `${dueFlash} à revoir` : 'Nouveaux mots'}</span>
-          </span>
-        </button>
-      </div>
-
-      <h3 className="section-title">Tes espaces</h3>
-      <div className="space-grid">
-        {spaces.map((s) => (
-          <button key={s.title} className="space-tile" onClick={() => nav(s.route)}>
-            <span className="tile" style={{ background: s.color, color: dark(s.color) ? '#fff' : undefined }}>
-              <Icon name={s.icon} size={26} />
-            </span>
-            <strong>{s.title}</strong>
-            <span className="small muted">{s.hint}</span>
-          </button>
-        ))}
-      </div>
-
-      <p className="small muted" style={{ textAlign: 'center' }}>
-        Pour parler avec l'IA, va dans l'onglet <b>Parler</b>. Toutes les règles sont dans <b>Mémo</b>.
-      </p>
+    <div className="slots" style={{ gridTemplateColumns: `repeat(${n > 8 ? 5 : 8}, 1fr)` }} role="img" aria-label={`${view.packed} objets sur ${n} dans la valise`}>
+      {view.items.map(({ item, state }) => (
+        <span key={item.unit} className={item === next ? 'next' : ''}>
+          <Obj name={item.object} size={state === 'missing' ? 27 : 32} ghost={state === 'missing'} creased={state === 'creased'} />
+        </span>
+      ))}
     </div>
   );
 }
 
+/** Accueil : une seule chose à faire, attraper le prochain objet. Le reste est dans Explorer. */
+export function Home({ nav }: { nav: Nav }) {
+  const { state } = useStore();
+  const profile = profileOf(state);
+  const view = currentSuitcase(state);
+  const { suitcase } = view;
+  const item = nextItem(view);
+  const napping = isNapping(state);
+  const fresh = !state.placement && !state.assessments && suitcase.id === '1' && view.packed === 0;
+
+  const mood: BagouMood = napping ? 'dort' : view.departed || !item ? 'fier' : todayXp(state) > 0 ? 'content' : 'attend';
+  const say = view.departed
+    ? 'On a fait le tour du monde !'
+    : !item
+      ? 'Je suis plein à craquer !'
+      : napping
+        ? 'Zzz… On reprend quand tu veux.'
+        : `Il me manque ${item.name}.`;
+  const openCase = () => nav({ name: 'valise', id: suitcase.id });
+
+  return (
+    <div className="home">
+      <Sky />
+      <header className="home-top">
+        <button className="home-pill" onClick={openCase}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+            <path d="M21 3 3 10.5l7 2.5 2.5 7L21 3zM10 13l4.5-4.5" />
+          </svg>
+          {view.departed ? suitcase.city : `Cap sur ${suitcase.city}`}
+        </button>
+        <button className="home-me" onClick={() => nav({ name: 'profile' })} aria-label="Mon profil">
+          <Avatar profile={profile} size={44} />
+        </button>
+      </header>
+      <h1>{say}</h1>
+      <div className="home-scene">
+        <Sky ground />
+        <button className="home-bagou" onClick={openCase} aria-label="Ouvrir la valise">
+          <Bagou size="100%" open mood={mood} label={suitcase.label} inside={view.items.filter((i) => i.state !== 'missing').map((i) => i.item.object)} />
+        </button>
+        {item && !napping && (
+          <span className="home-next">
+            <Obj name={item.object} size={84} />
+          </span>
+        )}
+      </div>
+      <section className="home-sheet">
+        <div>
+          <Slots view={view} />
+          {view.departed ? (
+            <button className="btn signature wide" onClick={() => nav({ name: 'explorer' })}>Continuer à explorer</button>
+          ) : item ? (
+            <>
+              <div className="home-lesson">
+                <h2>{UNIT_BY_ID[item.unit].title}</h2>
+                <span>{minutes(item.unit)} min</span>
+              </div>
+              <button className="btn signature wide" onClick={() => nav({ name: 'unit', id: item.unit })}>Attraper {item.name}</button>
+            </>
+          ) : (
+            <>
+              <div className="home-lesson">
+                <h2>Le contrôle avant {suitcase.city}</h2>
+                <span>8 min</span>
+              </div>
+              <button className="btn signature wide" onClick={() => nav({ name: 'controle', id: suitcase.id })}>Passer le contrôle</button>
+            </>
+          )}
+          {fresh ? (
+            <button className="link-btn" onClick={() => nav({ name: 'placement' })}>Tu as déjà des bases ? Fais le test de niveau</button>
+          ) : (
+            !view.departed && <button className="link-btn" onClick={() => nav({ name: 'explorer' })}>J’ai envie d’autre chose</button>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

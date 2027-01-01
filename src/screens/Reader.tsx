@@ -48,7 +48,6 @@ export function ReadingList({ kind, nav }: { kind: Reading['kind']; nav: Nav }) 
       <div className="stack" style={{ gap: 6 }}>
         <h1>
           {story ? 'Mini-histoires' : 'Anglais du web'}
-          <span className="hl">.</span>
         </h1>
         <p className="lead">
           {story

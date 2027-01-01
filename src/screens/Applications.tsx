@@ -28,7 +28,7 @@ export function Applications({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Mes candidatures<span className="hl">.</span>
+          Mes candidatures
         </h1>
         <p className="lead">Où tu en es avec chaque entreprise, et quand la relancer.</p>
       </div>

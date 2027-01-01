@@ -32,7 +32,6 @@ export function TrackScreen({ id, nav }: { id: string; nav: Nav }) {
       <div className="stack" style={{ gap: 6 }}>
         <h1>
           {track.title}
-          <span className="hl">.</span>
         </h1>
         <p className="lead">{track.subtitle}</p>
       </div>

@@ -33,7 +33,7 @@ export function Calls({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Appeler<span className="hl">.</span>
+          Appeler
         </h1>
         <p className="lead">Tu parles, l'IA répond toute seule quand tu as fini. Tes erreurs sont expliquées à la fin de l'appel.</p>
       </div>

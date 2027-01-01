@@ -68,9 +68,9 @@ export function Coach({ tab, nav }: { tab: string; nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour"><Icon name="arrow-left" size={20} /></button>
+        <button className="icon-btn" onClick={() => nav({ name: 'explorer' })} aria-label="Retour"><Icon name="arrow-left" size={20} /></button>
       </div>
-      <h1>Mon prof<span className="hl">.</span></h1>
+      <h1>Mon prof</h1>
       <Tabs<CoachTab>
         label="Mon prof"
         value={current}

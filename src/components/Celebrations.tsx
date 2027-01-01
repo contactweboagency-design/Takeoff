@@ -5,7 +5,7 @@ import { todayXp } from '../engine/stats';
 import { awardBadges, useStore } from '../engine/store';
 import { Icon, type IconName } from './Icon';
 
-const COLORS = ['var(--vermillon)', 'var(--amber)', 'var(--lime)', 'var(--blue)'];
+const COLORS = ['var(--berry)', 'var(--sun)', 'var(--mint)', 'var(--blue)'];
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Pluie de confettis, une seule fois. Rien si l'appareil demande moins d'animations. */

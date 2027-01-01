@@ -45,7 +45,7 @@ export async function loadPhoto(file: File): Promise<HTMLCanvasElement> {
     const k = Math.min(1, WORK / Math.max(img.naturalWidth, img.naturalHeight));
     const { el, ctx } = canvas(Math.max(1, img.naturalWidth * k), Math.max(1, img.naturalHeight * k));
     // Une image transparente deviendrait noire en JPEG.
-    ctx.fillStyle = '#fffdf9';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, el.width, el.height);
     ctx.drawImage(img, 0, 0, el.width, el.height);
     return el;

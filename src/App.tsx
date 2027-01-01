@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Home } from './screens/Home';
+import { Explorer } from './screens/Explorer';
 import { Memo } from './screens/Memo';
 import { Placement } from './screens/Placement';
 import { Profile } from './screens/Profile';
 import { ProfileEdit } from './screens/ProfileEdit';
 import { Review } from './screens/Review';
 import { UnitScreen } from './screens/UnitScreen';
-import { Icon, type IconName } from './components/Icon';
+import { TabIcon, type TabIconName } from './components/TabIcon';
 import { Onboarding } from './screens/Onboarding';
 import { Speak } from './screens/Speak';
 import { OralSession } from './screens/OralSession';
@@ -39,12 +40,12 @@ import { Documents } from './screens/Documents';
 import { Countries, CountryScreen } from './screens/Countries';
 import { ApplicationScreen, Applications } from './screens/Applications';
 import { WidgetScreen } from './screens/Widget';
+import { Control, Departure, SuitcaseScreen } from './screens/Suitcase';
 import { Stats } from './screens/Stats';
 import { Celebrations } from './components/Celebrations';
-import { Avatar } from './components/Avatar';
+import { ITEM_BY_UNIT } from './content/suitcases';
 import { OfflineBar } from './components/Offline';
 import { dueCards } from './engine/srs';
-import { profileOf } from './engine/profile';
 import { getSnapshot, useStore } from './engine/store';
 
 // Le TOEIC pèse lourd et ne sert pas à chaque visite : chargé à part.
@@ -55,6 +56,11 @@ const ToeicExam = lazy(() => import('./screens/Toeic').then((m) => ({ default: m
 export type Route =
   | { name: 'home' }
   | { name: 'unit'; id: string }
+  | { name: 'explorer' }
+  | { name: 'valise'; id: string }
+  | { name: 'controle'; id: string }
+  | { name: 'depart'; id: string }
+  | { name: 'repasser'; id: string }
   | { name: 'review' }
   | { name: 'placement' }
   | { name: 'memo' }
@@ -104,7 +110,7 @@ export type Route =
   | { name: 'applications' }
   | { name: 'application'; id: string };
 
-const WITH_ID = ['unit', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'coach', 'call', 'accent', 'country', 'application', 'checkpoint', 'serial', 'podcast', 'toeic-part', 'toeic-exam'] as const;
+const WITH_ID = ['unit', 'valise', 'controle', 'depart', 'repasser', 'oral', 'chat', 'write', 'dictation', 'dialogue', 'track', 'deck', 'read', 'sound', 'play', 'space', 'coach', 'call', 'accent', 'country', 'application', 'checkpoint', 'serial', 'podcast', 'toeic-part', 'toeic-exam'] as const;
 type WithId = Extract<Route, { id: string }>;
 const hasId = (r: Route): r is WithId => (WITH_ID as readonly string[]).includes(r.name);
 
@@ -126,6 +132,10 @@ function parse(hash: string): Route {
     case 'dialogue':
     case 'accent':
       return id ? { name, id: decodeURIComponent(id) } : { name: 'listen' };
+    case 'valise':
+    case 'controle':
+    case 'depart':
+    case 'repasser':
     case 'track':
     case 'deck':
     case 'read':
@@ -172,6 +182,7 @@ function parse(hash: string): Route {
       return { name };
     // À part : TypeScript n'accepte pas plus de 25 noms dans le groupe du dessus.
     case 'me':
+    case 'explorer':
     case 'widget':
       return { name };
     default:
@@ -184,13 +195,25 @@ function toHash(r: Route): string {
   return r.name === 'home' ? '#/' : `#/${r.name}`;
 }
 
-const TABS: { route: Route; label: string; icon: IconName }[] = [
-  { route: { name: 'home' }, label: 'Apprendre', icon: 'learn' },
-  { route: { name: 'review' }, label: 'Réviser', icon: 'review' },
-  { route: { name: 'speak' }, label: 'Parler', icon: 'mic' },
-  { route: { name: 'memo' }, label: 'Mémo', icon: 'memo' },
-  { route: { name: 'profile' }, label: 'Profil', icon: 'profile' }
+const TABS: { route: Route; label: string; icon: TabIconName }[] = [
+  { route: { name: 'home' }, label: 'Valise', icon: 'valise' },
+  { route: { name: 'review' }, label: 'Repasser', icon: 'repasser' },
+  { route: { name: 'speak' }, label: 'Parler', icon: 'parler' },
+  { route: { name: 'explorer' }, label: 'Explorer', icon: 'explorer' }
 ];
+
+/** L'onglet allumé pour chaque écran. Tout ce qui n'est pas listé ici se trouve dans Explorer. */
+const TAB_OF: Partial<Record<Route['name'], Route['name'] | null>> = {
+  home: 'home', valise: 'home', controle: 'home', depart: 'home', placement: 'home',
+  review: 'review', repasser: 'review',
+  speak: 'speak', oral: 'speak', chat: 'speak', sound: 'speak', calls: 'speak', call: 'speak',
+  profile: null, me: null, stats: null, widget: null
+};
+function tabOf(r: Route): Route['name'] | null {
+  if (r.name === 'unit') return ITEM_BY_UNIT[r.id] ? 'home' : 'explorer';
+  const tab = TAB_OF[r.name];
+  return tab === undefined ? 'explorer' : tab;
+}
 
 const ONBOARDED_KEY = 'takeoff:onboarded';
 
@@ -230,10 +253,8 @@ export function App() {
     );
   }
 
-  const profile = profileOf(state);
   const due = dueCards(state.srs).length + dueMistakes(state.mistakes).length;
-  const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application', 'checkpoint', 'serials', 'serial', 'podcasts', 'podcast', 'toeic', 'toeic-part', 'toeic-exam'];
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && (route.name === 'stats' || route.name === 'me' || route.name === 'widget')) || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
+  const activeTab = tabOf(route);
 
   return (
     <div className="app">
@@ -241,7 +262,12 @@ export function App() {
       <div className="content" key={route.name === 'coach' ? 'coach' : 'id' in route ? `${route.name}-${route.id}` : route.name}>
         {route.name === 'home' && <Home nav={nav} />}
         {route.name === 'unit' && <UnitScreen id={route.id} nav={nav} />}
+        {route.name === 'explorer' && <Explorer nav={nav} />}
+        {route.name === 'valise' && <SuitcaseScreen id={route.id} nav={nav} />}
+        {route.name === 'controle' && <Control id={route.id} nav={nav} />}
+        {route.name === 'depart' && <Departure id={route.id} nav={nav} />}
         {route.name === 'review' && <Review nav={nav} />}
+        {route.name === 'repasser' && <Review nav={nav} unitId={route.id} />}
         {route.name === 'placement' && <Placement nav={nav} />}
         {route.name === 'speak' && <Speak nav={nav} />}
         {route.name === 'oral' && <OralSession id={route.id} nav={nav} />}
@@ -295,8 +321,8 @@ export function App() {
 
       <nav className="tabbar" aria-label="Navigation">
         {TABS.map((t) => (
-          <button key={t.label} className={`tab ${tabActive(t.route) ? 'active' : ''}`} aria-current={tabActive(t.route) ? 'page' : undefined} onClick={() => nav(t.route)}>
-            {t.route.name === 'profile' && profile.avatar === 'photo' ? <Avatar profile={profile} size={26} /> : <Icon name={t.icon} size={26} />}
+          <button key={t.label} className={`tab ${activeTab === t.route.name ? 'active' : ''}`} aria-current={activeTab === t.route.name ? 'page' : undefined} onClick={() => nav(t.route)}>
+            <TabIcon name={t.icon} />
             {t.route.name === 'review' && due > 0 && <span className="badge">{due}</span>}
             <span>{t.label}</span>
           </button>

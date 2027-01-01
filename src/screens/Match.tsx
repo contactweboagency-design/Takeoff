@@ -22,12 +22,12 @@ export function Match({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Mots associés<span className="hl">.</span>
+          Mots associés
         </h1>
         <p className="lead">Relie chaque mot anglais à sa traduction. Tu as {MATCH_SECONDS} secondes : combien de paires peux-tu trouver ?</p>
       </div>
       <button className="card quick" onClick={() => nav({ name: 'play', id: 'all' })}>
-        <span className="tile" style={{ background: 'var(--vermillon)', color: '#fff' }}>
+        <span className="tile" style={{ background: 'var(--berry)', color: '#fff' }}>
           <Icon name="game" size={28} />
         </span>
         <span className="grow">

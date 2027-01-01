@@ -102,7 +102,7 @@ export function Practice({ nav }: { nav: Nav }) {
         <p className="lead">L'IA crée 8 exercices nouveaux sur tes points faibles, à partir de tes erreurs récentes, et t'explique chaque réponse.</p>
       </div>
 
-      <AiOffline what="créer des exercices">Tes erreurs sont déjà dans Réviser et dans ton carnet : tu peux les retravailler sans internet.</AiOffline>
+      <AiOffline what="créer des exercices">Tes erreurs sont déjà dans Repasser et dans ton carnet : tu peux les retravailler sans internet.</AiOffline>
       {book.length > 0 && (
         <button className="card quick" disabled={busy || !online} onClick={() => void generate(true)}>
           <span className="tile"><Icon name="warning" size={26} /></span>

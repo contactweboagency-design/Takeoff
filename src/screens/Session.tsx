@@ -17,7 +17,10 @@ import {
   type Answer
 } from '../components/ExerciseView';
 import { AskButton, exerciseContext, exerciseHint } from '../components/Teacher';
+import { Bagou, Obj } from '../components/Bagou';
 import { Icon } from '../components/Icon';
+import { Zip } from '../components/Zip';
+import type { ObjectName } from '../art/objects';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { looksFrench } from '../engine/voiceLines';
@@ -52,11 +55,15 @@ interface Props {
   onFinish: (r: SessionResult) => void;
   /** Contre-la-montre : heure de fin (ms). À l'heure, la séance s'arrête avec les réponses données. */
   deadline?: number;
+  /** Remplace l'étiquette « Bilan » d'une épreuve. */
+  tag?: string;
+  /** L'objet à gagner avec cette leçon. */
+  object?: ObjectName;
 }
 
 const PRAISE = ['Bravo !', 'Exact !', 'Parfait !', 'Bien joué !', 'Excellent !', 'Yes!'];
 
-export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: Props) {
+export function Session({ exercises, mode, title, tag, object, onQuit, onFinish, deadline }: Props) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [pos, setPos] = useState(0);
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({});
@@ -203,9 +210,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
         <button className="icon-btn bare" onClick={onQuit} aria-label="Quitter">
           <Icon name="close" size={26} />
         </button>
-        <div className="bar" aria-label={`Progression ${progress}%`}>
-          <div className="bar-fill" style={{ width: `${progress}%` }} />
-        </div>
+        <Zip value={progress} />
         {left !== null ? (
           <span className={`session-count timer ${left <= 30 ? 'hurry' : ''}`} aria-label={`Temps restant ${left} secondes`}>
             {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
@@ -215,11 +220,12 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
             {Math.min(pos + 1, queue.length)}/{queue.length}
           </span>
         )}
+        {object && <Obj name={object} size={36} />}
       </header>
 
       <main className="session-body">
         <div className="session-tags">
-          <span className={`tag ${silent ? 'ink' : 'blue'}`}>{mode === 'placement' ? 'Test de niveau' : mode === 'exam' ? 'Bilan' : TYPE_TAG[ex.type]}</span>
+          <span className={`tag ${silent ? 'ink' : 'blue'}`}>{mode === 'placement' ? 'Test de niveau' : mode === 'exam' ? (tag ?? 'Bilan') : TYPE_TAG[ex.type]}</span>
           {mode === 'placement' && 'level' in ex && <span className="tag outline">{(ex as { level: string }).level}</span>}
           {mode === 'exam' && <span className="tag outline">{title}</span>}
           {!silent && (unit || title) && <span className="tag outline">{mode === 'review' ? `Révision · ${unit?.title ?? ''}` : mode === 'practice' ? `Sur mesure · ${unit?.title ?? title}` : title}</span>}
@@ -270,7 +276,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
             {result ? (
               <>
                 <p className="fb-title">
-                  <Icon name="check" size={30} /> {overridden ? 'OK, on la compte juste.' : slip ? "C'est bon !" : praise}
+                  <Bagou size={72} mood="fier" /> {overridden ? 'OK, on la compte juste.' : slip ? "C'est bon !" : praise}
                 </p>
                 {(ex.type === 'hear' || ex.type === 'dictate') && <p className="small">{ex.type === 'hear' ? answerText : ex.fr}</p>}
                 {slip && <p className="small">Attention à l'orthographe : tu as écrit « {lastGiven} ». Voici la bonne écriture :</p>}
@@ -287,7 +293,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
             ) : (
               <>
                 <p className="fb-title">
-                  <Icon name="cross" size={30} /> Pas tout à fait
+                  <Bagou size={72} mood="froisse" /> Pas tout à fait
                 </p>
                 {lastGiven && <p className="small muted">Ta réponse : <s>{lastGiven}</s></p>}
                 <p className="fb-answer">

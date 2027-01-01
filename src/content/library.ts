@@ -20,16 +20,16 @@ export interface Track {
 
 export const TRACKS: Track[] = [
   { id: 'pronouns', group: 'vocab', title: 'Pronoms et petits mots', subtitle: 'They, them, their, his, her, who, some… à voir avant la grammaire', icon: 'puzzle', color: 'var(--blue)', units: PRONOUN_UNITS },
-  { id: 'basics', group: 'vocab', title: 'Mots de base', subtitle: 'Chiffres, jours, heure, famille, nourriture, maison, météo', icon: 'star', color: 'var(--vermillon)', units: BASIC_UNITS },
-  { id: 'themes', group: 'vocab', title: 'Mots par thème', subtitle: 'Travail, voyage, logement, banque, santé, sorties', icon: 'book', color: 'var(--lime)', units: THEME_UNITS },
-  { id: 'false-friends', group: 'vocab', title: 'Faux amis', subtitle: 'Actually, eventually, library, sensible…', icon: 'warning', color: 'var(--amber)', units: FALSE_FRIEND_UNITS },
+  { id: 'basics', group: 'vocab', title: 'Mots de base', subtitle: 'Chiffres, jours, heure, famille, nourriture, maison, météo', icon: 'star', color: 'var(--berry)', units: BASIC_UNITS },
+  { id: 'themes', group: 'vocab', title: 'Mots par thème', subtitle: 'Travail, voyage, logement, banque, santé, sorties', icon: 'book', color: 'var(--mint)', units: THEME_UNITS },
+  { id: 'false-friends', group: 'vocab', title: 'Faux amis', subtitle: 'Actually, eventually, library, sensible…', icon: 'warning', color: 'var(--sun)', units: FALSE_FRIEND_UNITS },
   { id: 'linking', group: 'vocab', title: 'Mots de liaison', subtitle: 'However, therefore, although…', icon: 'link', color: 'var(--blue)', units: LINKING_UNITS },
-  { id: 'survival', group: 'phrases', title: 'Phrases de survie', subtitle: 'Se présenter, faire répéter, dire qu’on n’a pas compris', icon: 'chat', color: 'var(--lime)', units: SURVIVAL_UNITS },
-  { id: 'office', group: 'phrases', title: 'Phrases du bureau', subtitle: 'Réunions, small talk, avis et désaccord poli', icon: 'mail', color: 'var(--amber)', units: OFFICE_UNITS },
-  { id: 'idioms', group: 'phrases', title: 'Expressions et idiomes', subtitle: 'Break the ice, on the same page…', icon: 'bulb', color: 'var(--vermillon)', units: IDIOM_UNITS },
+  { id: 'survival', group: 'phrases', title: 'Phrases de survie', subtitle: 'Se présenter, faire répéter, dire qu’on n’a pas compris', icon: 'chat', color: 'var(--mint)', units: SURVIVAL_UNITS },
+  { id: 'office', group: 'phrases', title: 'Phrases du bureau', subtitle: 'Réunions, small talk, avis et désaccord poli', icon: 'mail', color: 'var(--sun)', units: OFFICE_UNITS },
+  { id: 'idioms', group: 'phrases', title: 'Expressions et idiomes', subtitle: 'Break the ice, on the same page…', icon: 'bulb', color: 'var(--berry)', units: IDIOM_UNITS },
   { id: 'phrasal', group: 'phrases', title: 'Phrasal verbs', subtitle: 'Get up, look for, set up, follow up…', icon: 'puzzle', color: 'var(--blue)', units: PHRASAL_UNITS },
-  { id: 'situations', group: 'life', title: 'Situations du quotidien', subtitle: 'Resto, médecin, banque, visite d’appart', icon: 'target', color: 'var(--amber)', units: SITUATION_UNITS },
-  { id: 'culture', group: 'life', title: 'Culture pro', subtitle: 'Les codes du Royaume-Uni, des US, d’Irlande, du Canada, d’Australie', icon: 'globe', color: 'var(--vermillon)', units: CULTURE_UNITS }
+  { id: 'situations', group: 'life', title: 'Situations du quotidien', subtitle: 'Resto, médecin, banque, visite d’appart', icon: 'target', color: 'var(--sun)', units: SITUATION_UNITS },
+  { id: 'culture', group: 'life', title: 'Culture pro', subtitle: 'Les codes du Royaume-Uni, des US, d’Irlande, du Canada, d’Australie', icon: 'globe', color: 'var(--berry)', units: CULTURE_UNITS }
 ];
 
 export const TRACK_BY_ID: Record<string, Track> = Object.fromEntries(TRACKS.map((t) => [t.id, t]));

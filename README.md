@@ -16,6 +16,15 @@ V1 : la **grammaire**, de A1 à C1, avec un objectif VIE en marketing / communic
 - **PWA** installable sur iPhone, Android et Mac, fonctionne hors ligne.
 - **Compte + synchro** : même progression sur tous les appareils. Sans compte, tout reste sur l'appareil.
 
+## La valise (Bagou) et la direction « plein ciel »
+
+- **Principe** : une leçon réussie = un objet dans la valise. Une erreur à revoir = un objet froissé, à repasser. Valise pleine = un contrôle (2 questions par objet, 80 % pour passer), puis l'envol vers la ville suivante. 6 valises, 53 objets : `src/content/suitcases.ts`, dans l'ordre de `UNITS`.
+- **Rien de plus à enregistrer** : l'état des objets est calculé à partir des leçons et des révisions (`src/engine/suitcase.ts`). Seul le contrôle est gardé (`games['valise:1']`).
+- **Ajouter une leçon au parcours** = ajouter son objet : une ligne dans `suitcases.ts` et un dessin dans `src/art/objects.ts` (`tests/suitcase.test.ts` le vérifie).
+- **Bagou** : `src/art/bagou.ts` (humeurs, valise ouverte ou fermée, autocollants), composants `Bagou`, `Obj` et `Sky`. Images du widget et icônes de l'app : `scripts/bagou-images.mjs`.
+- **4 onglets** : Valise, Repasser, Parler, Explorer (tout le reste). L'accueil ne montre qu'une chose à faire ; un nouveau module va dans Explorer.
+- **Couleurs** : ciel `#93DAFB`, marine `#14235A`, framboise `--berry`, soleil `--sun`, menthe `--mint`, bouton principal `--cta` (bleu de jour, jaune de nuit). Titres en Gabarito, texte en Figtree. Styles de la valise : `src/valise.css`.
+
 ## Oral et conversation IA (V2)
 
 - Onglet **Parler** : 6 séries d'exercices oraux (A1 → B2) : **lire à voix haute** ou **dire en anglais** une phrase française.
@@ -35,7 +44,7 @@ V1 : la **grammaire**, de A1 à C1, avec un objectif VIE en marketing / communic
 
 ## Explorer : vocabulaire, phrases clés, pratique réelle et jeux
 
-Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
+Onglet **Explorer**, tout est ouvert dès le départ :
 
 - **Vocabulaire** : mots par thème (travail, voyage, logement, banque, santé, sorties) avec image, son et exemple ; **cartes mémoire** à révision espacée (`state.flash`) ; faux amis ; mots de liaison.
 - **Phrases clés** : survie, bureau (réunions, small talk, désaccord poli), expressions idiomatiques, phrasal verbs.
@@ -53,7 +62,7 @@ Contenu : `src/content/basics.ts`, `vocab.ts`, `phrases.ts`, `life.ts`, `reading
 
 ## Mon prof : niveau, programme, carnet, questions
 
-Page **Mon prof** (accueil → Mon prof), quatre onglets :
+Page **Mon prof** (Explorer → Mon prof), quatre onglets :
 
 - **Plan** : le programme du jour, calculé sur l'appareil (`src/engine/plan.ts`, aucun appel à l'IA) selon le temps disponible, le niveau par compétence, l'activité des 7 derniers jours, les révisions dues, la date de départ et le pays.
 - **Niveau** : test adaptatif de A1 à C1 (`src/content/level-test.ts`), à refaire tous les 30 jours avec d'autres questions. Grammaire, vocabulaire, lecture et écoute sont des QCM ; écriture et oral sont évalués par l'IA. Banque de questions : des blocs de 3 par niveau, ajoute-les **en fin de liste et par 3**.
@@ -72,7 +81,7 @@ Pour qu'une nouvelle activité coche le programme : `logActivity('type:id')` (vo
 
 - **Statistiques** (Profil, ou les pastilles 🔥 et ⚡ de l'accueil) : `src/screens/Stats.tsx`, calculs dans `src/engine/motivation.ts` à partir de `xp`, `answers` et `activity`. Une nouvelle activité compte dans les objectifs de la semaine si sa clé `logActivity` est connue de `goalOfKey`.
 - **Badges** : `BADGES` (familles et paliers). Un badge gagné est stocké dans `state.badges` et n'est jamais retiré. `Celebrations` les attribue et affiche les félicitations, jamais pendant un exercice.
-- **Mode sombre** : comme l'appareil, clair ou sombre (Profil, réglage propre à chaque appareil). Dans le CSS, utiliser les rôles plutôt que `--ink` : `--edge` (contours), `--shade` (ombres), `--night` (surfaces toujours sombres), `--on-color` (texte sur lime, ambre, vermillon), `--vermillon-text`, `--blue-text`.
+- **Mode sombre** : comme l'appareil, clair ou sombre (Profil, réglage propre à chaque appareil). Dans le CSS, utiliser les rôles plutôt que `--ink` : `--edge` (contours), `--shade` (ombres), `--night` (surfaces toujours sombres), `--on-color` (texte sur menthe, soleil, framboise), `--berry-text`, `--blue-text`.
 - **Hors ligne** : toute l'app est mise en cache à la première visite. Un écran qui appelle l'IA doit afficher `<AiOffline what="…" />` et désactiver son bouton avec `useOnline()`.
 - **Animations** : `src/comfort.css`, coupées si l'appareil demande moins d'animations.
 

@@ -4,9 +4,11 @@ import { unitWords } from '../content/build';
 import { trackOfUnit } from '../content/library';
 import type { Exercise, Unit } from '../content/types';
 import { FormsTable } from '../components/FormsTable';
+import { ITEM_BY_UNIT } from '../content/suitcases';
 import { withSound } from '../content/sound';
 import { WordList } from '../components/WordList';
 import { AskButton } from '../components/Teacher';
+import { Obj } from '../components/Bagou';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -14,10 +16,11 @@ import { Stars } from '../components/UnitCard';
 import { DECK_BY_ID } from '../engine/decks';
 import { canSpeak, prepareSpeech } from '../engine/speech';
 import { NEW_PER_DAY } from '../engine/srs';
-import { isUnlocked, stars } from '../engine/stats';
+import { isCompleted, isUnlocked, PASS_SCORE, stars } from '../engine/stats';
 import { enrollWords, recordGame, recordUnitResult, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { Results } from './Results';
+import { ObjectWon } from './Suitcase';
 import { Session, type SessionResult } from './Session';
 
 const serie = (u: Unit, sound: boolean): Exercise[] => (sound && canSpeak() ? withSound(u, u.exercises) : u.exercises);
@@ -25,7 +28,7 @@ const serie = (u: Unit, sound: boolean): Exercise[] => (sound && canSpeak() ? wi
 export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; startPractice?: boolean }) {
   const unit = UNIT_BY_ID[id];
   const { state } = useStore();
-  const [phase, setPhase] = useState<'lesson' | 'practice' | 'results'>(startPractice ? 'practice' : 'lesson');
+  const [phase, setPhase] = useState<'lesson' | 'practice' | 'won' | 'results'>(startPractice ? 'practice' : 'lesson');
   const [result, setResult] = useState<SessionResult | null>(null);
   const [run, setRun] = useState(0);
   // Les exercices de la série en cours, avec les phrases à écouter et à dire (elles changent à chaque fois).
@@ -45,6 +48,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const lib = unit.module === 'library' ? trackOfUnit(unit.id) : undefined;
   const idx = track.indexOf(unit);
   const nextUnit = track[idx + 1];
+  const packed = ITEM_BY_UNIT[unit.id];
   const back = () => nav(isVie ? { name: 'vie' } : lib ? { name: 'track', id: lib.id } : { name: 'grammar' });
   const progress = state.units[unit.id];
   const extraKey = `serie2:${unit.id}`;
@@ -62,21 +66,28 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
         key={run}
         exercises={series}
         mode="unit"
+        object={ITEM_BY_UNIT[unit.id]?.item.object}
         title={extra ? `${unit.title} · série 2` : unit.title}
         onQuit={() => setPhase('lesson')}
         onFinish={(r) => {
           const score = Math.round((r.correct / r.total) * 100);
+          let end: 'won' | 'results' = 'results';
           if (extra) recordGame(extraKey, score);
           else {
+            const first = !isCompleted(state, unit.id);
             recordUnitResult(unit.id, score);
+            if (first && score >= PASS_SCORE && ITEM_BY_UNIT[unit.id]) end = 'won';
             setAdded(enrollWords(DECK_BY_ID[unit.id]?.cards.map((c) => c.id) ?? []));
           }
           setResult(r);
-          setPhase('results');
+          setPhase(end);
         }}
       />
     );
   }
+
+  const note = !extra && added ? `${added} mot${added > 1 ? 's' : ''} de cette leçon ${added > 1 ? 'rejoignent' : 'rejoint'} tes cartes mémoire. ${added > NEW_PER_DAY ? `${NEW_PER_DAY} t’attendent demain, les autres les jours suivants.` : added > 1 ? 'Ils t’attendent demain.' : 'Il t’attend demain.'}` : undefined;
+  if (phase === 'won' && result) return <ObjectWon {...ITEM_BY_UNIT[unit.id]} result={result} note={note} nav={nav} onMistakes={() => setPhase('results')} />;
 
   if (phase === 'results' && result) {
     const passed = result.correct / result.total >= 0.8;
@@ -84,7 +95,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
       <Results
         result={result}
         title={unit.title}
-        note={!extra && added ? `${added} mot${added > 1 ? 's' : ''} de cette leçon ${added > 1 ? 'rejoignent' : 'rejoint'} tes cartes mémoire. ${added > NEW_PER_DAY ? `${NEW_PER_DAY} t’attendent demain, les autres les jours suivants.` : added > 1 ? 'Ils t’attendent demain.' : 'Il t’attend demain.'}` : undefined}
+        note={note}
         heading={extra ? (passed ? 'Série 2 réussie !' : 'Encore un effort !') : undefined}
         lead={extra ? (passed ? 'Tu maîtrises vraiment cette règle.' : 'Cette série est plus dure. Relis la leçon et retente.') : undefined}
         passMessage={nextUnit ? (isVie || lib ? `${unit.title} est validé. Passe à « ${nextUnit.title} ».` : `${unit.title} est validé. L'unité ${idx + 2} est ouverte.`) : isVie ? 'Tu as terminé le vocabulaire du parcours VIE !' : lib ? `Tu as terminé « ${lib.title} » !` : 'Tu as terminé tout le parcours de grammaire !'}
@@ -102,16 +113,19 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   return (
     <div className="page lesson">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={back} aria-label="Retour au parcours">
+        <button className="icon-btn" onClick={() => (packed ? (history.length > 1 ? history.back() : nav({ name: 'home' })) : back())} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">
           {isVie ? `Parcours VIE · ${idx + 1}/${track.length}` : lib ? `${lib.title} · ${idx + 1}/${track.length}` : `Unité ${idx + 1} · ${unit.level}`}
         </span>
       </div>
-      <div className="stack" style={{ gap: 6, marginTop: 6 }}>
-        <h1>{unit.title}</h1>
-        <p className="lead">{unit.subtitle}</p>
+      <div className="lesson-head">
+        <div className="stack" style={{ gap: 6 }}>
+          <h1>{unit.title}</h1>
+          <p className="lead">{unit.subtitle}</p>
+        </div>
+        {packed && <Obj name={packed.item.object} size={72} />}
       </div>
       {progress && (
         <div className="row">
@@ -190,7 +204,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
 
       {lib && unit.lesson.some((l) => l.words?.length) && (
         <button className="card quick" onClick={() => nav({ name: 'deck', id: unit.id })}>
-          <span className="tile" style={{ background: 'var(--amber)', color: 'var(--on-color)' }}>
+          <span className="tile" style={{ background: 'var(--sun)', color: 'var(--on-color)' }}>
             <Icon name="cards" size={26} />
           </span>
           <span className="grow">

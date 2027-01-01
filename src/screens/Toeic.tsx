@@ -130,7 +130,7 @@ export function Toeic({ nav }: { nav: Nav }) {
     <div className="page">
       <BackBar onBack={() => nav({ name: 'space', id: 'read' })} tag={best ? `Meilleur score : ${best}/990` : 'Listening & Reading'} />
       <div className="stack" style={{ gap: 6 }}>
-        <h1>TOEIC<span className="hl">.</span></h1>
+        <h1>TOEIC</h1>
         <p className="lead">Comprends chaque partie, puis passe un examen blanc en conditions réelles.</p>
       </div>
       <Tabs label="Rubrique" value={tab} onChange={setTab} tabs={[{ id: 'train', label: 'Entraînement' }, { id: 'exam', label: 'Examens blancs', count: MOCKS.length }]} />

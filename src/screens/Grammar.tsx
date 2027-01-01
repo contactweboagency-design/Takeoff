@@ -29,7 +29,7 @@ export function Grammar({ nav }: { nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'explorer' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">
@@ -38,7 +38,7 @@ export function Grammar({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Grammaire<span className="hl">.</span>
+          Grammaire
         </h1>
         <p className="lead">Le parcours principal, du A1 au C1. Chaque unité s'ouvre quand tu réussis la précédente.</p>
       </div>
@@ -82,7 +82,7 @@ export function Grammar({ nav }: { nav: Nav }) {
         ))}
       </div>
       <button className="card quick raised" onClick={() => nav({ name: 'checkpoint', id: lvl })}>
-        <span className="tile" style={{ background: checkpointPassed(state, lvl) ? 'var(--lime)' : 'var(--amber)' }}>
+        <span className="tile" style={{ background: checkpointPassed(state, lvl) ? 'var(--mint)' : 'var(--sun)' }}>
           <Icon name="trophy" size={28} />
         </span>
         <span className="grow">

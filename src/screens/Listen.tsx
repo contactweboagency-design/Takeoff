@@ -58,7 +58,7 @@ export function Listen({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Écouter<span className="hl">.</span>
+          Écouter
         </h1>
         <p className="lead">Habitue ton oreille : écris ce que tu entends, puis comprends des petites conversations de bureau.</p>
       </div>
@@ -91,7 +91,7 @@ export function Listen({ nav }: { nav: Nav }) {
       <div className="units">
         {DIALOGUES.map((d) => (
           <button key={d.id} className="unit-card" onClick={() => nav({ name: 'dialogue', id: d.id })}>
-            <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
+            <span className="unit-badge" style={{ background: 'var(--mint)', color: 'var(--on-color)', border: 0 }}>
               <Icon name="chat" size={22} />
             </span>
             <span className="unit-text">
@@ -121,7 +121,7 @@ export function Listen({ nav }: { nav: Nav }) {
           </button>
         ))}
         <button className="unit-card" onClick={() => nav({ name: 'guess' })}>
-          <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
+          <span className="unit-badge" style={{ background: 'var(--mint)', color: 'var(--on-color)', border: 0 }}>
             <Icon name="game" size={22} />
           </span>
           <span className="unit-text">
@@ -297,7 +297,7 @@ export function Dictation({ id, nav }: { id: string; nav: Nav }) {
                 {checked
                   ? item.en
                   : diffWords(text, item.en).map((x, i) => (
-                      <span key={i} style={x.ok ? undefined : { color: 'var(--vermillon)', fontWeight: 800, textDecoration: 'underline' }}>
+                      <span key={i} style={x.ok ? undefined : { color: 'var(--berry)', fontWeight: 800, textDecoration: 'underline' }}>
                         {x.w}{' '}
                       </span>
                     ))}

@@ -9,22 +9,22 @@ import type { ProgressState } from './state';
 /** calm : rien ne presse · worried : le soir approche · panic : il reste moins de 3 h · happy : c'est fait · idle : pas de série. */
 export type Mood = 'calm' | 'worried' | 'panic' | 'happy' | 'idle';
 
-/** Image par humeur, dans public/. Une seule pour l'instant : remplacer ici quand la mascotte existe,
- * avec un nouveau nom de fichier (l'iPhone garde les images par nom). Carré, fond transparent, 360 px. */
+/** Bagou par humeur, dans public/ (dessiné par scripts/bagou-images.mjs). Carré, fond transparent, 360 px.
+ * Pour changer une image, changer aussi son nom : l'iPhone garde les images par nom. */
 export const MOOD_IMAGE: Record<Mood, string> = {
-  calm: '/widget/brand.png',
-  worried: '/widget/brand.png',
-  panic: '/widget/brand.png',
-  happy: '/widget/brand-dark.png',
-  idle: '/widget/brand.png'
+  calm: '/widget/bagou-calm.png',
+  worried: '/widget/bagou-worried.png',
+  panic: '/widget/bagou-panic.png',
+  happy: '/widget/bagou-happy.png',
+  idle: '/widget/bagou-idle.png'
 };
 
 const LOOK: Record<Mood, { colors: [string, string]; ink: string }> = {
-  calm: { colors: ['#2B2BD9', '#14147A'], ink: '#FFFFFF' },
-  worried: { colors: ['#C93A12', '#8A1F0B'], ink: '#FFFFFF' },
-  panic: { colors: ['#C4145A', '#6B0A3C'], ink: '#FFFFFF' },
-  happy: { colors: ['#C8F04B', '#A6D62B'], ink: '#141210' },
-  idle: { colors: ['#2A2520', '#141210'], ink: '#F4EFE6' }
+  calm: { colors: ['#93DAFB', '#6CC9F5'], ink: '#14235A' },
+  worried: { colors: ['#1F55F5', '#1743C9'], ink: '#FFFFFF' },
+  panic: { colors: ['#1A2B70', '#0F1A45'], ink: '#FFFFFF' },
+  happy: { colors: ['#6FE0AE', '#3CCB8C'], ink: '#14235A' },
+  idle: { colors: ['#33427E', '#1B2960'], ink: '#F2F6FF' }
 };
 
 export interface WidgetCard {

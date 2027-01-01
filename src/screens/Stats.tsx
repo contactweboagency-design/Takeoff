@@ -28,7 +28,7 @@ export function Stats({ nav }: { nav: Nav }) {
         </button>
       </div>
       <h1>
-        Statistiques<span className="hl">.</span>
+        Statistiques
       </h1>
       <Tabs<StatsTab>
         label="Statistiques"

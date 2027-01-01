@@ -154,7 +154,7 @@ const family = config.widgetFamily || 'medium';
 const widget = new ListWidget();
 const now = Date.now();
 if (data.error) {
-  widget.backgroundColor = new Color('#141210');
+  widget.backgroundColor = new Color('#14235A');
   write(widget, 'Takeoff', 16, Color.white(), true);
   widget.addSpacer(4);
   write(widget, data.error, 12, Color.white(), false).lineLimit = 4;

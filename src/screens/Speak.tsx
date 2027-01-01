@@ -53,7 +53,7 @@ export function Speak({ nav }: { nav: Nav }) {
   return (
     <div className="page">
       <h1>
-        Parler<span className="hl">.</span>
+        Parler
       </h1>
       <p className="lead">Tu parles, l'IA t'écoute, te corrige et t'explique tes erreurs en français.</p>
 
@@ -135,7 +135,7 @@ export function Speak({ nav }: { nav: Nav }) {
       <div className="units">
         {SCENARIOS.filter((s) => s.group === group).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
-            <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
+            <span className="unit-badge" style={{ background: 'var(--mint)', color: 'var(--on-color)', border: 0 }}>
               <Icon name="chat" size={22} />
             </span>
             <span className="unit-text">
