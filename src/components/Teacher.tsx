@@ -167,7 +167,7 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
         <div ref={endRef} />
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <AiOffline what="demander au prof">Le prof, c'est l'IA. En attendant, toutes les règles sont dans l'onglet Mémo, sans internet.</AiOffline>
+      <AiOffline what="demander au prof">Le prof, c'est l'IA. En attendant, toutes les règles sont dans le Mémo (onglet Explorer), sans internet.</AiOffline>
       {messages.length === 0 && !busy && online && (
         <div className="filters">
           {suggestions.map((q) => (

@@ -84,7 +84,7 @@ export function Countries({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Choisir mon pays<span className="hl">.</span>
+          Choisir mon pays
         </h1>
         <p className="lead">Où partir en VIE pour vivre en anglais, et ce que chaque pays demande.</p>
       </div>

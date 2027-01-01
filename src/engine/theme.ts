@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 
 export type ThemeChoice = 'auto' | 'light' | 'dark';
 const KEY = 'takeoff:theme';
-const PAPER = { light: '#f4efe6', dark: '#15120f' };
+const PAPER = { light: '#e3f5ff', dark: '#0f1a45' };
 
 function read(): ThemeChoice {
   try {

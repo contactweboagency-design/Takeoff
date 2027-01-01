@@ -94,7 +94,7 @@ export function Documents({ nav }: { nav: Nav }) {
         {feedback && <span className="tag">{feedback.score}%</span>}
       </div>
       <h1>
-        CV et lettre<span className="hl">.</span>
+        CV et lettre
       </h1>
       <div className="segmented" role="group" aria-label="Document">
         {(['cv', 'letter'] as const).map((k) => (

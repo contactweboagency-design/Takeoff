@@ -4,8 +4,8 @@ import { update } from './store';
 
 export const STATUS: { id: ApplicationStatus; label: string; color: string }[] = [
   { id: 'todo', label: 'À envoyer', color: 'var(--paper-2)' },
-  { id: 'sent', label: 'Envoyée', color: 'var(--amber)' },
-  { id: 'interview', label: 'Entretien', color: 'var(--lime)' },
+  { id: 'sent', label: 'Envoyée', color: 'var(--sun)' },
+  { id: 'interview', label: 'Entretien', color: 'var(--mint)' },
   { id: 'offer', label: 'Offre reçue', color: 'var(--success-bg)' },
   { id: 'closed', label: 'Refusée ou abandonnée', color: 'var(--error-bg)' }
 ];

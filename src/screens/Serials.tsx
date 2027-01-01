@@ -15,7 +15,7 @@ export function Serials({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Histoires à épisodes<span className="hl">.</span>
+          Histoires à épisodes
         </h1>
         <p className="lead">Une intrigue à suivre, quelques minutes par épisode. L’anglais devient un peu plus riche au fil de l’histoire.</p>
       </div>

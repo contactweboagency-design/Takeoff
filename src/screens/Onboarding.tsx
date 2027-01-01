@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { AuthForm } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
-import { Logo, Mark } from '../components/Logo';
+import { Bagou, Sky } from '../components/Bagou';
+import { Logo } from '../components/Logo';
 import { updateSettings, useStore } from '../engine/store';
 
 const GOALS = [
@@ -19,30 +20,19 @@ export function Onboarding({ onFinish, startAt = 'welcome' }: { onFinish: () => 
 
   if (step === 'welcome') {
     return (
-      <div className="onb dark">
+      <div className="onb welcome">
         <div className="onb-inner">
+          <Logo size={34} />
           <div className="welcome-art">
-            <Mark size={220} />
+            <Sky />
+            <Bagou size={270} open mood="content" inside={['passeport', 'reveil', 'photo']} title="Bagou, la valise" />
           </div>
-          <div className="row">
-            <span className="tag">Grammaire</span>
-            <span className="tag blue">Expliqué en français</span>
+          <div className="welcome-sheet">
+            <h1>Je suis Bagou. On fait ma valise ?</h1>
+            <p>Chaque leçon te fait gagner un objet. Quand la valise est pleine, tu décolles, et ton anglais avec.</p>
+            <button className="btn signature wide" onClick={() => setStep(1)}>C’est parti</button>
+            <button className="link-btn" onClick={() => setStep('auth')}>J'ai déjà un compte</button>
           </div>
-          <h1 className="display-xl">
-            Ton anglais
-            <br />
-            va <span className="hl">décoller.</span>
-          </h1>
-          <p style={{ fontSize: '1.05rem' }}>
-            Des leçons courtes, des exercices qui t'expliquent pourquoi tu t'es trompé, et un cap : le B2 pour ton VIE.
-          </p>
-          <div className="push" />
-          <button className="btn signature wide" onClick={() => setStep(1)}>
-            Découvrir Takeoff <Icon name="arrow-right" size={20} />
-          </button>
-          <button className="link-btn" style={{ color: 'var(--on-dark)' }} onClick={() => setStep('auth')}>
-            J'ai déjà un compte · Se connecter
-          </button>
         </div>
       </div>
     );

@@ -1,5 +1,6 @@
 import { correctAnswerText, questionText } from '../components/ExerciseView';
 import { AskButton, exerciseContext } from '../components/Teacher';
+import { Bagou } from '../components/Bagou';
 import { Icon } from '../components/Icon';
 import { Confetti, CountUp } from '../components/Celebrations';
 import { Rich } from '../components/Rich';
@@ -45,16 +46,14 @@ export function Results({
   return (
     <div className="page results">
       {passed && <Confetti />}
-      <div className={`trophy ${win ? '' : 'soft'}`}>
-        <Icon name={win ? 'trophy' : 'target'} size={64} />
-      </div>
+      <Bagou size={150} className="mid" mood={win ? 'fier' : 'froisse'} />
       <h1>{heading ?? (hideScoreVerdict ? title : passed ? 'Unité réussie !' : 'Encore un effort !')}</h1>
       <p className="lead" style={{ maxWidth: 340 }}>
         {lead ?? (hideScoreVerdict
           ? 'Les cartes bien répondues reviendront plus tard. Les autres, très vite.'
           : passed
             ? passMessage
-            : `Il faut 80 % pour valider « ${title} ». Relis la règle et retente : tes erreurs sont aussi dans Réviser.`)}
+            : `Il faut 80 % pour valider « ${title} ». Relis la règle et retente : tes erreurs t’attendent dans Repasser.`)}
       </p>
       <p className="score-big">
         <CountUp value={score} />

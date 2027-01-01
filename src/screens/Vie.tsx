@@ -25,7 +25,7 @@ export function Vie({ nav }: { nav: Nav }) {
   return (
     <div className="page">
       <div className="lesson-top">
-        <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Retour">
+        <button className="icon-btn" onClick={() => nav({ name: 'explorer' })} aria-label="Retour">
           <Icon name="arrow-left" size={20} />
         </button>
         <span className="tag outline">
@@ -34,7 +34,7 @@ export function Vie({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Parcours VIE<span className="hl">.</span>
+          Parcours VIE
         </h1>
         <p className="lead">Tout pour décrocher ton VIE en marketing : les mots du métier, ton pitch, les entretiens, les e-mails et LinkedIn.</p>
       </div>
@@ -118,7 +118,7 @@ export function Vie({ nav }: { nav: Nav }) {
       <div className="units">
         {SCENARIOS.filter((s) => s.vie).map((s) => (
           <button key={s.id} className="unit-card" onClick={() => nav({ name: 'chat', id: s.id })}>
-            <span className="unit-badge" style={{ background: 'var(--lime)', color: 'var(--on-color)', border: 0 }}>
+            <span className="unit-badge" style={{ background: 'var(--mint)', color: 'var(--on-color)', border: 0 }}>
               <Icon name="chat" size={22} />
             </span>
             <span className="unit-text">
@@ -142,7 +142,7 @@ export function Vie({ nav }: { nav: Nav }) {
           const best = state.writing?.[t.id]?.best;
           return (
             <button key={t.id} className="unit-card" onClick={() => nav({ name: 'write', id: t.id })}>
-              <span className="unit-badge" style={{ background: t.kind === 'email' ? 'var(--amber)' : 'var(--blue)', color: t.kind === 'email' ? 'var(--on-color)' : '#fff', border: 0 }}>
+              <span className="unit-badge" style={{ background: t.kind === 'email' ? 'var(--sun)' : 'var(--blue)', color: t.kind === 'email' ? 'var(--on-color)' : '#fff', border: 0 }}>
                 <Icon name={t.kind === 'email' ? 'mail' : 'profile'} size={22} />
               </span>
               <span className="unit-text">

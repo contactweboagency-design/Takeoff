@@ -54,4 +54,3 @@ export function coerceProfile(raw: unknown): UserProfile | undefined {
 
 export const profileOf = (s: ProgressState): UserProfile => s.profile ?? DEFAULT_PROFILE;
 export const initialOf = (name: string) => [...name.trim()][0]?.toLocaleUpperCase('fr') ?? '';
-export const greeting = (name: string) => (name ? `Salut ${name}, on décolle ?` : 'Salut, on décolle ?');

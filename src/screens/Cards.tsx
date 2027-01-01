@@ -25,7 +25,7 @@ export function Cards({ nav }: { nav: Nav }) {
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <h1>
-          Cartes mémoire<span className="hl">.</span>
+          Cartes mémoire
         </h1>
         <p className="lead">Tu vois le mot en français, tu cherches l'anglais dans ta tête, puis tu retournes la carte. Takeoff te la remontre juste avant que tu l'oublies : demain, dans 3 jours, dans une semaine…</p>
       </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clampCrop, coverSize } from '../src/engine/photo';
-import { coerceProfile, DEFAULT_PROFILE, greeting, initialOf, PHOTO_MAX_CHARS, type UserProfile } from '../src/engine/profile';
+import { coerceProfile, DEFAULT_PROFILE, initialOf, PHOTO_MAX_CHARS, type UserProfile } from '../src/engine/profile';
 import { coerceState, emptyState, mergeStates } from '../src/engine/state';
 
 const photo = 'data:image/jpeg;base64,AAAA';
@@ -27,8 +27,6 @@ describe('profil', () => {
   });
 
   it('accueil et initiale', () => {
-    expect(greeting('Luc')).toBe('Salut Luc, on décolle ?');
-    expect(greeting('')).toBe('Salut, on décolle ?');
     expect(initialOf(' élise')).toBe('É');
     expect(initialOf('')).toBe('');
   });

@@ -4,7 +4,7 @@
 .goals { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .goals li { display: flex; flex-direction: column; gap: 6px; }
 .goals .bar { flex: none; }
-.bar-fill.full { background: var(--lime); }
+.bar-fill.full { background: var(--mint); }
 .goal-value { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stepper { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; }
 .stepper button { width: 40px; height: 40px; padding: 0; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); font-size: 1.2rem; font-weight: 700; line-height: 1; }
@@ -20,10 +20,10 @@
 .heat { display: flex; gap: 3px; }
 .heat-col { flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .heat-day { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--paper-2); }
-.heat-day.l1 { background: color-mix(in oklab, var(--vermillon) 30%, var(--paper-2)); }
-.heat-day.l2 { background: color-mix(in oklab, var(--vermillon) 55%, var(--paper-2)); }
-.heat-day.l3 { background: color-mix(in oklab, var(--vermillon) 78%, var(--paper-2)); }
-.heat-day.l4 { background: var(--vermillon); }
+.heat-day.l1 { background: color-mix(in oklab, var(--blue) 30%, var(--paper-2)); }
+.heat-day.l2 { background: color-mix(in oklab, var(--blue) 55%, var(--paper-2)); }
+.heat-day.l3 { background: color-mix(in oklab, var(--blue) 78%, var(--paper-2)); }
+.heat-day.l4 { background: var(--blue); }
 .heat-day.future { background: none; }
 .heat-day.on { outline: 2px solid var(--ink); outline-offset: 1px; }
 .heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
@@ -34,18 +34,16 @@
 .kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .kinds li { display: grid; grid-template-columns: 20px 104px 1fr 28px; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; }
 .kinds strong { text-align: right; font-variant-numeric: tabular-nums; }
-.kind-track > span { display: block; height: 14px; min-width: 4px; border-radius: 0 5px 5px 0; background: var(--ink); }
+.kind-track > span { display: block; height: 14px; min-width: 4px; border-radius: 0 5px 5px 0; background: var(--blue); }
 .badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.badges li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 16px 10px; border: 1.5px solid var(--line); border-radius: 22px; background: var(--card); }
-.badges li.won { border: 2px solid var(--edge); }
+.badges li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 16px 10px; border-radius: 22px; background: var(--card); }
 .badges strong { font-family: var(--display); font-size: 1.05rem; line-height: 1.15; }
 .medal { width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; background: var(--paper-2); color: var(--ink-soft); }
 .badges li:not(.won) .medal .icon { filter: grayscale(1); opacity: 0.55; }
-.badges li.won .medal { background: var(--lime); color: var(--on-color); border: 2px solid var(--edge); }
+.badges li.won .medal { background: var(--sun); color: var(--on-color); }
 .pips { display: flex; gap: 4px; }
 .pips span { width: 14px; height: 6px; border-radius: 999px; background: var(--line); }
-.pips span.on { background: var(--vermillon); }
-button.pill-stat { cursor: pointer; color: inherit; }
+.pips span.on { background: var(--berry); }
 
 /* ---------- Hors ligne ---------- */
 .offline-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; background: var(--night); color: var(--on-dark); font-size: 0.875rem; }
@@ -56,8 +54,8 @@ button.pill-stat { cursor: pointer; color: inherit; }
 
 /* ---------- Félicitations ---------- */
 .toast-zone { position: fixed; z-index: 50; top: calc(env(safe-area-inset-top) + 12px); left: 0; right: 0; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
-.toast { position: relative; z-index: 50; pointer-events: auto; width: min(420px, 100%); display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; border: 2px solid var(--edge); border-radius: 22px; background: var(--card); box-shadow: var(--shadow-sm); animation: toast-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
-.toast .tile { width: 48px; height: 48px; flex: none; border-radius: 999px; background: var(--lime); color: var(--on-color); display: grid; place-items: center; }
+.toast { position: relative; z-index: 50; pointer-events: auto; width: min(420px, 100%); display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; border: 0; border-radius: 24px; background: var(--card); box-shadow: 0 10px 30px rgb(15 26 69 / 0.22); animation: toast-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.toast .tile { width: 48px; height: 48px; flex: none; border-radius: 999px; background: var(--sun); color: var(--on-color); display: grid; place-items: center; }
 .toast .grow { display: flex; flex-direction: column; }
 .toast strong { font-family: var(--display); font-size: 1.05rem; }
 .confetti { position: fixed; inset: 0; z-index: 49; overflow: hidden; pointer-events: none; }
@@ -71,7 +69,6 @@ button.pill-stat { cursor: pointer; color: inherit; }
 @keyframes grow-y { from { transform: scaleY(0); } }
 @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); } }
 @keyframes nudge { 40% { transform: scale(1.03); } }
-@keyframes flick { 50% { transform: scale(1.12) rotate(-4deg); } }
 @keyframes flip { from { transform: rotateY(-70deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -83,9 +80,8 @@ button.pill-stat { cursor: pointer; color: inherit; }
   .option.wrong, .blank.wrong, .answer-box.wrong, .order-line.wrong { animation: shake 0.3s; }
   .tab.active .icon { animation: pop 0.3s ease-out; }
   .fb-title .icon { animation: pop 0.35s ease-out; }
-  .pill-stat.lit .icon { animation: flick 1.6s ease-in-out infinite; transform-origin: bottom; }
   .flashcard.flipped { animation: flip 0.25s ease-out; }
-  .space-tile, .unit-card, .card.quick, .chip, .match-item { transition: transform 0.08s, box-shadow 0.08s; }
+  .unit-card, .card.quick, .chip, .match-item { transition: transform 0.08s; }
   .unit-card:active, button.card:active { transform: translateY(2px); }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

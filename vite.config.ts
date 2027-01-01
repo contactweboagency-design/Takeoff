@@ -13,8 +13,8 @@ export default defineConfig({
         short_name: 'Takeoff',
         description: "Apprends la grammaire anglaise avec des explications en français.",
         lang: 'fr',
-        theme_color: '#f4efe6',
-        background_color: '#141210',
+        theme_color: '#e3f5ff',
+        background_color: '#93dafb',
         display: 'standalone',
         start_url: '/',
         icons: [
