@@ -61,7 +61,8 @@ export const hasSlip = (ex: Exercise, a: Answer): boolean =>
 export function correctAnswerText(ex: Exercise): string {
   switch (ex.type) {
     case 'mcq':
-      return fillBlanks(ex.prompt, ex.options[ex.answer]);
+      // « Hers is over there. (le sien, à elle) » : l'indice en français n'est pas lu.
+      return fillBlanks(ex.prompt.includes('___') ? ex.prompt.replace(/\s*\([^)]*\)\s*$/, '') : ex.prompt, ex.options[ex.answer]);
     case 'fill':
       return ex.sentence.replace('___', ex.answers[0]).replace(/\s*\([^)]*\)\s*$/, '');
     case 'translate': {

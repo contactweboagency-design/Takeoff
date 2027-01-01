@@ -2,6 +2,7 @@ import { A1 } from './a1.js';
 import { A2 } from './a2.js';
 import { B1 } from './b1.js';
 import { B2 } from './b2.js';
+import { BEFORE } from './before.js';
 import { A1_PLUS, A2_PLUS, B1_PLUS, B2_PLUS } from './grammar-plus.js';
 import { C1 } from './c1.js';
 import { CHECKPOINTS } from './checkpoints.js';
@@ -13,9 +14,11 @@ import { READING_UNITS } from './reading.js';
 import type { Exercise, Unit } from './types';
 
 /** Parcours de grammaire, dans l'ordre (les unités V2 viennent en fin de niveau). */
-export const UNITS: Unit[] = [...A1, ...A1_PLUS, ...A2, ...A2_PLUS, ...B1, ...B1_PLUS, ...B1_NEXT, ...B2, ...B2_PLUS, ...B2_NEXT, ...C1].map((u) =>
-  EXTRA[u.id] ? { ...u, more: EXTRA[u.id].map((d, i) => ({ ...d, id: `${u.id}#x${i + 1}` }) as Exercise) } : u
-);
+export const UNITS: Unit[] = [...A1, ...A1_PLUS, ...A2, ...A2_PLUS, ...B1, ...B1_PLUS, ...B1_NEXT, ...B2, ...B2_PLUS, ...B2_NEXT, ...C1].map((u) => ({
+  ...u,
+  ...(BEFORE[u.id] && { before: BEFORE[u.id] }),
+  ...(EXTRA[u.id] && { more: EXTRA[u.id].map((d, i) => ({ ...d, id: `${u.id}#x${i + 1}` }) as Exercise) })
+}));
 
 /** Parcours VIE (vocabulaire et tournures pro). Toujours ouvert, hors progression de grammaire. */
 export { VIE_UNITS };

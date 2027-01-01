@@ -1,4 +1,5 @@
 import { fill, mcq, ord, tr, unit } from './build.js';
+import { PRONOUN_TABLE } from './pronouns.js';
 
 export const A1 = [
   unit({
@@ -236,6 +237,11 @@ export const A1 = [
     subtitle: 'I / me / my / mine, his / her',
     rule: 'Sujet : I, you, he, she, it, we, they. Complément : me, you, him, her, it, us, them. Possessif : my, your, **his** (à lui), **her** (à elle), its, our, their. Le possessif dépend du **possesseur**, pas de l\'objet.',
     lesson: [
+      {
+        title: 'Le tableau complet',
+        text: "Chaque ligne est une personne, chaque colonne est une place dans la phrase. Chaque case est expliquée dans **Vocabulaire → Pronoms et petits mots**.",
+        table: PRONOUN_TABLE
+      },
       {
         title: 'Sujet ou complément',
         text: "Le **sujet** fait l'action : **I**, you, **he**, **she**, it, **we**, **they**.\nLe **complément** la reçoit : **me**, you, **him**, **her**, it, **us**, **them**.",

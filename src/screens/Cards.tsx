@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { UNIT_BY_ID } from '../content';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -147,6 +148,9 @@ export function DeckSession({ id, nav }: { id: string; nav: Nav }) {
           <button className="btn signature wide" onClick={() => { setQueue(deckSession(deck, getSnapshot().state.flash)); setPos(0); setKnown({}); }}>
             Continuer avec d'autres mots
           </button>
+        )}
+        {deck && UNIT_BY_ID[deck.id] && (
+          <button className="btn wide" onClick={() => nav({ name: 'unit', id: deck.id })}>Ouvrir la leçon</button>
         )}
         <button className="btn wide" onClick={back}>Retour aux cartes</button>
       </div>

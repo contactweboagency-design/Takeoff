@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { findItem } from '../api/speaking';
-import { ALL_UNITS, EXERCISE_BY_ID, trackOf, UNIT_BY_ID } from '../src/content';
+import { ALL_UNITS, EXERCISE_BY_ID, trackOf, UNIT_BY_ID, UNITS } from '../src/content';
 import { unitWords } from '../src/content/build';
 import { SCENARIO_BY_ID } from '../src/content/conversations';
+import { BEFORE } from '../src/content/before';
 import { LIBRARY_UNITS, TRACKS, trackOfUnit } from '../src/content/library';
 import { PRON_SETS, SOUNDS } from '../src/content/pronunciation';
 import { READINGS } from '../src/content/reading';
 import { SPEAKING_SET_BY_ID } from '../src/content/speaking';
 import { isAccepted } from '../src/engine/check';
-import { ALL_CARDS, dailyExercises, dailyStreak, deckSession, DECKS, dueFlashIds, seeded, DAILY_SIZE } from '../src/engine/decks';
+import { ALL_CARDS, dailyExercises, dailyStreak, deckSession, DECK_BY_ID, DECKS, dueFlashIds, seeded, DAILY_SIZE } from '../src/engine/decks';
 import { addDays } from '../src/engine/date';
 import { reviewFlash } from '../src/engine/srs';
 import { coerceState, emptyState, mergeStates } from '../src/engine/state';
 import { tokenize } from '../src/screens/Reader';
 
 describe('bibliothèque', () => {
-  it('a 10 parcours, toutes les unités rangées et ouvertes à la révision', () => {
-    expect(TRACKS).toHaveLength(10);
+  it('a 11 parcours, toutes les unités rangées et ouvertes à la révision', () => {
+    expect(TRACKS).toHaveLength(11);
     for (const u of LIBRARY_UNITS) {
       expect(u.module).toBe('library');
       expect(ALL_UNITS).toContain(u);
@@ -170,5 +171,24 @@ describe('défi du jour', () => {
 
   it('le hasard est reproductible', () => {
     expect(seeded('a')()).toBe(seeded('a')());
+  });
+});
+
+describe('pronoms et mots avant la grammaire', () => {
+  it('les pronoms sont le premier parcours', () => {
+    expect(TRACKS[0].id).toBe('pronouns');
+  });
+
+  it('chaque leçon de grammaire A1 et A2 a ses mots, sans doublon', () => {
+    for (const u of UNITS.filter((x) => x.level === 'A1' || x.level === 'A2')) {
+      expect(u.before?.length, u.id).toBeGreaterThanOrEqual(8);
+      expect(new Set(u.before!.map((w) => w.en)).size, u.id).toBe(u.before!.length);
+      expect(DECK_BY_ID[u.id]?.cards.length, u.id).toBe(u.before!.length);
+    }
+    for (const id of Object.keys(BEFORE)) expect(UNIT_BY_ID[id], id).toBeDefined();
+  });
+
+  it('les phrases à trous n’ont pas de parenthèses imbriquées', () => {
+    for (const e of LIBRARY_UNITS.flatMap((u) => u.exercises)) if (e.type === 'fill') expect(e.sentence, e.id).not.toMatch(/\([^)]*\(/);
   });
 });

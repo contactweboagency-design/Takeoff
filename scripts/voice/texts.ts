@@ -55,6 +55,7 @@ export function allClips(): Clip[] {
     s.examples?.forEach((e) => say(e.en, 'leçons'));
     s.words?.forEach((w) => word(w, 'mots'));
   }
+  for (const u of ALL_UNITS) u.before?.forEach((w) => word(w, 'mots'));
   DICTATIONS.forEach((d) => d.items.forEach((i) => say(i.en, 'écoute')));
   Object.values(DIALOGUE_BY_ID).forEach((d) => lines(d.lines, 'dialogues', d.accents));
   PODCASTS.forEach((p) => {

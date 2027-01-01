@@ -1,6 +1,7 @@
 import { BASIC_UNITS } from './basics.js';
 import { CULTURE_UNITS, SITUATION_UNITS } from './life.js';
 import { IDIOM_UNITS, OFFICE_UNITS, PHRASAL_UNITS, SURVIVAL_UNITS } from './phrases.js';
+import { PRONOUN_UNITS } from './pronouns.js';
 import type { Unit } from './types';
 import { FALSE_FRIEND_UNITS, LINKING_UNITS, THEME_UNITS } from './vocab.js';
 
@@ -18,6 +19,7 @@ export interface Track {
 }
 
 export const TRACKS: Track[] = [
+  { id: 'pronouns', group: 'vocab', title: 'Pronoms et petits mots', subtitle: 'They, them, their, his, her, who, some… à voir avant la grammaire', icon: 'puzzle', color: 'var(--blue)', units: PRONOUN_UNITS },
   { id: 'basics', group: 'vocab', title: 'Mots de base', subtitle: 'Chiffres, jours, heure, famille, nourriture, maison, météo', icon: 'star', color: 'var(--vermillon)', units: BASIC_UNITS },
   { id: 'themes', group: 'vocab', title: 'Mots par thème', subtitle: 'Travail, voyage, logement, banque, santé, sorties', icon: 'book', color: 'var(--lime)', units: THEME_UNITS },
   { id: 'false-friends', group: 'vocab', title: 'Faux amis', subtitle: 'Actually, eventually, library, sensible…', icon: 'warning', color: 'var(--amber)', units: FALSE_FRIEND_UNITS },

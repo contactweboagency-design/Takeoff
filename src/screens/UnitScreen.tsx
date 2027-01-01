@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { trackOf, UNIT_BY_ID } from '../content';
 import { trackOfUnit } from '../content/library';
+import { FormsTable } from '../components/FormsTable';
 import { WordList } from '../components/WordList';
 import { AskButton } from '../components/Teacher';
 import { Icon } from '../components/Icon';
@@ -115,6 +116,22 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
         </div>
       )}
 
+      {unit.before && (
+        <details className="card before" open={!progress}>
+          <summary>
+            <Icon name="book" size={24} />
+            <span className="grow">
+              <strong>Les mots à connaître d'abord</strong>
+              <span className="muted small">{unit.before.length} mots que tu vas croiser dans cette leçon</span>
+            </span>
+          </summary>
+          <WordList words={unit.before} />
+          <button className="btn wide" onClick={() => nav({ name: 'deck', id: unit.id })}>
+            <Icon name="cards" size={20} /> Les apprendre en cartes mémoire
+          </button>
+        </details>
+      )}
+
       <div className="card raised rule-card">
         <span className="eyebrow">L'essentiel</span>
         <Rich text={unit.rule} className="rule" />
@@ -129,6 +146,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
               <Rich text={sec.text} />
             </p>
           )}
+          {sec.table && <FormsTable {...sec.table} />}
           {sec.words && <WordList words={sec.words} />}
           {sec.examples && (
             <ul className="examples">

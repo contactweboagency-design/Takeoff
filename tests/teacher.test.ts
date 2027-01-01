@@ -211,3 +211,14 @@ describe('route du prof', () => {
     expect((await call({ action: 'mistakes', mistakes: [] }, {})).status).toBe(400);
   });
 });
+
+describe('pronoms avant la grammaire', () => {
+  it('le programme d’un débutant commence par les pronoms, dans l’ordre', () => {
+    const at = new Date('2027-01-04T10:00:00').getTime();
+    const s = { ...emptyState(), placement: { level: 'A1' as const, score: 0, at } } as ProgressState;
+    const keys = (st: ProgressState) => buildDayPlan(st, { minutes: 30, ai: false, dueFlash: 0, now: at }).tasks.map((t) => t.key).filter((k) => k.startsWith('unit:'));
+    expect(keys(s)[0]).toBe('unit:pro-subject');
+    expect(keys(s)).toContain('unit:to-be');
+    expect(keys({ ...s, units: { 'pro-subject': { best: 90, attempts: 1, updatedAt: at } as never } })[0]).toBe('unit:pro-object');
+  });
+});

@@ -42,7 +42,9 @@ Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
 - **Pratique réelle** : prononciation (jeu d'écoute hors ligne + séries orales notées par l'IA), mini-histoires avec mots expliqués au toucher, situations du quotidien (+ jeux de rôle IA resto, médecin, banque), culture pro par pays.
 - **Jeux** : défi du jour (15 questions en 5 min, mêmes questions sur tous les appareils), mots associés contre la montre, anglais du web (posts LinkedIn, pubs, offre VIE, newsletter, article).
 
-- **Mots de base** (`basics.ts`) : 12 unités A1 (nombres, jours, heure, famille, repas, maison…), à faire en premier.
+- **Pronoms et petits mots** (`pronouns.ts`) : 12 leçons (they / them / their, his / her, its / it's, who, some, myself…) à faire avant la grammaire. Le programme du jour les propose en premier tant que les bases ne sont pas acquises.
+- **Les mots à connaître d'abord** (`before.ts`) : 8 ou 9 mots en tête de chaque leçon de grammaire A1 et A2, aussi en cartes mémoire. Une nouvelle unité A1 ou A2 doit avoir sa liste (vérifié par les tests).
+- **Mots de base** (`basics.ts`) : 12 unités A1 (nombres, jours, heure, famille, repas, maison…), à faire ensuite.
 - Le défi du jour ne demande que des choses vues, ou des QCM des toutes premières leçons (`STARTERS` dans `decks.ts`) tant que le test de niveau n'est pas fait.
 
 Contenu : `src/content/basics.ts`, `vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.

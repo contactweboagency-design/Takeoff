@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ALL_UNITS, LEVELS } from '../content';
 import type { Level } from '../content/types';
 import { Icon } from '../components/Icon';
+import { FormsTable } from '../components/FormsTable';
 import { Rich } from '../components/Rich';
 import { isCompleted } from '../engine/stats';
 import { useStore } from '../engine/store';
@@ -53,6 +54,7 @@ export function Memo({ nav }: { nav: Nav }) {
               </div>
               <h3>{u.title}</h3>
               <Rich text={u.rule} className="rule" />
+              {u.lesson.map((l, i) => l.table && <FormsTable key={i} {...l.table} />)}
               <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => nav({ name: 'unit', id: u.id })}>
                 Ouvrir la leçon <Icon name="arrow-right" size={18} />
               </button>

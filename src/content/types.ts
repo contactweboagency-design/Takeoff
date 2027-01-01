@@ -17,6 +17,8 @@ export interface Word {
   exFr?: string;
   /** Remarque en français (piège, registre, prononciation). */
   note?: string;
+  /** Autres réponses justes dans la phrase à trous (everybody pour everyone). */
+  alt?: string[];
 }
 
 export interface LessonSection {
@@ -28,6 +30,8 @@ export interface LessonSection {
   trap?: string;
   /** Liste de mots ou de phrases (affichée en fiches, reprise dans les cartes mémoire). */
   words?: Word[];
+  /** Tableau (formes d'un mot). Première ligne = titres des colonnes. */
+  table?: { head: string[]; rows: string[][] };
 }
 
 interface BaseExercise {
@@ -82,4 +86,6 @@ export interface Unit {
   exercises: Exercise[];
   /** Série 2 « Pour aller plus loin » (grammaire), voir grammar-extra.ts. */
   more?: Exercise[];
+  /** Mots à connaître avant la leçon (grammaire A1 et A2), voir before.ts. */
+  before?: Word[];
 }
