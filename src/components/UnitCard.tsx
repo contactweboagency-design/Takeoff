@@ -35,7 +35,7 @@ export function UnitCard({
     : done
       ? `Réussie · ${best ?? 0} %`
       : next
-        ? `Leçon + ${unit.exercises.length} exercices`
+        ? 'Leçon + exercices'
         : unit.subtitle;
   return (
     <button className={`unit-card ${done ? 'done' : ''} ${next ? 'next' : ''} ${locked ? 'locked' : ''}`} onClick={onClick}>
