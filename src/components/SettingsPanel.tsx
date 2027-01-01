@@ -23,7 +23,7 @@ function OfflineCard({ hasLocalVoice }: { hasLocalVoice: boolean }) {
         <strong>{ready === 'ready' ? 'Prêt pour le mode hors ligne' : ready === 'unsupported' ? 'Pas disponible dans ce navigateur' : 'Téléchargement en cours…'}</strong>
       </div>
       <p className="small muted">Sans réseau, tu gardes les leçons, les révisions, les cartes, l'écoute, les jeux et tes statistiques. Ta progression s'envoie toute seule au retour du réseau.</p>
-      <p className="small muted">Il faut internet pour ce que l'IA corrige : conversations, appels, oral, écriture, CV et questions au prof.</p>
+      <p className="small muted">Il faut internet pour ce que l'IA corrige : conversations, appels, oral, écriture, CV et questions à Bagou.</p>
       {!hasLocalVoice && <p className="small">Cet appareil n'a pas de voix anglaise installée : sans réseau, seules les phrases déjà écoutées ont le son.</p>}
     </section>
   );

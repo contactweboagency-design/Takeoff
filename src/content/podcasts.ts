@@ -137,7 +137,7 @@ export const PODCASTS: Podcast[] = [
     ]
   },
   {
-    id: 'pod-flat', level: 'A1', emoji: '🔑', title: "My new flat", subtitle: "Omar fait visiter son appartement",
+    id: 'pod-new-flat', level: 'A1', emoji: '🔑', title: "My new flat", subtitle: "Omar fait visiter son appartement",
     words: [
       { en: "upstairs", fr: "à l'étage, au-dessus" },
       { en: "noisy", fr: "bruyant" },

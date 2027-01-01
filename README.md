@@ -61,14 +61,14 @@ Onglet **Explorer**, tout est ouvert dès le départ :
 
 Contenu : `src/content/basics.ts`, `vocab.ts`, `phrases.ts`, `life.ts`, `reading.ts`, `pronunciation.ts`, rangés en parcours dans `library.ts`. Les unités de mots utilisent `wordUnit()` (un exercice généré par mot) : ajoute les nouveaux mots **en fin de liste**.
 
-## Mon prof : niveau, programme, carnet, questions
+## Mon programme : niveau, programme, carnet, questions
 
-Page **Mon prof** (Explorer → Mon prof), quatre onglets :
+Page **Mon programme** (Explorer → Mon programme), quatre onglets :
 
 - **Plan** : le programme du jour, calculé sur l'appareil (`src/engine/plan.ts`, aucun appel à l'IA) selon le temps disponible, le niveau par compétence, l'activité des 7 derniers jours, les révisions dues, la date de départ et le pays.
 - **Niveau** : test adaptatif de A1 à C1 (`src/content/level-test.ts`), à refaire tous les 30 jours avec d'autres questions. Grammaire, vocabulaire, lecture et écoute sont des QCM ; écriture et oral sont évalués par l'IA. Banque de questions : des blocs de 3 par niveau, ajoute-les **en fin de liste et par 3**.
 - **Carnet** : les erreurs relevées par l'IA (`recordMistakes(errors, source)`), retravaillées en révision espacée.
-- **Question** : le prof IA. Il s'ouvre aussi depuis les exercices avec `<AskButton context={…} />`.
+- **Bagou** : le prof IA, sous les traits de la mascotte (« Une question ? Demande à Bagou »). Il s'ouvre aussi depuis les exercices avec `<AskButton context={…} />`.
 
 Pour qu'une nouvelle activité coche le programme : `logActivity('type:id')` (voir `kindOfKey`). Côté serveur, tout passe par `/api/practice` (champ `action`), pour rester sous la limite de 12 fonctions de Vercel.
 

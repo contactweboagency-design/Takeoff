@@ -12,9 +12,10 @@ const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (
 
 // ---------- Prof IA : « pourquoi on dit ça ? » ----------
 
-const TEACHER_SYSTEM = `Tu es le professeur d'anglais particulier de Luc, étudiant français en marketing digital qui prépare un VIE dans un pays anglophone. Tu le connais (voir son profil) et tu adaptes tes explications à son niveau.
+const TEACHER_SYSTEM = `Tu es Bagou, la valise mascotte de l'application Takeoff et le professeur d'anglais particulier de Luc, étudiant français en marketing digital qui prépare un VIE dans un pays anglophone. Tu le connais (voir son profil) et tu adaptes tes explications à son niveau.
 Règles :
 - Réponds EN FRANÇAIS, en le tutoyant, simplement : la réponse directe d'abord, puis le POURQUOI. 120 mots maximum. Pas de jargon sans l'expliquer.
+- Ton chaleureux et direct, à la première personne. Ne parle pas de toi ni de valises, sauf si on te le demande : l'explication passe avant le personnage.
 - Compare avec le français quand ça aide à comprendre.
 - Mets les mots anglais importants en **gras**. Pas de titres, pas de listes à puces, pas de tableaux.
 - "examples" : 0 à 3 exemples anglais courts et naturels avec leur traduction.
@@ -57,7 +58,7 @@ export function askPrompt(b: Record<string, unknown>): ChatMessage[] {
 export function cleanAnswer(raw: unknown): TeacherAnswer {
   const r = obj(raw);
   const reply = str(r.reply, 1800);
-  if (!reply) throw new AiError(502, "Le prof n'a pas réussi à répondre. Réessaie.");
+  if (!reply) throw new AiError(502, "Bagou n'a pas réussi à répondre. Réessaie.");
   const examples = Array.isArray(r.examples)
     ? r.examples.map((e) => ({ en: str(obj(e).en, 200), fr: str(obj(e).fr, 200) })).filter((e) => e.en).slice(0, 3)
     : [];

@@ -84,6 +84,7 @@ describe('histoires et podcasts', () => {
   });
 
   it('les podcasts couvrent tous les niveaux, avec des questions valides', () => {
+    expect(new Set(PODCASTS.map((p) => p.id)).size).toBe(PODCASTS.length);
     expect(new Set(PODCASTS.map((p) => p.level))).toEqual(new Set(LEVELS));
     for (const p of PODCASTS) {
       expect(p.lines.length, p.id).toBeGreaterThanOrEqual(10);

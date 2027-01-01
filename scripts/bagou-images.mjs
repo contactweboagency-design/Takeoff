@@ -1,9 +1,9 @@
-// Dessine les images fixes de Bagou (widget, notifications) et les icônes de l'app, à partir de src/art et public/icon.svg.
+// Dessine les images fixes de Bagou (widget, notifications) et les icônes de l'app, à partir de src/art (public/icon.svg compris).
 // Usage : npx esbuild src/art/bagou.ts --bundle --format=esm --outfile=/tmp/bagou.mjs && node scripts/bagou-images.mjs /tmp/bagou.mjs
 // Demande Playwright (non installé par le projet : il ne sert qu'ici).
 // Change le nom des fichiers du widget si tu les redessines : l'iPhone garde les images par nom.
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const { bagouSvg } = await import(process.argv[2]);
@@ -28,7 +28,10 @@ for (const [name, o] of Object.entries(MOODS)) {
   const inner = bagouSvg(o).replace(/<g class="bagou-sway"[\s\S]*?<\/g>/, '');
   await shot(`<svg viewBox="2 4 238 242" style="--bagou-handle:${light ? '#14235A' : '#9FB0F5'}">${inner}</svg>`, 360, `public/widget/bagou-${name}.png`);
 }
-const icon = readFileSync('public/icon.svg', 'utf8');
+// L'icône : Bagou de face sur le ciel, sans étiquette (illisible à cette taille).
+const face = bagouSvg({ mood: 'content' }).replace(/<g class="bagou-sway"[\s\S]*$/, '').replace(/var\(--bagou-handle,(#\w+)\)/g, '$1').replace(/ class="bagou-blink" style="[^"]*"/g, '');
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#93DAFB"/><g id="art"><g transform="translate(-14 4) scale(2.25)">${face}</g></g></svg>\n`;
+writeFileSync('public/icon.svg', icon);
 const full = icon.replace('rx="112"', 'rx="0"');
 await shot(icon, 192, 'public/icon-192.png');
 await shot(icon, 512, 'public/icon-512.png');
