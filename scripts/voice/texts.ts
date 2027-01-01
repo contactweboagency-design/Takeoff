@@ -42,7 +42,10 @@ export function allClips(): Clip[] {
   };
   const word = (w: Word, from: string) => {
     say(w.en, from);
-    if (w.ex) say(`${w.en}. ${w.ex}`, from);
+    if (!w.ex) return;
+    say(`${w.en}. ${w.ex}`, from);
+    // La phrase seule : exercices « écoute » et « répète » des leçons.
+    say(w.ex, from);
   };
   const lines = (ls: SpokenLine[], from: string, accents?: { A: Accent; B: Accent }) => ls.forEach((l) => put(voiceForLine(l, accents?.[l.who]), l.en, from));
   const answers = (xs: Exercise[], from: string) => xs.forEach((x) => {

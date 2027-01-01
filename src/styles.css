@@ -695,3 +695,12 @@ details > summary { cursor: pointer; }
 .before[open] summary::after { content: '–'; }
 .before[open] summary { margin-bottom: 12px; }
 .before .words { margin-bottom: 12px; }
+
+/* ---------- Mots gardés, exercices à écouter et à dire ---------- */
+.word-tools { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.keep { min-width: 38px; height: 38px; border-radius: 999px; border: 0; background: var(--paper-2); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; padding: 0; }
+.keep.wide { padding: 0 14px; align-self: flex-start; margin-top: 6px; font-weight: 600; font-size: 0.9rem; }
+.gloss-pop .keep { background: color-mix(in srgb, var(--on-dark) 16%, transparent); color: var(--on-dark); }
+.listen-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.listen-row .big-listen { flex: 1; }
+.missed { text-decoration: underline; text-decoration-color: var(--vermillon); text-decoration-thickness: 3px; text-underline-offset: 5px; }

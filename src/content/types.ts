@@ -68,7 +68,31 @@ export interface OrderExercise extends BaseExercise {
   answer: string;
 }
 
-export type Exercise = McqExercise | FillExercise | TranslateExercise | OrderExercise;
+/** Écouter une phrase anglaise, puis choisir son sens. */
+export interface HearExercise extends BaseExercise {
+  type: 'hear';
+  en: string;
+  /** Sens en français. */
+  options: string[];
+  answer: number;
+}
+
+/** Écouter une phrase anglaise, puis l'écrire. */
+export interface DictateExercise extends BaseExercise {
+  type: 'dictate';
+  en: string;
+  fr: string;
+  answers: string[];
+}
+
+/** Répéter une phrase à voix haute. Ne compte ni dans la note ni dans les révisions. */
+export interface SayExercise extends BaseExercise {
+  type: 'say';
+  en: string;
+  fr: string;
+}
+
+export type Exercise = McqExercise | FillExercise | TranslateExercise | OrderExercise | HearExercise | DictateExercise | SayExercise;
 export type ExerciseType = Exercise['type'];
 
 /** Modules. « library » : vocabulaire, phrases clés et pratique réelle (rangés en parcours, voir library.ts). */

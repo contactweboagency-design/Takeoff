@@ -1,4 +1,4 @@
-import { correctAnswerText } from '../components/ExerciseView';
+import { correctAnswerText, questionText } from '../components/ExerciseView';
 import { AskButton, exerciseContext } from '../components/Teacher';
 import { Icon } from '../components/Icon';
 import { Confetti, CountUp } from '../components/Celebrations';
@@ -21,7 +21,8 @@ export function Results({
   hideScoreVerdict,
   lead,
   noReview,
-  heading
+  heading,
+  note
 }: {
   result: SessionResult;
   title: string;
@@ -34,6 +35,8 @@ export function Results({
   noReview?: boolean;
   /** Remplace le grand titre. */
   heading?: string;
+  /** Bonne nouvelle sous la note (mots ajoutés aux cartes). */
+  note?: string;
 }) {
   const { state } = useStore();
   const score = Math.round((result.correct / Math.max(1, result.total)) * 100);
@@ -76,6 +79,12 @@ export function Results({
           <span className="stat-lbl">de suite</span>
         </div>
       </div>
+      {note && (
+        <div className="card soft" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: '12px 14px' }}>
+          <Icon name="cards" size={22} />
+          <span className="small" style={{ textAlign: 'left' }}>{note}</span>
+        </div>
+      )}
       {result.mistakes.length > 0 && !noReview && (
         <div className="card error" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: '12px 14px' }}>
           <Icon name="review" size={22} />
@@ -100,7 +109,7 @@ export function Results({
           {result.mistakes.map(({ exercise, given }) => (
             <div key={exercise.id} className="card soft">
               <p className="muted small">
-                {exercise.type === 'mcq' ? exercise.prompt : exercise.type === 'fill' ? exercise.sentence : `« ${exercise.fr} »`}
+                {questionText(exercise)}
               </p>
               <p className="bad">✗ {given || '(pas de réponse)'}</p>
               <p className="good">✓ {correctAnswerText(exercise)}</p>

@@ -171,7 +171,7 @@ export const BADGES: BadgeFamily[] = [
   { id: 'perfect', title: 'Sans faute', icon: 'star', tiers: [1, 5, 20], goal: (n) => `${plural(n, 'leçon', 'leçons')} à 100 %`, value: (s) => Object.values(s.units).filter((u) => u.best >= 100).length },
   { id: 'speak', title: 'Bavard', icon: 'mic', tiers: [1, 10, 30, 75], goal: (n) => `${plural(n, 'séance', 'séances')} à l'oral`, value: (s) => countActivity(s, 'speak') },
   { id: 'fixed', title: 'Erreurs réparées', icon: 'review', tiers: [5, 25, 100], goal: (n) => `${n} erreurs acquises en révision`, value: (s) => [...Object.values(s.srs), ...Object.values(s.mistakes ?? {}).map((m) => m.card)].filter((c) => c.box < 0).length },
-  { id: 'words', title: 'Mémoire', icon: 'cards', tiers: [25, 100, 250, 500], goal: (n) => `${n} mots bien retenus`, value: (s) => Object.values(s.flash ?? {}).filter((c) => c.box < 0 || c.box >= 3).length },
+  { id: 'words', title: 'Mémoire', icon: 'cards', tiers: [25, 100, 250, 500], goal: (n) => `${n} mots bien retenus`, value: (s) => Object.values(s.flash ?? {}).filter((c) => !c.off && (c.box < 0 || c.box >= 3)).length },
   { id: 'daily', title: 'Défi du jour', icon: 'timer', tiers: [1, 7, 30], goal: (n) => plural(n, 'défi du jour', 'défis du jour'), value: (s) => Object.keys(s.daily ?? {}).length },
   { id: 'level', title: 'Niveau', icon: 'trophy', tiers: [1, 2, 3, 4, 5], goal: (n) => `Niveau ${LEVEL_NAME[n]} au test`, value: levelReached },
   {

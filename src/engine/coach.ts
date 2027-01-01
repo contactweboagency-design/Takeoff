@@ -81,6 +81,40 @@ export function exactMatch(transcript: string, expected: string[]): boolean {
   return t.length > 0 && expected.some((e) => normalizeSpeech(e) === t);
 }
 
+/** Petits nombres : la transcription écrit « 10 » pour « ten ». */
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const heardWords = (s: string) =>
+  normalizeSpeech(s)
+    .replace(/'s\b/g, ' is')
+    .replace(/\bcan not\b/g, 'cannot')
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => (/^\d+$/.test(w) ? (NUMBERS[Number(w)] ?? w) : w));
+
+/** Les mots de la phrase attendue, avec ceux qui ont été reconnus dans l'ordre (plus longue suite commune). */
+export function saidWords(transcript: string, expected: string): { text: string; ok: boolean }[] {
+  const shown = expected.split(/\s+/).filter(Boolean);
+  // Un mot affiché peut en valoir deux à l'oreille (I'm = I am).
+  const want = shown.flatMap((text, i) => heardWords(text).map((w) => ({ w, i })));
+  const got = heardWords(transcript);
+  const len = Array.from({ length: want.length + 1 }, () => new Array<number>(got.length + 1).fill(0));
+  for (let a = want.length - 1; a >= 0; a--) for (let b = got.length - 1; b >= 0; b--) len[a][b] = want[a].w === got[b] ? len[a + 1][b + 1] + 1 : Math.max(len[a + 1][b], len[a][b + 1]);
+  const missed = new Set<number>();
+  let b = 0;
+  want.forEach(({ w, i }, a) => {
+    while (b < got.length && got[b] !== w && len[a][b + 1] === len[a][b]) b++;
+    if (b < got.length && got[b] === w) b++;
+    else missed.add(i);
+  });
+  return shown.map((text, i) => ({ text, ok: !missed.has(i) }));
+}
+
+/** Phrase bien répétée : tous les mots, ou tous sauf un dans une phrase d'au moins cinq mots (la transcription se trompe parfois). */
+export function saidWell(transcript: string, expected: string): boolean {
+  const list = saidWords(transcript, expected);
+  return list.filter((w) => !w.ok).length <= (list.length >= 5 ? 1 : 0);
+}
+
 // ---------- Écriture (e-mails, LinkedIn) et pitch ----------
 
 export interface WritingFeedback {

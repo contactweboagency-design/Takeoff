@@ -22,6 +22,8 @@ export interface SrsCard {
   lapses: number;
   correct: number;
   updatedAt: number;
+  /** Mot retiré des cartes mémoire (gardé pour que la synchro ne le fasse pas revenir). */
+  off?: true;
 }
 
 export interface Settings {

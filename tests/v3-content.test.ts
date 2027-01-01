@@ -23,7 +23,7 @@ function checkExercise(e: Exercise) {
     for (const a of e.answers) expect(isAccepted(a, e.answers), e.id).toBe(true);
   } else if (e.type === 'translate') {
     for (const a of e.answers) expect(a, e.id).toBe(a.toLowerCase());
-  } else expect(orderTokens(e.answer).length, e.id).toBeGreaterThan(2);
+  } else if (e.type === 'order') expect(orderTokens(e.answer).length, e.id).toBeGreaterThan(2);
 }
 
 describe('grammaire V3', () => {

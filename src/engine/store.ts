@@ -3,7 +3,7 @@ import { api, ApiError } from './api';
 import { dayKey } from './date';
 import { disablePush } from './reminders';
 import { isOnline, onNetworkChange } from './network';
-import { review, reviewFlash } from './srs';
+import { enrollCards, review, reviewFlash, waitingCard } from './srs';
 import { LEVELS, type Level } from '../content/types';
 import type { Cefr, Skill } from '../content/level-test';
 import type { CoachError } from './coach';
@@ -183,6 +183,22 @@ export function recordFlash(cardId: string, knew: boolean) {
       xp: knew ? { ...s.xp, [today]: (s.xp[today] ?? 0) + 5 } : s.xp,
       answers: { ...s.answers, [today]: { ok: prev.ok + (knew ? 1 : 0), total: prev.total + 1 } }
     };
+  });
+}
+
+/** Leçon terminée : ses mots entrent dans les cartes mémoire. Renvoie le nombre de mots ajoutés. */
+export function enrollWords(cardIds: string[]): number {
+  const { flash, added } = enrollCards(snap.state.flash, cardIds);
+  if (added) update((s) => ({ ...s, flash }));
+  return added;
+}
+
+/** Garde un mot dans les cartes (il revient demain), ou le retire. */
+export function toggleKeep(cardId: string) {
+  update((s) => {
+    const card = s.flash?.[cardId];
+    const next = !card || card.off ? waitingCard(1) : { ...card, box: -1, due: 0, off: true as const, updatedAt: Date.now() };
+    return { ...s, flash: { ...s.flash, [cardId]: next } };
   });
 }
 

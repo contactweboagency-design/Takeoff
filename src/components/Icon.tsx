@@ -14,6 +14,7 @@ const PATHS = {
   "cross": "<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#FF4B23\"/><path stroke=\"#141210\" d=\"m9 9 6 6M15 9l-6 6\"/>",
   "bulb": "<path d=\"M9 17.5h6\"/><path d=\"M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2v1.5h5.2V16c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z\" fill=\"#FFB03A\"/>",
   "warning": "<path d=\"M10.3 4 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z\" fill=\"#FFB03A\"/><path stroke=\"#141210\" d=\"M12 9.5v4\"/><path stroke=\"#141210\" d=\"M12 17h.01\"/>",
+  "bookmark": "<path d=\"M6.5 4h11v16.5L12 16.5l-5.5 4z\"/>",
   "speaker": "<path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\" fill=\"#FF4B23\"/><path d=\"M15.5 9a4 4 0 0 1 0 6\"/><path d=\"M18.5 6.5a7.5 7.5 0 0 1 0 11\"/>",
   "arrow-right": "<path d=\"M4 12h16\"/><path d=\"m14 6 6 6-6 6\"/>",
   "arrow-left": "<path d=\"M20 12H4\"/><path d=\"m10 6-6 6 6 6\"/>",

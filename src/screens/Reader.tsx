@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { READING_BY_ID, READINGS, type Gloss, type Reading } from '../content/reading';
 import { SERIAL_BY_ID } from '../content/serials';
+import { KeepButton } from '../components/KeepButton';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
@@ -156,7 +157,7 @@ export function Reader({ id, nav }: { id: string; nav: Nav }) {
       </div>
       <div className="row">
         <SpeakButton text={r.paragraphs.join(' ')} label="Écouter tout le texte" />
-        <span className="small muted">{words} mots expliqués : touche les mots soulignés.</span>
+        <span className="small muted">{words} mots expliqués : touche les mots soulignés, et garde ceux que tu veux retenir.</span>
       </div>
 
       <article className={`reader ${r.kind === 'web' ? 'web-post' : ''}`}>
@@ -206,6 +207,7 @@ export function Reader({ id, nav }: { id: string; nav: Nav }) {
               <Rich text={gloss.note} />
             </span>
           )}
+          <KeepButton id={`lu:${r.id}@${open}`} label />
         </div>
       )}
 
