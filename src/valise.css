@@ -117,3 +117,6 @@
   .home-bagou:active, .rows button:active, .case-items button:active:not(:disabled) { transform: scale(0.98); }
   .fb-title .bagou, .results > .bagou { animation: pop 0.4s ease-out; }
 }
+
+/* ---------- Demande à Bagou ---------- */
+.ask-btn .bagou { margin: -2px 0; }

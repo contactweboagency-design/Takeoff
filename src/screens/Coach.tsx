@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { EXERCISE_BY_ID } from '../content';
 import { SKILL_LABEL, SKILLS } from '../content/level-test';
 import { correctAnswerText } from '../components/ExerciseView';
+import { Bagou } from '../components/Bagou';
 import { Icon, type IconName } from '../components/Icon';
 import { SkillBars } from '../components/SkillBars';
 import { SpeakButton } from '../components/SpeakButton';
@@ -59,7 +60,7 @@ export const taskRoute = (t: PlanTask) => t.route as Route;
 
 const niceDate = (day: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) => new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', opts);
 
-// ---------- Écran « Mon prof » ----------
+// ---------- Écran « Mon programme » ----------
 
 export function Coach({ tab, nav }: { tab: string; nav: Nav }) {
   const { state } = useStore();
@@ -70,16 +71,16 @@ export function Coach({ tab, nav }: { tab: string; nav: Nav }) {
       <div className="lesson-top">
         <button className="icon-btn" onClick={() => nav({ name: 'explorer' })} aria-label="Retour"><Icon name="arrow-left" size={20} /></button>
       </div>
-      <h1>Mon prof</h1>
+      <h1>Mon programme</h1>
       <Tabs<CoachTab>
-        label="Mon prof"
+        label="Mon programme"
         value={current}
         onChange={(id) => nav({ name: 'coach', id })}
         tabs={[
           { id: 'plan', label: 'Plan' },
           { id: 'level', label: 'Niveau' },
           { id: 'mistakes', label: 'Carnet', count: due || undefined },
-          { id: 'ask', label: 'Question' }
+          { id: 'ask', label: 'Bagou' }
         ]}
       />
       {current === 'plan' && <PlanTab nav={nav} />}
@@ -87,7 +88,13 @@ export function Coach({ tab, nav }: { tab: string; nav: Nav }) {
       {current === 'mistakes' && <MistakesTab nav={nav} />}
       {current === 'ask' && (
         <>
-          <p className="lead">Pose n'importe quelle question sur l'anglais. Le prof connaît ton niveau et tes erreurs.</p>
+          <div className="case-head">
+            <div>
+              <h2>Une question ? Demande à Bagou</h2>
+              <p className="lead">Il connaît ton niveau et tes erreurs.</p>
+            </div>
+            <Bagou size={92} />
+          </div>
           <TeacherChat />
         </>
       )}
@@ -279,7 +286,7 @@ function LevelTab({ nav }: { nav: Nav }) {
 // ---------- Carnet d'erreurs ----------
 
 type Filter = 'all' | 'oral' | 'ecrit' | 'exos';
-const SOURCE_LABEL: Record<MistakeEntry['source'], string> = { oral: 'Oral', conversation: 'Conversation', ecrit: 'Écrit', exercice: 'Exercice', prof: 'Question au prof' };
+const SOURCE_LABEL: Record<MistakeEntry['source'], string> = { oral: 'Oral', conversation: 'Conversation', ecrit: 'Écrit', exercice: 'Exercice', prof: 'Question à Bagou' };
 const isOral = (m: MistakeEntry) => m.source === 'oral' || m.source === 'conversation';
 const PAGE = 8;
 
@@ -348,7 +355,7 @@ function MistakesTab({ nav }: { nav: Nav }) {
             <p className="small">{m.why}</p>
             <div className="spread">
               <span className="small muted">{SOURCE_LABEL[m.source]}{m.count > 1 ? ` · faite ${m.count} fois` : ''} · {status(m.card)}</span>
-              <AskButton label="Prof" context={{ title: `${m.said ? `${m.said} → ` : ''}${m.better}`, text: `Erreur de Luc dans son carnet.\nIl a dit : ${m.said || '(mot oublié)'}\nIl fallait dire : ${m.better}\nExplication déjà affichée : ${m.why}` }} />
+              <AskButton label="Bagou" context={{ title: `${m.said ? `${m.said} → ` : ''}${m.better}`, text: `Erreur de Luc dans son carnet.\nIl a dit : ${m.said || '(mot oublié)'}\nIl fallait dire : ${m.better}\nExplication déjà affichée : ${m.why}` }} />
             </div>
           </li>
         ))}
@@ -356,7 +363,7 @@ function MistakesTab({ nav }: { nav: Nav }) {
           <li key={m.id}>
             <span className="good">{correctAnswerText(m.exercise)}</span>
             <p className="small muted">{m.unit.title}{m.card.lapses > 1 ? ` · ratée ${m.card.lapses} fois` : ''} · {status(m.card)}</p>
-            <AskButton label="Prof" context={exerciseContext(m.exercise, '', false)} />
+            <AskButton label="Bagou" context={exerciseContext(m.exercise, '', false)} />
           </li>
         ))}
       </ul>

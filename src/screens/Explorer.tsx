@@ -43,7 +43,7 @@ export function Explorer({ nav }: { nav: Nav }) {
         { label: 'Défi du jour', icon: 'timer', route: { name: 'daily' }, hint: today ? `Fait, ${today.score}/${today.total}` : '5 min' },
         { label: 'Lire et écouter', icon: 'headphones', route: { name: 'space', id: 'read' } },
         { label: 'Jeux et défis', icon: 'game', route: { name: 'space', id: 'games' } },
-        { label: 'Mon prof', icon: 'target', route: { name: 'coach', id: 'plan' }, hint: book ? `${book} faute${book > 1 ? 's' : ''} à revoir` : 'Programme du jour' }
+        { label: 'Mon programme', icon: 'target', route: { name: 'coach', id: 'plan' }, hint: book ? `${book} faute${book > 1 ? 's' : ''} à revoir` : 'Plan' }
       ]
     },
     {

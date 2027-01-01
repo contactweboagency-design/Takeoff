@@ -7,6 +7,7 @@ import type { TeacherAnswer, TeacherProfile, Turn } from '../engine/coach';
 import { countryLabel } from '../engine/plan';
 import type { ProgressState } from '../engine/state';
 import { getSnapshot, recordMistakes, useStore } from '../engine/store';
+import { Bagou } from './Bagou';
 import { CoachErrors } from './CoachErrors';
 import { correctAnswerText, questionText } from './ExerciseView';
 import { Icon } from './Icon';
@@ -35,10 +36,10 @@ function setCurrent(c: TeacherContext | null) {
 }
 export const openTeacher = (c: TeacherContext) => setCurrent(c);
 
-export function AskButton({ context, label = 'Demander au prof', className = 'ask-btn' }: { context: TeacherContext; label?: string; className?: string }) {
+export function AskButton({ context, label = 'Une question ? Demande à Bagou', className = 'ask-btn' }: { context: TeacherContext; label?: string; className?: string }) {
   return (
     <button type="button" className={className} onClick={() => openTeacher(context)}>
-      <Icon name="chat" size={20} /> {label}
+      <Bagou size={26} /> {label}
     </button>
   );
 }
@@ -86,7 +87,7 @@ const SUGGEST = ['Pourquoi on dit ça ?', "Donne-moi d'autres exemples", 'Quelle
 const SUGGEST_HINT = ['Donne-moi un indice', 'Rappelle-moi la règle'];
 const SUGGEST_FREE = ['Quand utiliser le present perfect ?', 'Comment me présenter au téléphone ?', 'Quelles sont mes erreurs les plus fréquentes ?'];
 
-// La discussion libre (onglet « Prof ») reste affichée tant que l'app est ouverte.
+// La discussion libre (onglet « Bagou ») reste affichée tant que l'app est ouverte.
 let freeChat: Message[] = [];
 
 export function TeacherChat({ context }: { context?: TeacherContext }) {
@@ -106,7 +107,7 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
   if (!auth) {
     return (
       <div className="card error">
-        <strong>Connecte-toi pour parler au prof</strong>
+        <strong>Connecte-toi pour parler à Bagou</strong>
         <p className="small">C'est l'IA qui te répond : il faut un compte (gratuit).</p>
         <button className="btn sm ink" style={{ alignSelf: 'flex-start' }} onClick={() => { setCurrent(null); location.hash = '#/profile'; }}>
           Aller au profil
@@ -163,11 +164,11 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
             </div>
           )
         )}
-        {busy && <div className="bubble ai typing" aria-label="Le prof réfléchit"><span /><span /><span /></div>}
+        {busy && <div className="bubble ai typing" aria-label="Bagou réfléchit"><span /><span /><span /></div>}
         <div ref={endRef} />
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <AiOffline what="demander au prof">Le prof, c'est l'IA. En attendant, toutes les règles sont dans le Mémo (onglet Explorer), sans internet.</AiOffline>
+      <AiOffline what="demander à Bagou">Bagou répond grâce à l'IA. En attendant, toutes les règles sont dans le Mémo (onglet Explorer), sans internet.</AiOffline>
       {messages.length === 0 && !busy && online && (
         <div className="filters">
           {suggestions.map((q) => (
@@ -180,7 +181,7 @@ export function TeacherChat({ context }: { context?: TeacherContext }) {
           className="answer-box teacher-input"
           rows={1}
           placeholder={context ? 'Pose ta question…' : 'Une question sur l’anglais ?'}
-          aria-label="Ta question au prof"
+          aria-label="Ta question à Bagou"
           value={text}
           maxLength={600}
           readOnly={busy}
@@ -239,14 +240,14 @@ export function TeacherSheet() {
         className="sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="Demander au prof"
+        aria-label="Demande à Bagou"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         // Les raccourcis de l'exercice (Entrée, 1 à 4) ne doivent pas réagir pendant qu'on écrit au prof.
         onKeyDown={(e) => e.stopPropagation()}
       >
         <div className="spread">
-          <h2>Ton prof</h2>
+          <div className="row"><Bagou size={56} mood="attend" /><h2>Demande à Bagou</h2></div>
           <button className="icon-btn bare" onClick={() => setCurrent(null)} aria-label="Fermer">
             <Icon name="close" size={24} />
           </button>
