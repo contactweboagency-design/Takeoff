@@ -11,6 +11,7 @@ import { B1_NEXT, B2_NEXT } from './grammar-next.js';
 import { VIE_UNITS } from './vie.js';
 import { LIBRARY_UNITS, trackOfUnit } from './library.js';
 import { READING_UNITS } from './reading.js';
+import { soundBank } from './sound.js';
 import type { Exercise, Unit } from './types';
 
 /** Parcours de grammaire, dans l'ordre (les unités V2 viennent en fin de niveau). */
@@ -33,6 +34,8 @@ export const UNIT_BY_ID: Record<string, Unit> = Object.fromEntries(EVERY_UNIT.ma
 
 export const EXERCISE_BY_ID: Record<string, { exercise: Exercise; unit: Unit }> = Object.fromEntries([
   ...EVERY_UNIT.flatMap((u) => [...u.exercises, ...(u.more ?? [])].map((e) => [e.id, { exercise: e, unit: u }])),
+  // Les phrases à écouter, fabriquées à partir des leçons.
+  ...ALL_UNITS.flatMap((u) => soundBank(u).map((e) => [e.id, { exercise: e, unit: u }])),
   // Les questions des bilans se révisent aussi, rattachées à leur leçon.
   ...Object.values(CHECKPOINTS).flatMap((qs) => qs.map((c) => [c.exercise.id, { exercise: c.exercise, unit: UNIT_BY_ID[c.unitId] }]))
 ]);

@@ -8,7 +8,7 @@ import { countryLabel } from '../engine/plan';
 import type { ProgressState } from '../engine/state';
 import { getSnapshot, recordMistakes, useStore } from '../engine/store';
 import { CoachErrors } from './CoachErrors';
-import { correctAnswerText } from './ExerciseView';
+import { correctAnswerText, questionText } from './ExerciseView';
 import { Icon } from './Icon';
 import { AiOffline } from './Offline';
 import { useOnline } from '../engine/network';
@@ -44,7 +44,7 @@ export function AskButton({ context, label = 'Demander au prof', className = 'as
 }
 
 const question = (ex: Exercise) =>
-  ex.type === 'mcq' ? `${ex.prompt}\nOptions : ${ex.options.join(' / ')}` : ex.type === 'fill' ? `Compléter : ${ex.sentence}` : `Traduire en anglais : « ${ex.fr} »`;
+  ex.type === 'hear' ? `Comprendre à l'oreille : ${ex.en}\nOptions : ${ex.options.join(' / ')}` : ex.type === 'dictate' ? `Écrire la phrase entendue : ${ex.en}` : ex.type === 'say' ? `Répéter à voix haute : ${ex.en}` : ex.type === 'mcq' ? `${ex.prompt}\nOptions : ${ex.options.join(' / ')}` : ex.type === 'fill' ? `Compléter : ${ex.sentence}` : `Traduire en anglais : « ${ex.fr} »`;
 
 export function exerciseContext(ex: Exercise, given: string, correct: boolean): TeacherContext {
   const answer = correctAnswerText(ex);
@@ -55,7 +55,7 @@ export function exerciseContext(ex: Exercise, given: string, correct: boolean): 
 }
 
 export const exerciseHint = (ex: Exercise): TeacherContext => ({
-  title: ex.type === 'mcq' ? ex.prompt : ex.type === 'fill' ? ex.sentence : `« ${ex.fr} »`,
+  title: questionText(ex),
   text: `Exercice en cours : ${question(ex)}`,
   hint: true
 });

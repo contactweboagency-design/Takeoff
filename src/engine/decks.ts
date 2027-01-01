@@ -1,7 +1,10 @@
 import { EXERCISE_BY_ID, UNITS, UNIT_BY_ID } from '../content';
 import { unitWords } from '../content/build';
+import { PODCASTS } from '../content/podcasts';
+import { READINGS } from '../content/reading';
 import { LIBRARY_UNITS, trackOfUnit } from '../content/library';
 import { LEVELS, type Exercise, type Unit, type Word } from '../content/types';
+import { isNewCard } from './srs';
 import type { ProgressState, SrsCard } from './state';
 
 /** Un paquet de cartes mémoire = les mots d'une unité de la bibliothèque, ou ceux à connaître avant une leçon de grammaire. */
@@ -26,7 +29,36 @@ export const DECKS: Deck[] = [
 
 export const DECK_BY_ID: Record<string, Deck> = Object.fromEntries(DECKS.map((d) => [d.id, d]));
 export const ALL_CARDS = DECKS.flatMap((d) => d.cards);
-const CARD_BY_ID = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
+
+/** La phrase du texte où le mot apparaît : on retient mieux un mot avec son contexte. */
+function sentenceWith(paragraphs: string[], word: string): string | undefined {
+  const re = new RegExp(`(?<![\\p{L}'’])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]")}(?![\\p{L}'’])`, 'iu');
+  return paragraphs
+    .flatMap((p) => p.split(/\n+|(?<=[.!?…]["”’]?)\s+/))
+    .map((s) => s.trim())
+    .find((s) => re.test(s) && s.length <= 160);
+}
+
+/** Mots qu'on peut garder en lisant ou en écoutant. Ils n'entrent dans les cartes que si Luc les garde. */
+const KEEPABLE: Deck['cards'] = [
+  ...READINGS.flatMap((r) =>
+    Object.entries(r.glossary).map(([en, g]) => {
+      const ex = sentenceWith(r.paragraphs, en);
+      return { id: `lu:${r.id}@${en}`, word: { en, fr: g.fr, ...(g.note ? { note: g.note } : {}), ...(ex && ex.toLowerCase() !== en.toLowerCase() ? { ex } : {}) } };
+    })
+  ),
+  ...PODCASTS.flatMap((p) => p.words.map((word, i) => ({ id: `pod:${p.id}@${i}`, word })))
+];
+const CARD_BY_ID = Object.fromEntries([...ALL_CARDS, ...KEEPABLE].map((c) => [c.id, c]));
+
+export const KEPT = 'kept';
+/** Le paquet des mots gardés dans les histoires et les podcasts. */
+export const keptDeck = (flash: Record<string, SrsCard> | undefined): Deck => ({
+  id: KEPT,
+  title: 'Mes mots gardés',
+  group: '',
+  cards: KEEPABLE.filter((c) => flash?.[c.id] && !flash[c.id].off)
+});
 
 export const cardById = (id: string) => CARD_BY_ID[id];
 
@@ -36,7 +68,7 @@ export function deckStats(deck: Deck, flash: Record<string, SrsCard> | undefined
   let learned = 0;
   for (const c of deck.cards) {
     const card = flash?.[c.id];
-    if (!card) fresh++;
+    if (!card || isNewCard(card)) fresh++;
     else if (card.box < 0 || card.box >= 3) learned++;
     if (card && card.box >= 0 && card.due <= now) due++;
   }
@@ -51,10 +83,16 @@ export function dueFlashIds(flash: Record<string, SrsCard> | undefined, now = Da
     .map(([id]) => id);
 }
 
-/** La séance d'un paquet : d'abord les cartes dues, puis jusqu'à `newMax` nouvelles cartes. */
+/** Au plus 20 cartes par séance de révision : mieux vaut deux petites séances qu'une longue. */
+export const DUE_MAX = 20;
+
+/** La séance d'un paquet : d'abord les cartes dues, puis jusqu'à `newMax` nouvelles cartes (même celles prévues pour demain). */
 export function deckSession(deck: Deck | null, flash: Record<string, SrsCard> | undefined, newMax = 8, now = Date.now()): string[] {
-  const due = dueFlashIds(flash, now).filter((id) => !deck || id.startsWith(`${deck.id}@`));
-  const fresh = deck ? deck.cards.filter((c) => !flash?.[c.id]).slice(0, newMax).map((c) => c.id) : [];
+  const all = dueFlashIds(flash, now);
+  if (!deck) return all.slice(0, DUE_MAX);
+  const mine = new Set(deck.cards.map((c) => c.id));
+  const due = all.filter((id) => mine.has(id));
+  const fresh = deck.cards.filter((c) => isNewCard(flash?.[c.id]) && !due.includes(c.id)).slice(0, newMax).map((c) => c.id);
   return [...due, ...fresh];
 }
 
@@ -102,7 +140,7 @@ export function dailyExercises(state: ProgressState, day: string): Exercise[] {
   const errors = Object.keys(state.srs)
     .filter((id) => state.srs[id].box >= 0)
     .map((id) => EXERCISE_BY_ID[id]?.exercise)
-    .filter((e): e is Exercise => !!e && !e.id.startsWith('ai:'));
+    .filter((e): e is Exercise => !!e && !e.id.startsWith('ai:') && e.type !== 'hear' && e.type !== 'dictate');
   const level = state.placement?.level;
   const order: string[] = LEVELS;
   const fill = level

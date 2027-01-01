@@ -149,7 +149,7 @@ export function PodcastScreen({ id, nav }: { id: string; nav: Nav }) {
 
       <section className="stack">
         <h3 className="section-title">Trois mots à repérer</h3>
-        <WordList words={p.words} />
+        <WordList words={p.words} cardId={(i) => `pod:${p.id}@${i}`} />
       </section>
 
       <section className="stack">

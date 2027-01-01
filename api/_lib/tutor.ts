@@ -151,6 +151,11 @@ function describeExercise(e: Exercise): string {
       return `« ${e.fr} » → ${e.answers[0]}`;
     case 'order':
       return `« ${e.fr} » → ${e.answer}`;
+    case 'hear':
+      return `À l'écoute : ${e.en} → ${e.options[e.answer]}`;
+    case 'dictate':
+    case 'say':
+      return `À l'oral : ${e.en}`;
   }
 }
 

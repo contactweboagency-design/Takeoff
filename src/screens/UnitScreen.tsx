@@ -1,19 +1,26 @@
 import { useEffect, useState } from 'react';
 import { trackOf, UNIT_BY_ID } from '../content';
+import { unitWords } from '../content/build';
 import { trackOfUnit } from '../content/library';
+import type { Exercise, Unit } from '../content/types';
 import { FormsTable } from '../components/FormsTable';
+import { withSound } from '../content/sound';
 import { WordList } from '../components/WordList';
 import { AskButton } from '../components/Teacher';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
 import { Stars } from '../components/UnitCard';
-import { prepareSpeech } from '../engine/speech';
+import { DECK_BY_ID } from '../engine/decks';
+import { canSpeak, prepareSpeech } from '../engine/speech';
+import { NEW_PER_DAY } from '../engine/srs';
 import { isUnlocked, stars } from '../engine/stats';
-import { recordGame, recordUnitResult, useStore } from '../engine/store';
+import { enrollWords, recordGame, recordUnitResult, useStore } from '../engine/store';
 import type { Nav } from '../App';
 import { Results } from './Results';
 import { Session, type SessionResult } from './Session';
+
+const serie = (u: Unit, sound: boolean): Exercise[] => (sound && canSpeak() ? withSound(u, u.exercises) : u.exercises);
 
 export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; startPractice?: boolean }) {
   const unit = UNIT_BY_ID[id];
@@ -21,6 +28,9 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const [phase, setPhase] = useState<'lesson' | 'practice' | 'results'>(startPractice ? 'practice' : 'lesson');
   const [result, setResult] = useState<SessionResult | null>(null);
   const [run, setRun] = useState(0);
+  // Les exercices de la série en cours, avec les phrases à écouter et à dire (elles changent à chaque fois).
+  const [series, setSeries] = useState<Exercise[]>(() => (unit ? serie(unit, state.settings.tts) : []));
+  const [added, setAdded] = useState(0);
   // Série 2 : les exercices « Pour aller plus loin »
   const [extra, setExtra] = useState(false);
 
@@ -41,6 +51,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
   const extraBest = state.games?.[extraKey]?.best;
   const start = (second: boolean) => {
     setExtra(second);
+    setSeries(second && unit.more ? unit.more : serie(unit, state.settings.tts));
     setRun((r) => r + 1);
     setPhase('practice');
   };
@@ -49,14 +60,17 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
     return (
       <Session
         key={run}
-        exercises={extra && unit.more ? unit.more : unit.exercises}
+        exercises={series}
         mode="unit"
         title={extra ? `${unit.title} · série 2` : unit.title}
         onQuit={() => setPhase('lesson')}
         onFinish={(r) => {
           const score = Math.round((r.correct / r.total) * 100);
           if (extra) recordGame(extraKey, score);
-          else recordUnitResult(unit.id, score);
+          else {
+            recordUnitResult(unit.id, score);
+            setAdded(enrollWords(DECK_BY_ID[unit.id]?.cards.map((c) => c.id) ?? []));
+          }
           setResult(r);
           setPhase('results');
         }}
@@ -70,6 +84,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
       <Results
         result={result}
         title={unit.title}
+        note={!extra && added ? `${added} mot${added > 1 ? 's' : ''} de cette leçon ${added > 1 ? 'rejoignent' : 'rejoint'} tes cartes mémoire. ${added > NEW_PER_DAY ? `${NEW_PER_DAY} t’attendent demain, les autres les jours suivants.` : added > 1 ? 'Ils t’attendent demain.' : 'Il t’attend demain.'}` : undefined}
         heading={extra ? (passed ? 'Série 2 réussie !' : 'Encore un effort !') : undefined}
         lead={extra ? (passed ? 'Tu maîtrises vraiment cette règle.' : 'Cette série est plus dure. Relis la leçon et retente.') : undefined}
         passMessage={nextUnit ? (isVie || lib ? `${unit.title} est validé. Passe à « ${nextUnit.title} ».` : `${unit.title} est validé. L'unité ${idx + 2} est ouverte.`) : isVie ? 'Tu as terminé le vocabulaire du parcours VIE !' : lib ? `Tu as terminé « ${lib.title} » !` : 'Tu as terminé tout le parcours de grammaire !'}
@@ -125,7 +140,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
               <span className="muted small">{unit.before.length} mots que tu vas croiser dans cette leçon</span>
             </span>
           </summary>
-          <WordList words={unit.before} />
+          <WordList words={unit.before} cardId={(i) => `${unit.id}@${i}`} />
           <button className="btn wide" onClick={() => nav({ name: 'deck', id: unit.id })}>
             <Icon name="cards" size={20} /> Les apprendre en cartes mémoire
           </button>
@@ -147,7 +162,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
             </p>
           )}
           {sec.table && <FormsTable {...sec.table} />}
-          {sec.words && <WordList words={sec.words} />}
+          {sec.words && <WordList words={sec.words} cardId={(j) => `${unit.id}@${unitWords({ ...unit, lesson: unit.lesson.slice(0, i) }).length + j}`} />}
           {sec.examples && (
             <ul className="examples">
               {sec.examples.map((ex, j) => (
@@ -201,7 +216,7 @@ export function UnitScreen({ id, nav, startPractice }: { id: string; nav: Nav; s
 
       <div className="sticky-cta">
         <button className="btn signature wide" disabled={!unlocked} onClick={() => start(false)}>
-          Commencer · {unit.exercises.length} exercices
+          Commencer · {series.length && !extra ? series.length : unit.exercises.length} exercices
         </button>
       </div>
     </div>

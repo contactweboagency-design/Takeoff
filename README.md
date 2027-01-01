@@ -44,6 +44,8 @@ Page **Explorer** (accueil → Explorer), tout est ouvert dès le départ :
 
 - **Pronoms et petits mots** (`pronouns.ts`) : 12 leçons (they / them / their, his / her, its / it's, who, some, myself…) à faire avant la grammaire. Le programme du jour les propose en premier tant que les bases ne sont pas acquises.
 - **Les mots à connaître d'abord** (`before.ts`) : 8 ou 9 mots en tête de chaque leçon de grammaire A1 et A2, aussi en cartes mémoire. Une nouvelle unité A1 ou A2 doit avoir sa liste (vérifié par les tests).
+- **Mots des leçons dans les cartes** : une leçon terminée ajoute ses mots aux cartes mémoire (10 par jour à partir du lendemain). Dans une leçon, une histoire ou un podcast, **Garder ce mot** en ajoute un à la main (`KEEPABLE` dans `decks.ts`, `off` = mot retiré).
+- **Écouter et dire** (`sound.ts`) : chaque leçon reçoit 2 phrases à comprendre, 1 dictée et 1 phrase à répéter, tirées au hasard de ses exemples et de ses mots. Rien à écrire à la main, mais les nouvelles phrases doivent être enregistrées (`scripts/voice`, vérifié par les tests). La phrase à répéter ne compte pas dans la note et coûte une seule transcription.
 - **Mots de base** (`basics.ts`) : 12 unités A1 (nombres, jours, heure, famille, repas, maison…), à faire ensuite.
 - Le défi du jour ne demande que des choses vues, ou des QCM des toutes premières leçons (`STARTERS` dans `decks.ts`) tant que le test de niveau n'est pas fait.
 

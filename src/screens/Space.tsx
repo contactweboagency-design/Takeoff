@@ -4,6 +4,7 @@ import { READINGS } from '../content/reading';
 import { PODCASTS } from '../content/podcasts';
 import { SERIAL_READINGS, SERIALS } from '../content/serials';
 import { Icon, type IconName } from '../components/Icon';
+import { isNewCard } from '../engine/srs';
 import { ALL_CARDS, dueFlashIds } from '../engine/decks';
 import { dayKey } from '../engine/date';
 import { isCompleted } from '../engine/stats';
@@ -67,7 +68,7 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
       return [
         pronouns,
         basics,
-        { key: 'cards', title: 'Cartes mémoire', subtitle: due ? `${due} à revoir aujourd'hui` : `Je vois le mot, je le retrouve · ${Object.keys(s.flash ?? {}).length}/${ALL_CARDS.length} vus`, icon: 'cards', color: 'var(--amber)', route: { name: 'cards' }, badge: due ? String(due) : undefined },
+        { key: 'cards', title: 'Cartes mémoire', subtitle: due ? `${due} à revoir aujourd'hui` : `Je vois le mot, je le retrouve · ${Object.values(s.flash ?? {}).filter((c) => !isNewCard(c)).length}/${ALL_CARDS.length} vus`, icon: 'cards', color: 'var(--amber)', route: { name: 'cards' }, badge: due ? String(due) : undefined },
         ...rest
       ];
     }

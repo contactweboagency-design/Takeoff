@@ -8,6 +8,8 @@ import {
   ExerciseView,
   hasAnswer,
   hasSlip,
+  isSound,
+  isTyped,
   TYPE_LABEL,
   useMcqOrder,
   useOrderBank,
@@ -66,6 +68,8 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
   const [overridden, setOverridden] = useState(false);
   const [wasFirst, setWasFirst] = useState(false);
   const [lastGiven, setLastGiven] = useState('');
+  // « Je ne peux pas écouter / parler maintenant » : ces exercices sortent de la séance et de la note.
+  const [skipped, setSkipped] = useState<string[]>([]);
 
   // Sans correction en cours de route : la liste des erreurs est remise à la fin.
   const silent = mode === 'placement' || mode === 'exam';
@@ -95,11 +99,13 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
   }, [left === 0]);
 
   const check = () => {
-    if (result !== null || !hasAnswer(answer)) return;
-    const ok = evaluate(ex, answer, bank);
+    if (ex.type !== 'say' && result === null && hasAnswer(answer)) settle(evaluate(ex, answer, bank), userAnswerText(ex, answer, bank));
+  };
+
+  const settle = (ok: boolean, given: string) => {
     const first = firstTry[ex.id] === undefined;
     if (silent) {
-      if (!ok) missed.current.push({ exercise: ex, given: userAnswerText(ex, answer, bank) });
+      if (!ok) missed.current.push({ exercise: ex, given });
       setFirstTry((f) => ({ ...f, [ex.id]: ok }));
       // Pas de correction pendant le test : on passe directement à la suite.
       advance(ok, true);
@@ -107,28 +113,47 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
     }
     setResult(ok);
     setWasFirst(first);
-    setLastGiven(userAnswerText(ex, answer, bank));
+    setLastGiven(given);
     if (first) {
       setPrevCard(getSnapshot().state.srs[ex.id]);
       setOverridden(false);
       setFirstTry((f) => ({ ...f, [ex.id]: ok }));
-      if (mode === 'practice' || mode === 'quiz') recordPractice(ok, ok ? 10 : 0);
+      if (mode === 'practice' || mode === 'quiz' || ex.type === 'say') recordPractice(ok, ok ? 10 : 0);
       else recordAnswer(ex.id, ok);
       if (ok) setXp((x) => x + 10);
       else {
-        setMistakes((m) => [...m, { exercise: ex, given: userAnswerText(ex, answer, bank) }]);
+        setMistakes((m) => [...m, { exercise: ex, given }]);
         // On repose la question à la fin de la séance pour ancrer la correction.
         setQueue((q) => [...q, ex]);
       }
     }
   };
 
+  /** Dire une phrase entraîne, mais ne compte pas dans la note : la transcription n'est pas assez fiable pour ça. */
+  const scored = (out: string[]) => exercises.filter((e) => e.type !== 'say' && !out.includes(e.id));
+
+  const skipSound = () => {
+    const gone = (e: Exercise) => (ex.type === 'say' ? e.type === 'say' : e.type === 'hear' || e.type === 'dictate');
+    const out = [...skipped, ...exercises.filter((e) => gone(e) && firstTry[e.id] === undefined).map((e) => e.id)];
+    const rest = queue.filter((e, i) => i < pos || !gone(e));
+    setSkipped(out);
+    if (rest.length > pos) {
+      setQueue(rest);
+      setAnswer(emptyAnswer(rest[pos]));
+      return;
+    }
+    const list = scored(out);
+    if (!list.length) return onQuit();
+    onFinish({ total: list.length, correct: list.filter((e) => firstTry[e.id]).length, firstTry, mistakes, xp });
+  };
+
   const advance = (lastOk: boolean | null = result, _placement = false) => {
     const nextPos = pos + 1;
     if (nextPos >= queue.length) {
       const ft = silent && lastOk !== null ? { ...firstTry, [ex.id]: lastOk } : firstTry;
-      const correct = exercises.filter((e) => ft[e.id]).length;
-      onFinish({ total: exercises.length, correct, firstTry: ft, mistakes: mode === 'exam' ? missed.current : mistakes, xp });
+      const list = scored(skipped);
+      const correct = list.filter((e) => ft[e.id]).length;
+      onFinish({ total: list.length, correct, firstTry: ft, mistakes: mode === 'exam' ? missed.current : mistakes, xp });
       return;
     }
     setPos(nextPos);
@@ -168,7 +193,7 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
   });
 
   const progress = Math.round((Math.min(pos, queue.length) / queue.length) * 100);
-  const typed = ex.type === 'fill' || ex.type === 'translate';
+  const typed = isTyped(ex);
   const answerText = correctAnswerText(ex);
   const slip = result === true && !overridden && hasSlip(ex, answer);
 
@@ -211,16 +236,28 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
           result={result}
           bank={bank}
           mcqOrder={mcqOrder}
+          onSaid={(heard) => settle(true, heard)}
         />
       </main>
 
       {result === null ? (
         <footer className="session-foot">
-          {ex.type === 'mcq' && <p className="kbd-hint">Astuce : appuie sur 1, 2, 3 ou 4, puis Entrée.</p>}
-          <button className="btn ink wide" disabled={!hasAnswer(answer)} onClick={check}>
-            Valider
-          </button>
-          {!silent && !deadline && <AskButton key={ex.id} label="Un indice ?" context={exerciseHint(ex)} />}
+          {(ex.type === 'mcq' || ex.type === 'hear') && <p className="kbd-hint">Astuce : appuie sur 1, 2, 3 ou 4, puis Entrée.</p>}
+          {ex.type === 'say' ? (
+            <button className="btn wide" onClick={() => settle(true, '')}>
+              Je l'ai dite, continuer
+            </button>
+          ) : (
+            <button className="btn ink wide" disabled={!hasAnswer(answer)} onClick={check}>
+              Valider
+            </button>
+          )}
+          {isSound(ex) && (
+            <button className="link-btn" style={{ alignSelf: 'center' }} onClick={skipSound}>
+              {ex.type === 'say' ? 'Je ne peux pas parler maintenant' : 'Je ne peux pas écouter maintenant'}
+            </button>
+          )}
+          {!silent && !deadline && !isSound(ex) && <AskButton key={ex.id} label="Un indice ?" context={exerciseHint(ex)} />}
           {silent && (
             <button className="btn wide" onClick={() => { missed.current.push({ exercise: ex, given: '' }); setFirstTry((f) => ({ ...f, [ex.id]: false })); advance(false, true); }}>
               Je ne sais pas
@@ -235,9 +272,10 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
                 <p className="fb-title">
                   <Icon name="check" size={30} /> {overridden ? 'OK, on la compte juste.' : slip ? "C'est bon !" : praise}
                 </p>
+                {(ex.type === 'hear' || ex.type === 'dictate') && <p className="small">{ex.type === 'hear' ? answerText : ex.fr}</p>}
                 {slip && <p className="small">Attention à l'orthographe : tu as écrit « {lastGiven} ». Voici la bonne écriture :</p>}
                 <p className="fb-answer">
-                  <span className="grow">{answerText}</span> {!looksFrench(answerText) && <SpeakButton text={answerText} />}
+                  <span className="grow">{ex.type === 'hear' ? ex.en : answerText}</span> {ex.type === 'hear' ? <SpeakButton text={ex.en} /> : !looksFrench(answerText) && <SpeakButton text={answerText} />}
                 </p>
                 <details className="fb-why">
                   <summary>Pourquoi ?</summary>
@@ -254,9 +292,9 @@ export function Session({ exercises, mode, title, onQuit, onFinish, deadline }: 
                 {lastGiven && <p className="small muted">Ta réponse : <s>{lastGiven}</s></p>}
                 <p className="fb-answer">
                   <span className="grow">
-                    Bonne réponse : <b>{answerText}</b>
+                    {ex.type === 'hear' ? 'La phrase : ' : 'Bonne réponse : '}<b>{ex.type === 'hear' ? ex.en : answerText}</b>
                   </span>
-                  {!looksFrench(answerText) && <SpeakButton text={answerText} />}
+                  {(ex.type === 'hear' || !looksFrench(answerText)) && <SpeakButton text={ex.type === 'hear' ? ex.en : answerText} />}
                 </p>
                 <div className="fb-box">
                   <span className="fb-label">
@@ -296,5 +334,8 @@ const TYPE_TAG: Record<Exercise['type'], string> = {
   mcq: 'QCM',
   fill: 'À compléter',
   translate: 'Traduction',
-  order: "Remets dans l'ordre"
+  order: "Remets dans l'ordre",
+  hear: 'Écoute',
+  dictate: 'Dictée',
+  say: 'À voix haute'
 };

@@ -3,7 +3,10 @@ import type { Exercise } from '../content/types';
 import { gradeAnswer, isAccepted, orderTokens, shuffle, shuffledTokens } from '../engine/check';
 import { isKnownWord } from '../engine/lexicon';
 import { Icon } from './Icon';
+import { speak } from '../engine/speech';
+import { ListenButtons } from './ListenButtons';
 import { Rich } from './Rich';
+import { SayExercise } from './SayExercise';
 
 export type Answer =
   | { kind: 'choice'; index: number | null }
@@ -11,7 +14,7 @@ export type Answer =
   | { kind: 'order'; picked: number[] };
 
 export function emptyAnswer(ex: Exercise): Answer {
-  if (ex.type === 'mcq') return { kind: 'choice', index: null };
+  if (ex.type === 'mcq' || ex.type === 'hear') return { kind: 'choice', index: null };
   if (ex.type === 'order') return { kind: 'order', picked: [] };
   return { kind: 'text', text: '' };
 }
@@ -37,7 +40,7 @@ export function mixOptions(options: string[]): number[] {
 /** Ordre d'affichage des options d'un QCM (mélangées une fois). */
 export function useMcqOrder(ex: Exercise): number[] {
   return useMemo(() => {
-    if (ex.type !== 'mcq') return [];
+    if (ex.type !== 'mcq' && ex.type !== 'hear') return [];
     return mixOptions(ex.options);
   }, [ex]);
 }
@@ -45,18 +48,32 @@ export function useMcqOrder(ex: Exercise): number[] {
 export function evaluate(ex: Exercise, a: Answer, bank: string[]): boolean {
   switch (ex.type) {
     case 'mcq':
+    case 'hear':
       return a.kind === 'choice' && a.index === ex.answer;
     case 'fill':
     case 'translate':
+    case 'dictate':
       return a.kind === 'text' && gradeAnswer(a.text, ex.answers, isKnownWord) !== 'wrong';
     case 'order':
       return a.kind === 'order' && isAccepted(a.picked.map((i) => bank[i]).join(' '), [ex.answer]);
+    case 'say':
+      // La phrase a été reconnue (ou Luc dit l'avoir répétée) avant d'arriver ici.
+      return hasAnswer(a);
   }
 }
 
+/** Exercices où la réponse s'écrit au clavier. */
+export const isTyped = (ex: Exercise): ex is Extract<Exercise, { answers: string[] }> => 'answers' in ex;
+/** Exercices avec du son : on peut les passer quand on ne peut pas écouter ou parler. */
+export const isSound = (ex: Exercise) => ex.type === 'hear' || ex.type === 'dictate' || ex.type === 'say';
+
+/** La question, en une ligne (liste des erreurs, prof). */
+export const questionText = (ex: Exercise): string =>
+  ex.type === 'mcq' ? ex.prompt : ex.type === 'fill' ? ex.sentence : ex.type === 'hear' ? `À l'écoute : « ${ex.en} »` : ex.type === 'dictate' ? `Dictée : « ${ex.fr} »` : `« ${ex.fr} »`;
+
 /** Réponse tapée juste, mais avec une faute d'orthographe à signaler. */
 export const hasSlip = (ex: Exercise, a: Answer): boolean =>
-  (ex.type === 'fill' || ex.type === 'translate') && a.kind === 'text' && gradeAnswer(a.text, ex.answers, isKnownWord) === 'spelling';
+  isTyped(ex) && a.kind === 'text' && gradeAnswer(a.text, ex.answers, isKnownWord) === 'spelling';
 
 export function correctAnswerText(ex: Exercise): string {
   switch (ex.type) {
@@ -71,6 +88,11 @@ export function correctAnswerText(ex: Exercise): string {
     }
     case 'order':
       return ex.answer;
+    case 'hear':
+      return ex.options[ex.answer];
+    case 'dictate':
+    case 'say':
+      return ex.en;
   }
 }
 
@@ -110,7 +132,10 @@ export const TYPE_LABEL: Record<Exercise['type'], string> = {
   mcq: 'Choisis la bonne réponse',
   fill: 'Complète la phrase',
   translate: 'Traduis en anglais',
-  order: 'Traduis en remettant les mots dans l\'ordre'
+  order: 'Traduis en remettant les mots dans l\'ordre',
+  hear: 'Écoute, puis choisis le sens',
+  dictate: 'Écoute, puis écris la phrase en anglais',
+  say: 'Écoute, puis répète à voix haute'
 };
 
 interface Props {
@@ -123,18 +148,25 @@ interface Props {
   result: boolean | null;
   bank: string[];
   mcqOrder: number[];
+  /** Exercice « dis-le » : la phrase a été reconnue. */
+  onSaid?: (heard: string) => void;
 }
 
-export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked, result, bank, mcqOrder }: Props) {
+export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked, result, bank, mcqOrder, onSaid }: Props) {
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!locked) inputRef.current?.focus({ preventScroll: true });
   }, [ex, locked]);
 
+  // La phrase se lit toute seule à l'arrivée (un toucher vient de lancer l'exercice).
+  useEffect(() => {
+    if (ex.type === 'hear' || ex.type === 'dictate') speak(ex.en);
+  }, [ex]);
+
   // Raccourcis clavier pour le QCM : 1, 2, 3, 4
   useEffect(() => {
-    if (ex.type !== 'mcq' || locked) return;
+    if ((ex.type !== 'mcq' && ex.type !== 'hear') || locked) return;
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
       if (n >= 1 && n <= mcqOrder.length) onChange({ kind: 'choice', index: mcqOrder[n - 1] });
@@ -150,12 +182,18 @@ export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked,
     }
   };
 
-  if (ex.type === 'mcq') {
+  if (ex.type === 'say') return <SayExercise exercise={ex} locked={locked} onSaid={onSaid ?? (() => {})} />;
+
+  if (ex.type === 'mcq' || ex.type === 'hear') {
     return (
       <div className="ex">
-        <p className="ex-prompt">
-          <Rich text={ex.prompt} />
-        </p>
+        {ex.type === 'hear' ? (
+          <ListenButtons text={ex.en} />
+        ) : (
+          <p className="ex-prompt">
+            <Rich text={ex.prompt} />
+          </p>
+        )}
         <div className="options" role="radiogroup">
           {mcqOrder.map((i, pos) => {
             const selected = answer.kind === 'choice' && answer.index === i;
@@ -217,11 +255,11 @@ export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked,
     );
   }
 
-  if (ex.type === 'translate') {
+  if (ex.type === 'translate' || ex.type === 'dictate') {
     const text = answer.kind === 'text' ? answer.text : '';
     return (
       <div className="ex">
-        <p className="ex-fr">« {ex.fr} »</p>
+        {ex.type === 'dictate' ? <ListenButtons text={ex.en} /> : <p className="ex-fr">« {ex.fr} »</p>}
         <textarea
           ref={inputRef}
           className={`answer-box ${locked ? (result ? 'correct' : 'wrong') : ''}`}
@@ -232,8 +270,8 @@ export function ExerciseView({ exercise: ex, answer, onChange, onSubmit, locked,
           autoCorrect="off"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Écris ta phrase en anglais…"
-          aria-label="Ta traduction"
+          placeholder={ex.type === 'dictate' ? 'Écris ce que tu entends…' : 'Écris ta phrase en anglais…'}
+          aria-label={ex.type === 'dictate' ? 'La phrase entendue' : 'Ta traduction'}
           onChange={(e) => onChange({ kind: 'text', text: e.target.value })}
           onKeyDown={enter}
         />

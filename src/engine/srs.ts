@@ -45,7 +45,7 @@ export function activeCards(srs: Record<string, SrsCard>): string[] {
  * « Je savais » → boîte suivante ; « Pas encore » → boîte 0, à revoir aujourd'hui.
  */
 export function reviewFlash(card: SrsCard | undefined, knew: boolean, now = Date.now()): SrsCard {
-  if (!card) {
+  if (!card || card.off) {
     return knew
       ? { box: 1, due: now + INTERVALS[1] * DAY, lapses: 0, correct: 1, updatedAt: now }
       : { box: 0, due: now, lapses: 1, correct: 0, updatedAt: now };
@@ -54,4 +54,24 @@ export function reviewFlash(card: SrsCard | undefined, knew: boolean, now = Date
   if (card.box < 0 || card.box >= MAX_BOX) return { ...card, box: -1, due: 0, correct: card.correct + 1, updatedAt: now };
   const box = card.box + 1;
   return { ...card, box, due: now + INTERVALS[box] * DAY, correct: card.correct + 1, updatedAt: now };
+}
+
+/** Carte ajoutée (leçon terminée, mot gardé) mais jamais révisée. */
+export const isNewCard = (c: SrsCard | undefined): boolean => !c || !!c.off || (c.lapses === 0 && c.correct === 0);
+
+/** Une carte en attente, à voir à partir du matin, `days` jours plus tard. */
+export function waitingCard(days: number, now = Date.now()): SrsCard {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return { box: 0, due: d.getTime(), lapses: 0, correct: 0, updatedAt: now };
+}
+
+/** Mots nouveaux par jour quand une leçon en apporte beaucoup. */
+export const NEW_PER_DAY = 10;
+
+/** Ajoute les mots d'une leçon aux cartes : les 10 premiers demain, les 10 suivants après-demain… Ce qui existe déjà (ou a été retiré) ne bouge pas. */
+export function enrollCards(flash: Record<string, SrsCard> | undefined, ids: string[], now = Date.now()): { flash: Record<string, SrsCard>; added: number } {
+  const fresh = ids.filter((id) => !flash?.[id]);
+  return { flash: { ...flash, ...Object.fromEntries(fresh.map((id, i) => [id, waitingCard(1 + Math.floor(i / NEW_PER_DAY), now)])) }, added: fresh.length };
 }

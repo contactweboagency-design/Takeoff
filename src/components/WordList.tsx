@@ -1,9 +1,10 @@
 import type { Word } from '../content/types';
 import { Rich } from './Rich';
+import { KeepButton } from './KeepButton';
 import { SpeakButton } from './SpeakButton';
 
-/** Fiches de vocabulaire : image, mot, traduction, exemple, remarque. */
-export function WordList({ words }: { words: Word[] }) {
+/** Fiches de vocabulaire : image, mot, traduction, exemple, remarque. `cardId` : sa carte mémoire, pour pouvoir garder le mot. */
+export function WordList({ words, cardId }: { words: Word[]; cardId?: (i: number) => string }) {
   return (
     <ul className="words">
       {words.map((w, i) => (
@@ -27,7 +28,10 @@ export function WordList({ words }: { words: Word[] }) {
               </span>
             )}
           </span>
-          <SpeakButton text={w.ex ? `${w.en}. ${w.ex}` : w.en} />
+          <span className="word-tools">
+            <SpeakButton text={w.ex ? `${w.en}. ${w.ex}` : w.en} />
+            {cardId && <KeepButton id={cardId(i)} />}
+          </span>
         </li>
       ))}
     </ul>

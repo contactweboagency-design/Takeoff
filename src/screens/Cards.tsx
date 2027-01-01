@@ -3,15 +3,18 @@ import { UNIT_BY_ID } from '../content';
 import { Icon } from '../components/Icon';
 import { Rich } from '../components/Rich';
 import { SpeakButton } from '../components/SpeakButton';
-import { cardById, deckSession, deckStats, DECK_BY_ID, DECKS, dueFlashIds } from '../engine/decks';
+import { cardById, deckSession, deckStats, DECK_BY_ID, DECKS, dueFlashIds, KEPT, keptDeck } from '../engine/decks';
+import { isNewCard } from '../engine/srs';
 import { speak } from '../engine/speech';
-import { getSnapshot, logActivity, recordFlash, useStore } from '../engine/store';
+import { getSnapshot, logActivity, recordFlash, toggleKeep, useStore } from '../engine/store';
 import type { Nav } from '../App';
 
 /** Liste des paquets de cartes mémoire. */
 export function Cards({ nav }: { nav: Nav }) {
   const { state } = useStore();
   const due = dueFlashIds(state.flash).length;
+  const kept = keptDeck(state.flash);
+  const keptStats = deckStats(kept, state.flash);
   const groups = [...new Set(DECKS.map((d) => d.group))];
   return (
     <div className="page">
@@ -34,6 +37,26 @@ export function Cards({ nav }: { nav: Nav }) {
         <button className="btn signature wide" disabled={!due} onClick={() => nav({ name: 'deck', id: 'due' })}>
           Réviser mes cartes
         </button>
+      </section>
+
+      <section className="stack">
+        <div className="level-head">
+          <h3>Mes mots gardés</h3>
+        </div>
+        {kept.cards.length ? (
+          <div className="units">
+            <button className="unit-card" onClick={() => nav({ name: 'deck', id: KEPT })}>
+              <span className="unit-badge" aria-hidden="true"><Icon name="bookmark" size={22} /></span>
+              <span className="unit-text">
+                <strong>{kept.cards.length} mot{kept.cards.length > 1 ? 's' : ''} gardé{kept.cards.length > 1 ? 's' : ''}</strong>
+                <span>{kept.cards.slice(-3).map((c) => c.word.en).join(', ')}</span>
+              </span>
+              {keptStats.due ? <span className="tag">{keptStats.due}</span> : <span className="unit-go"><Icon name="arrow-right" size={18} /></span>}
+            </button>
+          </div>
+        ) : (
+          <p className="muted">Dans une histoire ou un podcast, touche « Garder ce mot » : il arrivera ici.</p>
+        )}
       </section>
 
       {groups.map((g) => (
@@ -68,8 +91,8 @@ export function Cards({ nav }: { nav: Nav }) {
 
 /** Une séance de cartes : dues d'abord, puis nouvelles. « Pas encore » → la carte revient en fin de séance. */
 export function DeckSession({ id, nav }: { id: string; nav: Nav }) {
-  const deck = id === 'due' ? null : DECK_BY_ID[id];
   const { state } = useStore();
+  const deck = id === 'due' ? null : id === KEPT ? keptDeck(state.flash) : DECK_BY_ID[id];
   const initial = useMemo(() => deckSession(deck, getSnapshot().state.flash), [id]);
   const [queue, setQueue] = useState<string[]>(initial);
   const [pos, setPos] = useState(0);
@@ -142,11 +165,16 @@ export function DeckSession({ id, nav }: { id: string; nav: Nav }) {
             <p className="lead">Les cartes que tu savais reviendront plus tard. Les autres reviennent demain.</p>
           </>
         ) : (
-          <p className="lead">{deck ? 'Tu as déjà vu tous les mots de ce paquet et aucune carte n’est à revoir aujourd’hui. Reviens demain !' : 'Aucune carte à revoir aujourd’hui.'}</p>
+          <p className="lead">{id === KEPT && !deck?.cards.length ? 'Tu n’as pas encore de mot gardé. Dans une histoire ou un podcast, touche « Garder ce mot ».' : deck ? 'Tu as déjà vu tous les mots de ce paquet et aucune carte n’est à revoir aujourd’hui. Reviens demain !' : 'Aucune carte à revoir aujourd’hui.'}</p>
         )}
         {deck && deckSession(deck, state.flash).length > 0 && (
           <button className="btn signature wide" onClick={() => { setQueue(deckSession(deck, getSnapshot().state.flash)); setPos(0); setKnown({}); }}>
             Continuer avec d'autres mots
+          </button>
+        )}
+        {!deck && dueFlashIds(state.flash).some((c) => known[c] === undefined) && (
+          <button className="btn signature wide" onClick={() => { setQueue(deckSession(null, Object.fromEntries(Object.entries(getSnapshot().state.flash ?? {}).filter(([c]) => known[c] === undefined)))); setPos(0); setKnown({}); }}>
+            Continuer les révisions
           </button>
         )}
         {deck && UNIT_BY_ID[deck.id] && (
@@ -158,7 +186,7 @@ export function DeckSession({ id, nav }: { id: string; nav: Nav }) {
   }
 
   const w = card.word;
-  const isNew = !state.flash?.[cardId] && known[cardId] === undefined;
+  const isNew = isNewCard(state.flash?.[cardId]) && known[cardId] === undefined;
   return (
     <div className="session">
       <header className="session-top">
@@ -195,7 +223,13 @@ export function DeckSession({ id, nav }: { id: string; nav: Nav }) {
         </button>
         {flipped && (
           <div className="row" style={{ justifyContent: 'center' }}>
-            <SpeakButton text={w.ex ? `${w.en}. ${w.ex}` : w.en} />
+            {/* Les phrases des histoires ne sont pas enregistrées une par une : on lit le mot seul. */}
+            <SpeakButton text={w.ex && !cardId.startsWith('lu:') ? `${w.en}. ${w.ex}` : w.en} />
+            {/^(lu|pod):/.test(cardId) && (
+              <button className="link-btn" onClick={() => { toggleKeep(cardId); setQueue((q) => q.filter((c, i) => i < pos || c !== cardId)); setFlipped(false); }}>
+                Retirer ce mot
+              </button>
+            )}
           </div>
         )}
       </main>
