@@ -37,7 +37,9 @@ export interface PushSubRow {
   hour: number;
   /** Fuseau horaire de l'appareil, ex. Europe/Paris. */
   tz: string;
-  /** Dernier jour (local) où un rappel a été envoyé, AAAA-MM-JJ. */
+  /** Alertes du soir quand la série est en danger (true par défaut). */
+  alerts?: boolean;
+  /** Dernier envoi : jour local et étape, AAAA-MM-JJ#1 à #3 (voir reminders.ts). */
   last_sent: string | null;
 }
 
@@ -67,6 +69,7 @@ function neonDb(url: string): Db {
         last_sent text,
         created_at timestamptz NOT NULL DEFAULT now()
       )`;
+      await sql`ALTER TABLE push_subs ADD COLUMN IF NOT EXISTS alerts boolean NOT NULL DEFAULT true`;
     })().catch((e) => {
       ready = null;
       throw e;
@@ -118,9 +121,9 @@ function neonDb(url: string): Db {
     },
     async savePushSub(p) {
       await init();
-      await sql`INSERT INTO push_subs (endpoint, user_id, sub, hour, tz)
-        VALUES (${p.endpoint}, ${p.user_id}, ${JSON.stringify(p.sub)}::jsonb, ${p.hour}, ${p.tz})
-        ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, sub = EXCLUDED.sub, hour = EXCLUDED.hour, tz = EXCLUDED.tz`;
+      await sql`INSERT INTO push_subs (endpoint, user_id, sub, hour, tz, alerts)
+        VALUES (${p.endpoint}, ${p.user_id}, ${JSON.stringify(p.sub)}::jsonb, ${p.hour}, ${p.tz}, ${p.alerts !== false})
+        ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, sub = EXCLUDED.sub, hour = EXCLUDED.hour, tz = EXCLUDED.tz, alerts = EXCLUDED.alerts`;
     },
     async deletePushSub(endpoint, userId) {
       await init();
@@ -129,7 +132,7 @@ function neonDb(url: string): Db {
     },
     async listPushSubs() {
       await init();
-      return (await sql`SELECT endpoint, user_id, sub, hour, tz, last_sent FROM push_subs`) as PushSubRow[];
+      return (await sql`SELECT endpoint, user_id, sub, hour, tz, alerts, last_sent FROM push_subs`) as PushSubRow[];
     },
     async markPushSent(endpoint, day) {
       await init();

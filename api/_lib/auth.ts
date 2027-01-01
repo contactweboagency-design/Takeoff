@@ -30,6 +30,25 @@ export async function verifyToken(header: string | undefined): Promise<{ userId:
   }
 }
 
+/**
+ * Clé du widget iPhone : lecture de la série seulement. Signée avec un secret dérivé, elle ne peut
+ * donc pas servir de session, et une session ne peut pas servir de clé. Elle n'expire pas.
+ */
+const widgetSecret = () => new TextEncoder().encode(`${new TextDecoder().decode(secret())}:widget`);
+
+export async function signWidgetKey(userId: string): Promise<string> {
+  return new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(userId).sign(widgetSecret());
+}
+
+export async function verifyWidgetKey(header: string | undefined): Promise<string | null> {
+  if (!header?.startsWith('Bearer ')) return null;
+  try {
+    return (await jwtVerify(header.slice(7), widgetSecret())).payload.sub ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function normalizeEmail(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const e = raw.trim().toLowerCase();

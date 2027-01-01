@@ -38,6 +38,7 @@ import { dueMistakes } from './engine/teacher-state';
 import { Documents } from './screens/Documents';
 import { Countries, CountryScreen } from './screens/Countries';
 import { ApplicationScreen, Applications } from './screens/Applications';
+import { WidgetScreen } from './screens/Widget';
 import { Stats } from './screens/Stats';
 import { Celebrations } from './components/Celebrations';
 import { Avatar } from './components/Avatar';
@@ -73,6 +74,7 @@ export type Route =
   | { name: 'dialogue'; id: string }
   | { name: 'profile' }
   | { name: 'me' }
+  | { name: 'widget' }
   | { name: 'stats' }
   | { name: 'space'; id: string }
   | { name: 'grammar' }
@@ -170,6 +172,7 @@ function parse(hash: string): Route {
       return { name };
     // À part : TypeScript n'accepte pas plus de 25 noms dans le groupe du dessus.
     case 'me':
+    case 'widget':
       return { name };
     default:
       return { name: 'home' };
@@ -230,7 +233,7 @@ export function App() {
   const profile = profileOf(state);
   const due = dueCards(state.srs).length + dueMistakes(state.mistakes).length;
   const HOME_SCREENS: Route['name'][] = ['unit', 'placement', 'vie', 'pitch', 'write', 'practice', 'listen', 'dictation', 'dialogue', 'space', 'grammar', 'track', 'cards', 'deck', 'stories', 'web', 'read', 'daily', 'match', 'play', 'coach', 'drill', 'accent', 'guess', 'documents', 'countries', 'country', 'applications', 'application', 'checkpoint', 'serials', 'serial', 'podcasts', 'podcast', 'toeic', 'toeic-part', 'toeic-exam'];
-  const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && (route.name === 'stats' || route.name === 'me')) || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
+  const tabActive = (r: Route) => r.name === route.name || (r.name === 'profile' && (route.name === 'stats' || route.name === 'me' || route.name === 'widget')) || (r.name === 'home' && HOME_SCREENS.includes(route.name)) || (r.name === 'speak' && (route.name === 'oral' || route.name === 'chat' || route.name === 'sound' || route.name === 'calls' || route.name === 'call'));
 
   return (
     <div className="app">
@@ -285,6 +288,7 @@ export function App() {
         {route.name === 'applications' && <Applications nav={nav} />}
         {route.name === 'application' && <ApplicationScreen key={route.id} id={route.id} nav={nav} />}
         {route.name === 'stats' && <Stats nav={nav} />}
+        {route.name === 'widget' && <WidgetScreen nav={nav} />}
         {route.name === 'me' && <ProfileEdit nav={nav} />}
         {route.name === 'profile' && <Profile nav={nav} onReplayTutorial={() => { localStorage.removeItem(ONBOARDED_KEY); setOnboarded(false); }} />}
       </div>

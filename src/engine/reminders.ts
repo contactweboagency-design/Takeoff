@@ -13,6 +13,8 @@ const PREF_KEY = 'takeoff:reminder';
 export interface ReminderPref {
   enabled: boolean;
   hour: number;
+  /** Alertes du soir quand la série est en danger (oui par défaut). */
+  alerts?: boolean;
 }
 
 export function reminderPref(): ReminderPref {
@@ -71,7 +73,7 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 }
 
 /** Active les notifications (à appeler depuis un clic : obligatoire sur iPhone). */
-export async function enablePush(token: string, hour: number): Promise<void> {
+export async function enablePush(token: string, hour: number, alerts = true): Promise<void> {
   const support = pushSupport();
   if (support !== 'ok') throw new Error(supportMessage(support));
   const { publicKey } = await api.pushConfig();
@@ -81,8 +83,8 @@ export async function enablePush(token: string, hour: number): Promise<void> {
   const reg = await registration();
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource });
-  await api.push(token, { action: 'subscribe', subscription: sub.toJSON(), hour, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
-  savePref({ enabled: true, hour });
+  await api.push(token, { action: 'subscribe', subscription: sub.toJSON(), hour, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, alerts });
+  savePref({ enabled: true, hour, alerts });
 }
 
 export async function disablePush(token: string | undefined): Promise<void> {
@@ -92,6 +94,17 @@ export async function disablePush(token: string | undefined): Promise<void> {
     await sub.unsubscribe().catch(() => undefined);
   }
   savePref({ ...reminderPref(), enabled: false });
+}
+
+/** À l'ouverture de l'app : la pastille et les rappels encore affichés n'ont plus de raison d'être. */
+export async function clearReminders(): Promise<void> {
+  try {
+    await (navigator as { clearAppBadge?: () => Promise<void> }).clearAppBadge?.();
+    const reg = await navigator.serviceWorker?.getRegistration();
+    for (const n of (await reg?.getNotifications()) ?? []) n.close();
+  } catch {
+    /* pas géré par ce navigateur */
+  }
 }
 
 export async function testPush(token: string): Promise<void> {
