@@ -1,7 +1,7 @@
 import { UNIT_BY_ID, VIE_UNITS } from '../content/index.js';
 import { SCENARIOS } from '../content/conversations.js';
 import { CEFR, type Cefr, type Skill } from '../content/level-test.js';
-import { TRACKS } from '../content/library.js';
+import { TRACK_BY_ID, TRACKS } from '../content/library.js';
 import { DIALOGUES, DICTATIONS } from '../content/listening.js';
 import { PODCASTS } from '../content/podcasts.js';
 import { READINGS } from '../content/reading.js';
@@ -188,6 +188,9 @@ interface Option {
 const unitOption = (u: Unit): Option => ({ key: `unit:${u.id}`, title: u.title, level: u.level, route: { name: 'unit', id: u.id } });
 const undone = (s: ProgressState, units: Unit[]) => units.filter((u) => !isCompleted(s, u.id));
 
+/** Tant que les bases ne sont pas là, les pronoms passent avant la grammaire et avant les autres mots. */
+const pronounsFirst = (s: ProgressState, phase: PhaseId) => (phase === 'bases' ? undone(s, TRACK_BY_ID.pronouns.units) : []);
+
 function options(s: ProgressState, kind: TaskKind, phase: PhaseId): Option[] {
   const tracks = (g: string) => undone(s, TRACKS.filter((t) => t.group === g).flatMap((t) => t.units));
   switch (kind) {
@@ -195,8 +198,11 @@ function options(s: ProgressState, kind: TaskKind, phase: PhaseId): Option[] {
       const u = nextUnit(s);
       return u ? [unitOption(u)] : [];
     }
-    case 'vocab':
-      return tracks('vocab').map(unitOption);
+    case 'vocab': {
+      // Dans l'ordre, quel que soit leur niveau.
+      const first = pronounsFirst(s, phase);
+      return first.length ? first.map((u) => ({ ...unitOption(u), level: undefined })) : tracks('vocab').map(unitOption);
+    }
     case 'phrases':
       return tracks('phrases').map(unitOption);
     case 'vie': {
@@ -246,6 +252,7 @@ function pick(s: ProgressState, today: string, chosen: PlanTask[], room: number,
   const taken = new Set(chosen.map((t) => t.key));
   const base = avg ?? (s.placement?.level ? CEFR.indexOf(s.placement.level as Cefr) + 1 : 1);
   const weak = weakestSkill(s);
+  const pronouns = pronounsFirst(s, phase).length > 0;
 
   const ranked = (Object.keys(WEIGHT[phase]) as TaskKind[])
     .filter((k) => (ai || !NEEDS_AI.includes(k)) && MIN[k]! <= room)
@@ -253,7 +260,7 @@ function pick(s: ProgressState, today: string, chosen: PlanTask[], room: number,
       const r = SKILL_OF[k] && skills[SKILL_OF[k]!];
       const need = 1 + (r && avg !== undefined ? Math.max(0, avg - r.points) * 0.6 : 0);
       const plannedOpen = chosen.filter((t) => t.kind === k && !isDone(s, t, today)).length;
-      return { k, i, score: (WEIGHT[phase][k]! * need) / (1 + 1.5 * ((recent[k] ?? 0) + plannedOpen * 2)) };
+      return { k, i, score: ((k === 'vocab' && pronouns ? WEIGHT[phase].grammar! + 1 : WEIGHT[phase][k]!) * need) / (1 + 1.5 * ((recent[k] ?? 0) + plannedOpen * 2)) };
     })
     .sort((a, b) => b.score - a.score || a.i - b.i);
 
@@ -262,7 +269,7 @@ function pick(s: ProgressState, today: string, chosen: PlanTask[], room: number,
     const target = Math.min(5, Math.floor((skill && skills[skill]?.points) ?? base) + 1);
     const o = best(options(s, k, phase), target, done, taken);
     if (!o) continue;
-    return { key: o.key, kind: k, title: o.title, why: skill && skill === weak ? 'Ton point à renforcer' : WHY[k]!, minutes: MIN[k]!, route: o.route };
+    return { key: o.key, kind: k, title: o.title, why: k === 'vocab' && pronouns ? 'À savoir avant la grammaire' : skill && skill === weak ? 'Ton point à renforcer' : WHY[k]!, minutes: MIN[k]!, route: o.route };
   }
   return null;
 }

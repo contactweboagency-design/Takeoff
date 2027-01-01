@@ -63,9 +63,10 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
     lead: 'Les mots par thème, puis les cartes mémoire pour les retenir pour de bon.',
     items: (s) => {
       const due = dueFlashIds(s.flash).length;
-      const [themes, ...rest] = tracksOf(s, 'vocab');
+      const [pronouns, basics, ...rest] = tracksOf(s, 'vocab');
       return [
-        themes,
+        pronouns,
+        basics,
         { key: 'cards', title: 'Cartes mémoire', subtitle: due ? `${due} à revoir aujourd'hui` : `Je vois le mot, je le retrouve · ${Object.keys(s.flash ?? {}).length}/${ALL_CARDS.length} vus`, icon: 'cards', color: 'var(--amber)', route: { name: 'cards' }, badge: due ? String(due) : undefined },
         ...rest
       ];

@@ -3,6 +3,7 @@ import type { Level } from '../content/types';
 import { Icon } from '../components/Icon';
 import { Tabs, useTab } from '../components/Tabs';
 import { UnitCard } from '../components/UnitCard';
+import { TRACK_BY_ID } from '../content/library';
 import { CHECKPOINT_SIZE, checkpointKey } from '../content/checkpoints';
 import { checkpointPassed, isCompleted, isUnlocked, levelProgress, nextUnit, stars } from '../engine/stats';
 import { useStore } from '../engine/store';
@@ -22,6 +23,8 @@ export function Grammar({ nav }: { nav: Nav }) {
   const [lvl, setLvl] = useTab<Level>('grammar', next?.level ?? state.placement?.level ?? 'A1');
   const units = UNITS.filter((u) => u.level === lvl);
   const done = UNITS.filter((u) => isCompleted(state, u.id)).length;
+  const basics = TRACK_BY_ID.pronouns;
+  const basicsDone = basics.units.filter((u) => isCompleted(state, u.id)).length;
   const bilan = state.games?.[checkpointKey(lvl)]?.best;
   return (
     <div className="page">
@@ -51,6 +54,18 @@ export function Grammar({ nav }: { nav: Nav }) {
       <h2 className="section-title">
         {lvl} · {LEVEL_NAME[lvl]}
       </h2>
+      {(lvl === 'A1' || lvl === 'A2') && basicsDone < basics.units.length && (
+        <button className="card quick raised" onClick={() => nav({ name: 'track', id: basics.id })}>
+          <span className="tile" style={{ background: 'var(--blue)', color: '#fff' }}>
+            <Icon name="puzzle" size={28} />
+          </span>
+          <span className="grow">
+            <strong>À voir d'abord : {basics.title.toLowerCase()}</strong>
+            <span className="muted small">They, them, their, his, her… en {basics.units.length} leçons courtes</span>
+          </span>
+          {basicsDone ? <span className="tag soft">{basicsDone}/{basics.units.length}</span> : <Icon name="arrow-right" size={22} />}
+        </button>
+      )}
       <div className="units">
         {units.map((u) => (
           <UnitCard

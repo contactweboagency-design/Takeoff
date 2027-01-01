@@ -67,7 +67,8 @@ const short = (s: string) => (s.length > 38 ? `${s.slice(0, 36).trim()}…` : s)
 export function MatchGame({ id, nav }: { id: string; nav: Nav }) {
   const deck = id === 'all' ? null : DECK_BY_ID[id];
   const { state } = useStore();
-  const words: Word[] = useMemo(() => (deck ? deck.cards : ALL_CARDS).map((c) => c.word), [id]);
+  // Un mot présent dans plusieurs paquets (his, her…) n'est proposé qu'une fois.
+  const words: Word[] = useMemo(() => [...new Map((deck ? deck.cards : ALL_CARDS).map((c) => [c.word.en.toLowerCase(), c.word])).values()], [id]);
   const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready');
   const [end, setEnd] = useState(0);

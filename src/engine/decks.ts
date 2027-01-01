@@ -1,10 +1,10 @@
 import { EXERCISE_BY_ID, UNITS, UNIT_BY_ID } from '../content';
 import { unitWords } from '../content/build';
 import { LIBRARY_UNITS, trackOfUnit } from '../content/library';
-import { LEVELS, type Exercise, type Word } from '../content/types';
+import { LEVELS, type Exercise, type Unit, type Word } from '../content/types';
 import type { ProgressState, SrsCard } from './state';
 
-/** Un paquet de cartes mémoire = les mots d'une unité de la bibliothèque. */
+/** Un paquet de cartes mémoire = les mots d'une unité de la bibliothèque, ou ceux à connaître avant une leçon de grammaire. */
 export interface Deck {
   id: string;
   title: string;
@@ -12,12 +12,17 @@ export interface Deck {
   cards: { id: string; word: Word }[];
 }
 
-export const DECKS: Deck[] = LIBRARY_UNITS.map((u) => ({
+const deck = (u: Unit, group: string, words: Word[]): Deck => ({
   id: u.id,
   title: u.title,
-  group: trackOfUnit(u.id)?.title ?? '',
-  cards: unitWords(u).map((word, i) => ({ id: `${u.id}@${i}`, word }))
-})).filter((d) => d.cards.length >= 4);
+  group,
+  cards: words.map((word, i) => ({ id: `${u.id}@${i}`, word }))
+});
+
+export const DECKS: Deck[] = [
+  ...LIBRARY_UNITS.map((u) => deck(u, trackOfUnit(u.id)?.title ?? '', unitWords(u))),
+  ...UNITS.filter((u) => u.before).map((u) => deck(u, 'Mots à connaître avant la grammaire', u.before!))
+].filter((d) => d.cards.length >= 4);
 
 export const DECK_BY_ID: Record<string, Deck> = Object.fromEntries(DECKS.map((d) => [d.id, d]));
 export const ALL_CARDS = DECKS.flatMap((d) => d.cards);

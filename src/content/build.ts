@@ -65,7 +65,8 @@ export function wordExercise(words: Word[], i: number): Draft {
   const blank = w.ex && head.split(' ').length <= 3 ? new RegExp(`\\b${esc(head)}\\b`, 'i') : null;
   if (kind === 2 && w.ex && blank && blank.test(w.ex)) {
     const found = w.ex.match(blank)![0];
-    return fill(`${w.ex.replace(blank, '___')} (${w.fr})`, found, explain);
+    // « trois (3) » → « trois, 3 » : pas de parenthèses dans les parenthèses.
+    return fill(`${w.ex.replace(blank, '___')} (${w.fr.replace(/\s*\(([^)]*)\)/g, ', $1')})`, [found, ...(w.alt ?? [])], explain);
   }
   if (kind === 1) {
     const p = place(uniq([w.fr, ...others.map((o) => o.fr)]));
